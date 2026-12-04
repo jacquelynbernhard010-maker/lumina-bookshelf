@@ -111,6 +111,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    window.storageEngine.updateBook(book.id, { last_opened_at: new Date().toISOString() }).catch(() => {});
+
+    const tapZoneHint = document.getElementById('tapZoneHint');
+    if (tapZoneHint && !localStorage.getItem('cozy_tap_hint_seen')) {
+        localStorage.setItem('cozy_tap_hint_seen', '1');
+        tapZoneHint.classList.remove('hidden');
+        setTimeout(() => tapZoneHint.classList.add('fade-out'), 2600);
+        setTimeout(() => tapZoneHint.classList.add('hidden'), 3100);
+    }
+
     bookTitle.innerText = book.title;
     bookAuthor.innerText = book.author || 'Unknown Author';
     document.title = `${book.title} - The Cozy Nook`;

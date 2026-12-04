@@ -596,13 +596,17 @@ body.zen-mode .reader-pull-tab {
 
 .drawer-tabs {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .drawer-tab {
-  padding: 4px 10px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  padding: 5px 6px;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   font-weight: 700;
   background: transparent;
   border: 1.5px solid transparent;
@@ -1113,4 +1117,27 @@ body.theme-light .pdf-page-canvas {
 .search-result-card:hover {
   background: #faedcd;
   transform: translateX(2px);
+}
+
+.tap-zone-hint {
+  position: fixed;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  background: rgba(44, 34, 30, 0.88);
+  color: #fffdf7;
+  border: 2px solid #faedcd;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.45s ease;
+}
+
+.tap-zone-hint.fade-out {
+  opacity: 0;
 }

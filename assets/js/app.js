@@ -1247,12 +1247,70 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (state.books.length === 0) {
             shelvesContainer.innerHTML = '';
             emptyState.classList.remove('hidden');
+            const cr = document.getElementById('continueReadingBar');
+            if (cr) cr.classList.add('hidden');
             return;
         }
         emptyState.classList.add('hidden');
 
+        renderContinueReadingBanner();
         renderShelves();
         backfillMissingCovers();
+    }
+
+    function renderContinueReadingBanner() {
+        const bar = document.getElementById('continueReadingBar');
+        if (!bar) return;
+        if (sessionStorage.getItem('cozy_hide_continue') === '1') {
+            bar.classList.add('hidden');
+            return;
+        }
+
+        const withOpened = state.books
+            .filter(b => b.last_opened_at)
+            .sort((a, b) => new Date(b.last_opened_at) - new Date(a.last_opened_at));
+        const inProgress = state.books
+            .filter(b => (b.reading_progress || 0) > 0 && (b.reading_progress || 0) < 100)
+            .sort((a, b) => (b.reading_progress || 0) - (a.reading_progress || 0));
+
+        const target = withOpened[0] || inProgress[0];
+        if (!target) {
+            bar.classList.add('hidden');
+            return;
+        }
+
+        const thumb = document.getElementById('continueCoverThumb');
+        const titleEl = document.getElementById('continueBookTitle');
+        const fillEl = document.getElementById('continueProgFill');
+        const labelEl = document.getElementById('continueProgLabel');
+        const linkEl = document.getElementById('continueResumeLink');
+        const dismissBtn = document.getElementById('btnDismissContinue');
+
+        if (titleEl) titleEl.innerText = target.title || 'Untitled';
+        const pct = Math.max(0, Math.min(100, Math.round(target.reading_progress || 0)));
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (labelEl) labelEl.innerText = `${pct}%`;
+        if (linkEl) linkEl.href = `reader.html?id=${encodeURIComponent(target.id)}`;
+
+        if (thumb) {
+            if (target.cover_url) {
+                thumb.innerHTML = `<img src="${target.cover_url}" alt="" class="w-full h-full object-cover">`;
+            } else {
+                thumb.style.backgroundColor = target.spine_color || '#81b29a';
+                thumb.innerHTML = `<span class="text-[#fffdf7] text-xs font-bold">${(target.title || 'B').charAt(0).toUpperCase()}</span>`;
+            }
+        }
+
+        if (dismissBtn && !dismissBtn.dataset.wired) {
+            dismissBtn.dataset.wired = '1';
+            dismissBtn.addEventListener('click', () => {
+                sessionStorage.setItem('cozy_hide_continue', '1');
+                bar.classList.add('hidden');
+                if (window.SoundFx) window.SoundFx.play('cancel');
+            });
+        }
+
+        bar.classList.remove('hidden');
     }
 
     // Auto-backfill missing covers for existing books on the shelf
