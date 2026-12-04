@@ -388,7 +388,8 @@ body::-webkit-scrollbar {
 }
 
 /* Mode 3: Continuous Scroll (Infinite & Smooth like phone reading) */
-.epub-viewer.scroll-mode {
+.epub-viewer.scroll-mode,
+.epub-viewer.scroll-page-mode {
   max-width: 760px;
   overflow-y: auto !important;
   scroll-behavior: smooth;

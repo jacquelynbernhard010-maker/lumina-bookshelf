@@ -407,7 +407,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         epubViewer.innerHTML = '';
-        epubViewer.className = `epub-viewer ${mode}-page-mode`;
+        const modeClass = mode === 'scroll' ? 'scroll-mode' : (mode === 'spread' ? 'spread-mode' : 'single-page-mode');
+        epubViewer.className = `epub-viewer ${modeClass}`;
 
         if (mode === 'scroll') {
             btnPrevPage.style.display = 'none';
@@ -682,7 +683,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         epubViewer.innerHTML = '';
-        epubViewer.className = `epub-viewer ${mode}-page-mode`;
+        const modeClass = mode === 'scroll' ? 'scroll-mode' : (mode === 'spread' ? 'spread-mode' : 'single-page-mode');
+        epubViewer.className = `epub-viewer ${modeClass}`;
 
         readerLoader.style.display = 'block';
 
