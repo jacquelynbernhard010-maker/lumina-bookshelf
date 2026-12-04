@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Lumina Bookshelf</title>
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#faedcd">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/images/icons/apple-touch-icon.png">
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+    <div class="max-w-2xl w-full bg-[#fffdf9] wobbly-border p-6 md:p-8 shadow-[6px_6px_0px_#2c221e]">
+        <div class="flex items-center justify-between gap-4 mb-5 pb-4 border-b-2 border-dashed border-[#e6dcce]">
+            <div class="flex items-center gap-3">
+                <img src="assets/images/icons/icon-192.png" alt="Lumina Bookshelf" class="w-14 h-14 rounded-xl border-2 border-[#2c221e] shadow-[2px_2px_0px_#2c221e]">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-[#2c221e]">Lumina Bookshelf</h1>
+                    <p class="text-sm text-[#6b584d]">Cozy, offline-first digital library &amp; e-reader</p>
+                </div>
+            </div>
+            <a href="index.html" class="hand-btn px-4 py-1.5 text-sm font-bold bg-[#faedcd] no-underline flex-shrink-0">
+                Open App
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <!-- Android APK Card -->
+            <div class="bg-[#fdf8ee] border-2 border-[#2c221e] rounded-xl p-5 shadow-[3px_3px_0px_#2c221e] flex flex-col justify-between">
+                <div>
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-[#e07a5f] text-[#fffdf7] px-2.5 py-0.5 rounded-full border border-[#2c221e] mb-2">
+                        Android
+                    </span>
+                    <h2 class="text-xl font-bold text-[#2c221e] mb-1">Android App (.apk)</h2>
+                    <p class="text-xs text-[#6b584d] mb-4">
+                        Install directly on any Android phone or tablet. Works 100% offline with EPUB, PDF &amp; MOBI support.
+                    </p>
+                </div>
+                <div class="space-y-2">
+                    <a href="https://github.com/jacquelynbernhard010-maker/lumina-bookshelf/releases/latest/download/Lumina-Bookshelf.apk"
+                       class="hand-btn hand-btn-terracotta w-full py-2.5 text-sm font-bold flex items-center justify-center gap-2 no-underline">
+                        <span>Download APK (Latest)</span>
+                    </a>
+                    <a href="https://github.com/jacquelynbernhard010-maker/lumina-bookshelf/releases"
+                       target="_blank" rel="noopener noreferrer"
+                       class="block text-center text-xs font-semibold text-[#786457] underline hover:text-[#2c221e]">
+                        View all releases &amp; changelog
+                    </a>
+                </div>
+            </div>
+
+            <!-- Web / Desktop / iOS PWA Card -->
+            <div class="bg-[#f3f9ed] border-2 border-[#2c221e] rounded-xl p-5 shadow-[3px_3px_0px_#2c221e] flex flex-col justify-between">
+                <div>
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-[#81b29a] text-[#fffdf7] px-2.5 py-0.5 rounded-full border border-[#2c221e] mb-2">
+                        Desktop &amp; iOS
+                    </span>
+                    <h2 class="text-xl font-bold text-[#2c221e] mb-1">Install Web App (PWA)</h2>
+                    <p class="text-xs text-[#6b584d] mb-4">
+                        Runs like a native app in Chrome, Edge, or Safari with automatic updates and offline caching.
+                    </p>
+                </div>
+                <div class="space-y-2">
+                    <button type="button" id="btnInstallPwa" class="hand-btn w-full py-2.5 text-sm font-bold bg-[#e2f0cb] hover:bg-[#d4e7b8]">
+                        Install Web App
+                    </button>
+                    <p id="pwaHint" class="text-[11px] text-[#6b584d] text-center">
+                        iPhone/iPad: open in Safari → Share → <b>Add to Home Screen</b>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-[#fffdf7] border-2 border-dashed border-[#d8cbbe] rounded-xl p-4 text-xs text-[#6b584d] space-y-1">
+            <p class="font-bold text-[#2c221e]">Android Sideload Quick Guide:</p>
+            <p>1. Tap <b>Download APK (Latest)</b> and open the downloaded <code>Lumina-Bookshelf.apk</code> file.</p>
+            <p>2. If prompted, allow <i>Install unknown apps</i> for your browser or Files app.</p>
+            <p>3. Open Lumina Bookshelf—use <b>Backup → Export</b> anytime to keep your library portable.</p>
+        </div>
+    </div>
+
+    <script>
+        let deferredPrompt = null;
+        const btnInstallPwa = document.getElementById('btnInstallPwa');
+        const pwaHint = document.getElementById('pwaHint');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (btnInstallPwa) btnInstallPwa.innerText = 'Install Now (1-Click)';
+        });
+
+        if (btnInstallPwa) {
+            btnInstallPwa.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                } else {
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
