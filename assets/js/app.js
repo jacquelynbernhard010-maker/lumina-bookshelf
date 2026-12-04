@@ -898,6 +898,113 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
         }
+
+        // Backup & Restore Modal
+        const backupModal = document.getElementById('backupModal');
+        const btnOpenBackup = document.getElementById('btnOpenBackup');
+        const btnCloseBackupModal = document.getElementById('btnCloseBackupModal');
+        const btnExportBackup = document.getElementById('btnExportBackup');
+        const btnImportBackup = document.getElementById('btnImportBackup');
+        const backupFileInput = document.getElementById('backupFileInput');
+        const backupStorageStats = document.getElementById('backupStorageStats');
+        const backupStatusMsg = document.getElementById('backupStatusMsg');
+        const exportBackupLabel = document.getElementById('exportBackupLabel');
+        const importBackupLabel = document.getElementById('importBackupLabel');
+
+        const refreshBackupStats = async () => {
+            if (!backupStorageStats || !window.storageEngine) return;
+            try {
+                const stats = await window.storageEngine.getStorageStats();
+                const mb = (stats.totalBytes / (1024 * 1024)).toFixed(2);
+                backupStorageStats.innerText = `${stats.bookCount} book${stats.bookCount === 1 ? '' : 's'} (${mb} MB)`;
+            } catch (e) {
+                backupStorageStats.innerText = 'Unavailable';
+            }
+        };
+
+        const openBackupModal = () => {
+            if (backupModal) {
+                backupModal.classList.add('active');
+                if (backupStatusMsg) backupStatusMsg.innerText = '';
+                refreshBackupStats();
+                if (window.SoundFx) window.SoundFx.play('pop');
+            }
+        };
+
+        const closeBackupModal = () => {
+            if (backupModal) {
+                backupModal.classList.remove('active');
+                if (window.SoundFx) window.SoundFx.play('cancel');
+            }
+        };
+
+        if (btnOpenBackup) btnOpenBackup.addEventListener('click', openBackupModal);
+        if (btnCloseBackupModal) btnCloseBackupModal.addEventListener('click', closeBackupModal);
+        if (backupModal) {
+            backupModal.addEventListener('click', (e) => {
+                if (e.target === backupModal) closeBackupModal();
+            });
+        }
+
+        if (btnExportBackup) {
+            btnExportBackup.addEventListener('click', async () => {
+                if (!window.storageEngine) return;
+                btnExportBackup.disabled = true;
+                if (exportBackupLabel) exportBackupLabel.innerText = 'Packing library...';
+                if (backupStatusMsg) backupStatusMsg.innerText = 'Archiving books, progress & cozy decor...';
+                try {
+                    const blob = await window.storageEngine.exportLibraryBackup();
+                    const dateStr = new Date().toISOString().slice(0, 10);
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `lumina-bookshelf-backup-${dateStr}.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 3000);
+                    if (backupStatusMsg) backupStatusMsg.innerText = 'Backup downloaded safely!';
+                    if (typeof showToast === 'function') showToast('Library backup exported!', 'success');
+                    if (window.SoundFx) window.SoundFx.play('confirm');
+                } catch (err) {
+                    console.error('Export backup error:', err);
+                    if (backupStatusMsg) backupStatusMsg.innerText = `Export failed: ${err.message}`;
+                    if (window.SoundFx) window.SoundFx.play('error');
+                } finally {
+                    btnExportBackup.disabled = false;
+                    if (exportBackupLabel) exportBackupLabel.innerText = 'Export Full Backup (.zip)';
+                }
+            });
+        }
+
+        if (btnImportBackup && backupFileInput) {
+            btnImportBackup.addEventListener('click', () => {
+                backupFileInput.value = '';
+                backupFileInput.click();
+            });
+            backupFileInput.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file || !window.storageEngine) return;
+                btnImportBackup.disabled = true;
+                if (importBackupLabel) importBackupLabel.innerText = 'Restoring...';
+                if (backupStatusMsg) backupStatusMsg.innerText = 'Reading backup archive...';
+                try {
+                    const { restoredCount, skippedCount } = await window.storageEngine.importLibraryBackup(file);
+                    if (backupStatusMsg) {
+                        backupStatusMsg.innerText = `Restored ${restoredCount} book(s)` + (skippedCount ? ` (${skippedCount} already in library)` : '') + '. Refreshing...';
+                    }
+                    if (window.SoundFx) window.SoundFx.play('levelup');
+                    setTimeout(() => window.location.reload(), 900);
+                } catch (err) {
+                    console.error('Import backup error:', err);
+                    if (backupStatusMsg) backupStatusMsg.innerText = `Restore failed: ${err.message}`;
+                    if (window.SoundFx) window.SoundFx.play('error');
+                } finally {
+                    btnImportBackup.disabled = false;
+                    if (importBackupLabel) importBackupLabel.innerText = 'Restore from Backup (.zip)';
+                }
+            });
+        }
     }
 
     async function handleFileSelected(file) {

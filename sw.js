@@ -3,15 +3,24 @@
  * Provides offline shell caching and instant load times.
  */
 
-const CACHE_NAME = 'lumina-bookshelf-v1.0';
+const CACHE_NAME = 'lumina-bookshelf-v1.1';
 
 const PRECACHE_ASSETS = [
     './',
     './index.html',
     './reader.html',
     './manifest.json',
+    './assets/css/tailwind.css',
     './assets/css/style.css',
     './assets/css/reader.css',
+    './assets/vendor/jszip.min.js',
+    './assets/vendor/epub.min.js',
+    './assets/vendor/pdf.min.js',
+    './assets/vendor/pdf.worker.min.js',
+    './assets/vendor/opendyslexic/index.css',
+    './assets/vendor/opendyslexic/700.css',
+    './assets/vendor/opendyslexic/files/opendyslexic-latin-400-normal.woff2',
+    './assets/vendor/opendyslexic/files/opendyslexic-latin-700-normal.woff2',
     './assets/js/db.js',
     './assets/js/app.js',
     './assets/js/reader.js',
@@ -86,7 +95,7 @@ self.addEventListener('fetch', (event) => {
 
     // Static assets: cache-first with network background update (stale-while-revalidate)
     event.respondWith(
-        caches.match(req).then((cached) => {
+        caches.match(req, { ignoreSearch: true }).then((cached) => {
             const networkFetch = fetch(req).then((res) => {
                 if (res && res.status === 200) {
                     const copy = res.clone();

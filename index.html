@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Cozy Nook - Hand-drawn Cozy Bookshelf</title>
-    <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+    <link rel="stylesheet" href="assets/css/tailwind.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -89,6 +89,11 @@
                     <button id="btnToggleSound" class="hand-btn px-3.5 py-2 text-sm font-bold flex items-center justify-center gap-1.5 bg-[#fffdf7] flex-1 md:flex-initial" title="Toggle Cozy UI Sound Effects">
                         <img id="soundIconImg" src="assets/images/cat_room/decorations/toy_bell.png" alt="" class="w-4 h-4 pixel-art-img">
                         <span id="soundLabel">Sound: On</span>
+                    </button>
+
+                    <button id="btnOpenBackup" class="hand-btn px-3.5 py-2 text-sm font-bold flex items-center justify-center gap-1.5 bg-[#e8f0fe] flex-1 md:flex-initial" title="Backup or Restore Your Library">
+                        <img src="assets/images/icons/inventory_bag.png" alt="" class="w-4 h-4 pixel-art-img">
+                        <span>Backup</span>
                     </button>
                 </div>
             </div>
@@ -531,13 +536,50 @@
         </div>
     </div>
 
+    <!-- Library Backup & Restore Modal -->
+    <div id="backupModal" class="modal-backdrop p-4">
+        <div class="modal-content wobbly-border p-6 md:p-7 max-w-md w-full bg-[#fffdf7] relative">
+            <button id="btnCloseBackupModal" class="w-9 h-9 rounded-full bg-[#faedcd] border-2 border-[#2c221e] flex items-center justify-center font-bold hover:scale-105 transition-transform" style="position: absolute; top: 1.25rem; right: 1.25rem;">
+                <img src="assets/images/icons/close.png" alt="Close" class="w-3.5 h-3.5 pixel-art-img">
+            </button>
+
+            <div class="flex items-center gap-2 mb-1">
+                <img src="assets/images/icons/inventory_bag.png" alt="" class="w-6 h-6 pixel-art-img select-none">
+                <h3 class="text-2xl font-bold">Backup &amp; Restore</h3>
+            </div>
+            <p class="text-sm text-[#7d695c] mb-4">
+                Your books, reading progress, bookmarks, highlights, and shelf decor are stored locally on this device. Export a backup anytime to keep them safe or move to another device.
+            </p>
+
+            <div id="backupStatsBox" class="bg-[#fdf8ee] border-2 border-[#e6dcce] rounded-xl px-4 py-2.5 mb-4 text-xs font-bold text-[#5e4d43] flex items-center justify-between">
+                <span>Local Library Size:</span>
+                <span id="backupStorageStats">Calculating...</span>
+            </div>
+
+            <div class="space-y-3">
+                <button type="button" id="btnExportBackup" class="hand-btn hand-btn-terracotta w-full py-3 font-bold text-base flex items-center justify-center gap-2">
+                    <img src="assets/images/icons/book.png" alt="" class="w-4 h-4 pixel-art-img">
+                    <span id="exportBackupLabel">Export Full Backup (.zip)</span>
+                </button>
+
+                <button type="button" id="btnImportBackup" class="hand-btn w-full py-3 font-bold text-base bg-[#e2f0cb] hover:bg-[#d4e7b8] flex items-center justify-center gap-2">
+                    <img src="assets/images/icons/folder.png" alt="" class="w-4 h-4 pixel-art-img">
+                    <span id="importBackupLabel">Restore from Backup (.zip)</span>
+                </button>
+                <input type="file" id="backupFileInput" accept=".zip,application/zip" class="hidden">
+            </div>
+
+            <p id="backupStatusMsg" class="text-xs text-[#786457] text-center mt-4 font-semibold min-h-[1rem]"></p>
+        </div>
+    </div>
+
     <!-- Notification Toast -->
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- Client Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.5/jszip.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="assets/vendor/jszip.min.js"></script>
+    <script src="assets/vendor/epub.min.js"></script>
+    <script src="assets/vendor/pdf.min.js"></script>
     <script src="assets/js/mobi_parser.js?v=2.4"></script>
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>

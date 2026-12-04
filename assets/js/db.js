@@ -310,6 +310,190 @@ class StorageEngine {
         return true;
     }
 
+    async addHighlight(bookId, highlight) {
+        bookId = isNaN(bookId) ? bookId : parseInt(bookId, 10);
+        const book = await this.getLocalBook(bookId);
+        if (!book) return false;
+
+        const highlights = book.highlights || [];
+        const newHighlight = {
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            cfi: highlight.cfi || '',
+            text: highlight.text || '',
+            note: highlight.note || '',
+            color: highlight.color || 'yellow',
+            chapter: highlight.chapter || '',
+            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        };
+
+        highlights.push(newHighlight);
+        await this.updateLocalBook(bookId, { highlights });
+        return newHighlight;
+    }
+
+    async updateHighlightNote(bookId, highlightId, note) {
+        bookId = isNaN(bookId) ? bookId : parseInt(bookId, 10);
+        const book = await this.getLocalBook(bookId);
+        if (!book) return false;
+
+        const highlights = (book.highlights || []).map(h =>
+            h.id === highlightId ? { ...h, note: note || '' } : h
+        );
+        await this.updateLocalBook(bookId, { highlights });
+        return true;
+    }
+
+    async removeHighlight(bookId, highlightId) {
+        bookId = isNaN(bookId) ? bookId : parseInt(bookId, 10);
+        const book = await this.getLocalBook(bookId);
+        if (!book) return false;
+
+        const highlights = (book.highlights || []).filter(h => h.id !== highlightId);
+        await this.updateLocalBook(bookId, { highlights });
+        return true;
+    }
+
+    async getStorageStats() {
+        const books = await this.getLocalBooks();
+        let totalBytes = 0;
+        for (const b of books) {
+            if (b.file_blob && b.file_blob.size) {
+                totalBytes += b.file_blob.size;
+            } else if (b.file_size) {
+                totalBytes += b.file_size;
+            }
+        }
+        return { bookCount: books.length, totalBytes };
+    }
+
+    async exportLibraryBackup() {
+        if (typeof JSZip === 'undefined') {
+            throw new Error('JSZip is not loaded');
+        }
+        const zip = new JSZip();
+        const shelves = await this.getLocalShelves();
+        const books = await this.getLocalBooks();
+        const booksFolder = zip.folder('books');
+
+        const exportedBooks = [];
+        for (const b of books) {
+            const copy = { ...b };
+            delete copy.file_blob;
+            if (b.file_blob) {
+                const safeName = (b.file_name || `${b.id}.epub`).replace(/[^a-zA-Z0-9._-]/g, '_');
+                const entryName = `${b.id}_${safeName}`;
+                booksFolder.file(entryName, b.file_blob);
+                copy._backup_file_entry = `books/${entryName}`;
+            }
+            exportedBooks.push(copy);
+        }
+
+        const settingsKeys = [
+            'cozy_shelf_decor_v1',
+            'cozy_wood_theme',
+            'cozy_sound_enabled',
+            'reader_theme',
+            'reader_font',
+            'reader_font_size',
+            'reader_mode',
+            'reader_brightness',
+            'reader_warmth'
+        ];
+        const settings = {};
+        for (const key of settingsKeys) {
+            const val = localStorage.getItem(key);
+            if (val !== null) settings[key] = val;
+        }
+
+        const manifest = {
+            version: 1,
+            app: 'lumina-bookshelf',
+            exported_at: new Date().toISOString(),
+            shelves,
+            books: exportedBooks,
+            settings
+        };
+
+        zip.file('lumina-backup.json', JSON.stringify(manifest, null, 2));
+        return await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    }
+
+    async importLibraryBackup(file) {
+        if (typeof JSZip === 'undefined') {
+            throw new Error('JSZip is not loaded');
+        }
+        const zip = await JSZip.loadAsync(file);
+        const manifestFile = zip.file('lumina-backup.json');
+        if (!manifestFile) {
+            throw new Error('Invalid backup file: missing lumina-backup.json');
+        }
+
+        const manifest = JSON.parse(await manifestFile.async('string'));
+        if (!manifest || !Array.isArray(manifest.books)) {
+            throw new Error('Invalid backup manifest format');
+        }
+
+        // Restore shelves (merge by name)
+        const existingShelves = await this.getLocalShelves();
+        const existingShelfNames = new Set(existingShelves.map(s => (s.name || '').toLowerCase()));
+        if (Array.isArray(manifest.shelves)) {
+            for (const s of manifest.shelves) {
+                if (s.name && !existingShelfNames.has(s.name.toLowerCase())) {
+                    await this.saveLocalShelf({ name: s.name, color: s.color || '#81b29a' });
+                    existingShelfNames.add(s.name.toLowerCase());
+                }
+            }
+        }
+
+        // Restore books (skip exact duplicates by title+file_name, or add new)
+        const existingBooks = await this.getLocalBooks();
+        const existingKeys = new Set(
+            existingBooks.map(b => `${(b.title || '').toLowerCase()}::${(b.file_name || '').toLowerCase()}`)
+        );
+
+        let restoredCount = 0;
+        let skippedCount = 0;
+        for (const b of manifest.books) {
+            const key = `${(b.title || '').toLowerCase()}::${(b.file_name || '').toLowerCase()}`;
+            if (existingKeys.has(key)) {
+                skippedCount++;
+                continue;
+            }
+
+            let fileBlob = null;
+            if (b._backup_file_entry) {
+                const entry = zip.file(b._backup_file_entry);
+                if (entry) {
+                    const rawBlob = await entry.async('blob');
+                    const mimeType = b.file_type === 'pdf' ? 'application/pdf' : 'application/epub+zip';
+                    fileBlob = new File([rawBlob], b.file_name || 'book.epub', { type: mimeType });
+                }
+            }
+
+            const record = { ...b };
+            delete record.id;
+            delete record._backup_file_entry;
+            if (fileBlob) {
+                record.file_blob = fileBlob;
+            }
+
+            await this.saveLocalBook(record);
+            existingKeys.add(key);
+            restoredCount++;
+        }
+
+        // Restore UI & reader settings
+        if (manifest.settings && typeof manifest.settings === 'object') {
+            for (const [k, v] of Object.entries(manifest.settings)) {
+                if (typeof v === 'string') {
+                    localStorage.setItem(k, v);
+                }
+            }
+        }
+
+        return { restoredCount, skippedCount };
+    }
+
     async updateBookSpineStyle(id, spine_style) {
         id = isNaN(id) ? id : parseInt(id, 10);
         await this.updateLocalBook(id, { spine_style });
