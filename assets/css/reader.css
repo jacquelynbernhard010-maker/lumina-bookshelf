@@ -183,14 +183,14 @@ body {
 .page-corner-ribbon {
   position: absolute;
   top: 0;
-  right: 60px;
+  right: 128px;
   width: 24px;
   height: 32px;
   background: var(--terracotta);
   border: 2px solid var(--border-chrome);
   border-top: none;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
-  z-index: 35;
+  z-index: 45;
   cursor: pointer;
   transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: 2px 2px 0px rgba(0,0,0,0.15);
@@ -930,7 +930,7 @@ body.zen-mode.hover-bottom .reader-footer {
   .next-btn { right: 4px; }
 
   .page-corner-ribbon {
-    right: 14px;
+    right: 106px;
   }
 
   .floating-zen-btn {
