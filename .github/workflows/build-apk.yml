@@ -48,6 +48,33 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Decode Release Keystore (if configured)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/release.jks
+            echo "LUMINA_KEYSTORE_PATH=release.jks" >> $GITHUB_ENV
+          fi
+
+      - name: Build Android Release AAB (Play Store)
+        env:
+          LUMINA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          LUMINA_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          LUMINA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          LUMINA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumina-bookshelf-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
