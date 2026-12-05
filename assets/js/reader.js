@@ -101,6 +101,29 @@ document.addEventListener('DOMContentLoaded', async () => {
         b.classList.toggle('active', b.dataset.font === currentFontFamily);
     });
 
+    // Wire drawer open/close immediately so Menu & paw tab always respond right away
+    function setDrawerOpen(isOpen) {
+        if (!tocSidebar) return;
+        if (isOpen) {
+            tocSidebar.classList.add('open');
+            if (readerDrawerBackdrop) readerDrawerBackdrop.classList.add('active');
+            if (readerPullTabIcon) {
+                readerPullTabIcon.innerHTML = '<img src="assets/images/icons/close.png" alt="Close" class="w-3.5 h-3.5 pixel-art-img">';
+            }
+        } else {
+            tocSidebar.classList.remove('open');
+            if (readerDrawerBackdrop) readerDrawerBackdrop.classList.remove('active');
+            if (readerPullTabIcon) {
+                readerPullTabIcon.innerHTML = '<img src="assets/images/ui/cat_paw.png" alt="Menu" class="w-4 h-4 pixel-art-img select-none">';
+            }
+        }
+    }
+
+    if (btnToggleDrawer) btnToggleDrawer.addEventListener('click', () => setDrawerOpen(!tocSidebar.classList.contains('open')));
+    if (btnCloseDrawer) btnCloseDrawer.addEventListener('click', () => setDrawerOpen(false));
+    if (readerDrawerBackdrop) readerDrawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+    if (btnReaderPullTab) btnReaderPullTab.addEventListener('click', () => setDrawerOpen(!tocSidebar.classList.contains('open')));
+
     // Init storage & load book
     await window.storageEngine.initIndexedDB();
     const book = await window.storageEngine.getBook(bookId);
@@ -1031,6 +1054,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btnModeSingle) btnModeSingle.addEventListener('click', () => handleSwitchMode('single'));
     if (btnModeSpread) btnModeSpread.addEventListener('click', () => handleSwitchMode('spread'));
     if (btnModeScroll) btnModeScroll.addEventListener('click', () => handleSwitchMode('scroll'));
+    document.querySelectorAll('.sidebar-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.mode) {
+                handleSwitchMode(btn.dataset.mode);
+                setDrawerOpen(false);
+            }
+        });
+    });
 
     // --- Navigation Controls ---
     btnPrevPage.addEventListener('click', (e) => {
@@ -1397,27 +1428,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const inp = document.getElementById('inBookSearchInput');
         if (inp) setTimeout(() => inp.focus(), 80);
     }
-
-    function setDrawerOpen(isOpen) {
-        if (isOpen) {
-            tocSidebar.classList.add('open');
-            if (readerDrawerBackdrop) readerDrawerBackdrop.classList.add('active');
-            if (readerPullTabIcon) {
-                readerPullTabIcon.innerHTML = '<img src="assets/images/icons/close.png" alt="Close" class="w-3.5 h-3.5 pixel-art-img">';
-            }
-        } else {
-            tocSidebar.classList.remove('open');
-            if (readerDrawerBackdrop) readerDrawerBackdrop.classList.remove('active');
-            if (readerPullTabIcon) {
-                readerPullTabIcon.innerHTML = '<img src="assets/images/ui/cat_paw.png" alt="Menu" class="w-4 h-4 pixel-art-img select-none">';
-            }
-        }
-    }
-
-    if (btnToggleDrawer) btnToggleDrawer.addEventListener('click', () => setDrawerOpen(!tocSidebar.classList.contains('open')));
-    if (btnCloseDrawer) btnCloseDrawer.addEventListener('click', () => setDrawerOpen(false));
-    if (readerDrawerBackdrop) readerDrawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
-    if (btnReaderPullTab) btnReaderPullTab.addEventListener('click', () => setDrawerOpen(!tocSidebar.classList.contains('open')));
 
     tabChapters.addEventListener('click', showChaptersTab);
     tabBookmarks.addEventListener('click', showBookmarksTab);

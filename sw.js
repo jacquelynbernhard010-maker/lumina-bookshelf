@@ -3,7 +3,7 @@
  * Provides offline shell caching and instant load times.
  */
 
-const CACHE_NAME = 'lumina-bookshelf-v1.2';
+const CACHE_NAME = 'lumina-bookshelf-v1.3';
 
 const PRECACHE_ASSETS = [
     './',
@@ -77,8 +77,10 @@ self.addEventListener('fetch', (event) => {
     // Ignore non-http requests (chrome-extension, etc)
     if (!req.url.startsWith('http')) return;
 
-    // HTML documents: try network first, fallback to cached offline shell
-    if (req.headers.get('accept') && req.headers.get('accept').includes('text/html')) {
+    // HTML, app JS, and app CSS: network-first so updates apply immediately, fallback to offline cache
+    const isHtml = req.headers.get('accept') && req.headers.get('accept').includes('text/html');
+    const isAppCode = req.url.includes('/assets/js/') || req.url.includes('/assets/css/');
+    if (isHtml || isAppCode) {
         event.respondWith(
             fetch(req)
                 .then((res) => {
@@ -88,7 +90,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return res;
                 })
-                .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+                .catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => cached || (isHtml ? caches.match('./index.html') : null)))
         );
         return;
     }
