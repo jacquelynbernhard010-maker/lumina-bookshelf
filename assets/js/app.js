@@ -923,6 +923,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
 
         const openBackupModal = () => {
+            setMobileSidebarOpen(false);
             if (backupModal) {
                 backupModal.classList.add('active');
                 if (backupStatusMsg) backupStatusMsg.innerText = '';

@@ -79,7 +79,7 @@ body {
   justify-content: space-between;
   padding: 0 16px;
   position: relative;
-  z-index: 40;
+  z-index: 52;
   flex-shrink: 0;
 }
 
@@ -338,6 +338,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 36px 68px 8px;
+  box-sizing: border-box;
   background-color: var(--bg-reader);
   transition: background-color 0.25s ease;
 }
@@ -383,7 +385,8 @@ body::-webkit-scrollbar {
 }
 
 /* Mode 2: Two Pages Spread */
-.epub-viewer.spread-mode {
+.epub-viewer.spread-mode,
+.epub-viewer.spread-page-mode {
   max-width: 1100px;
 }
 
@@ -929,6 +932,10 @@ body.zen-mode.hover-bottom .reader-footer {
 
   .turn-page-btn {
     display: none !important;
+  }
+
+  .reader-stage {
+    padding: 34px 8px 4px;
   }
 
   .prev-btn { left: 4px; }

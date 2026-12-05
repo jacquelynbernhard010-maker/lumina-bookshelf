@@ -832,9 +832,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             b.classList.toggle('active', b.dataset.mode === mode);
         });
 
-        epubViewer.className = `epub-viewer ${mode}-page-mode`;
+        const modeClass = mode === 'scroll' ? 'scroll-mode' : (mode === 'spread' ? 'spread-mode' : 'single-page-mode');
+        epubViewer.className = `epub-viewer ${modeClass}`;
         if (mode === 'scroll') {
-            epubViewer.className = 'epub-viewer scroll-mode';
             btnPrevPage.style.display = 'none';
             btnNextPage.style.display = 'none';
         } else {
@@ -932,6 +932,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.body.classList.remove('hover-top');
                     }
                 });
+
+                doc.addEventListener('wheel', (e) => {
+                    if (currentReadingMode === 'scroll' && epubViewer) {
+                        epubViewer.scrollBy({ top: e.deltaY, left: 0 });
+                    }
+                }, { passive: true });
             }
         });
 
@@ -974,6 +980,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!location || !location.start) return;
 
             const cfi = location.start.cfi;
+            book.last_cfi = cfi;
             let percent = 0;
 
             if (epubBook.locations && epubBook.locations.total > 0) {
