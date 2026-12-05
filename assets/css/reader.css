@@ -864,8 +864,12 @@ body.zen-mode.hover-bottom .reader-footer {
     flex-wrap: nowrap !important;
   }
 
-  .book-meta {
-    display: none;
+  .book-meta,
+  .mode-switcher-wrap,
+  #btnToggleDrawer,
+  #btnFullscreen,
+  #btnDownloadBook {
+    display: none !important;
   }
 
   .hand-nav-btn {
@@ -925,10 +929,7 @@ body.zen-mode.hover-bottom .reader-footer {
   }
 
   .turn-page-btn {
-    width: 32px;
-    height: 50px;
-    font-size: 1.3rem;
-    opacity: 0.72;
+    display: none !important;
   }
 
   .prev-btn { left: 4px; }
