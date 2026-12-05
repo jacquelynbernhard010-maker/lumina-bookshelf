@@ -1028,9 +1028,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    btnModeSingle.addEventListener('click', () => handleSwitchMode('single'));
-    btnModeSpread.addEventListener('click', () => handleSwitchMode('spread'));
-    btnModeScroll.addEventListener('click', () => handleSwitchMode('scroll'));
+    if (btnModeSingle) btnModeSingle.addEventListener('click', () => handleSwitchMode('single'));
+    if (btnModeSpread) btnModeSpread.addEventListener('click', () => handleSwitchMode('spread'));
+    if (btnModeScroll) btnModeScroll.addEventListener('click', () => handleSwitchMode('scroll'));
 
     // --- Navigation Controls ---
     btnPrevPage.addEventListener('click', (e) => {

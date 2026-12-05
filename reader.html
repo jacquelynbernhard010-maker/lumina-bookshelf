@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/index.css">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/700.css">
-    <link rel="stylesheet" href="assets/css/reader.css?v=2.5">
+    <link rel="stylesheet" href="assets/css/reader.css?v=2.6">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -30,7 +30,7 @@
                 <img src="assets/images/ui/arrow_wood_left.png" alt="" class="w-3.5 h-2 pixel-art-img">
                 <span>Shelf</span>
             </a>
-            <button class="hand-nav-btn hidden lg:inline-flex items-center gap-1.5" id="btnToggleDrawer" title="Reading Menu & Contents">
+            <button class="hand-nav-btn inline-flex items-center gap-1.5" id="btnToggleDrawer" title="Reading Menu, Modes & Contents">
                 <img src="assets/images/ui/cat_paw.png" alt="" class="w-4 h-4 pixel-art-img">
                 <span>Menu</span>
                 <span id="headerBookmarkBadge" class="hidden text-xs bg-[#e07a5f] text-white px-1.5 py-0.2 rounded-full font-bold">0</span>
@@ -41,31 +41,14 @@
             </div>
         </div>
 
-        <!-- Center: Chapter Title on Mobile/Tablet or Desktop Mode Switcher -->
+        <!-- Center: Chapter Title on Mobile/Tablet -->
         <div class="nav-center">
             <div class="mobile-center-title lg:hidden" id="mobileCenterTitle">
                 ...
             </div>
-            <div class="mode-switcher-wrap hidden lg:flex">
-                <button class="mode-btn active" id="btnModeSingle" data-mode="single" title="One Page at a time">
-                    Single
-                </button>
-                <button class="mode-btn" id="btnModeSpread" data-mode="spread" title="Two Pages side-by-side">
-                    Two Pages
-                </button>
-                <button class="mode-btn" id="btnModeScroll" data-mode="scroll" title="Endless Continuous Scrolling">
-                    Scroll
-                </button>
-            </div>
         </div>
 
         <div class="nav-right">
-            <!-- Fullscreen Button (Desktop) -->
-            <button class="hand-nav-btn hidden lg:inline-flex items-center gap-1.5" id="btnFullscreen" title="Toggle Full Screen (F)">
-                <span id="fullscreenIcon"><img src="assets/images/icons/settings.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
-                <span id="fullscreenText">Full Screen</span>
-            </button>
-
             <!-- Bookmark Button -->
             <button class="hand-nav-btn flex items-center gap-1.5" id="btnAddBookmark" title="Bookmark current page">
                 <span id="bookmarkIcon"><img src="assets/images/icons/star.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
@@ -139,9 +122,6 @@
                 </div>
             </div>
 
-            <button class="hand-nav-btn hidden lg:inline-flex" id="btnDownloadBook" title="Download File">
-                Download
-            </button>
         </div>
     </header>
 
@@ -314,7 +294,7 @@
     <script src="assets/js/mobi_parser.js?v=2.4"></script>
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/reader.js?v=2.5"></script>
+    <script src="assets/js/reader.js?v=2.6"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
