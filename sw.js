@@ -3,7 +3,7 @@
  * Provides offline shell caching and instant load times.
  */
 
-const CACHE_NAME = 'lumina-bookshelf-v1.3';
+const CACHE_NAME = 'lumina-bookshelf-v1.4';
 
 const PRECACHE_ASSETS = [
     './',
@@ -74,8 +74,8 @@ self.addEventListener('fetch', (event) => {
     const req = event.request;
     if (req.method !== 'GET') return;
 
-    // Ignore non-http requests (chrome-extension, etc)
-    if (!req.url.startsWith('http')) return;
+    // Ignore non-http requests and Vercel analytics endpoints
+    if (!req.url.startsWith('http') || req.url.includes('/_vercel/')) return;
 
     // HTML, app JS, and app CSS: network-first so updates apply immediately, fallback to offline cache
     const isHtml = req.headers.get('accept') && req.headers.get('accept').includes('text/html');
