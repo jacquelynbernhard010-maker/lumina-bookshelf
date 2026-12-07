@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=2.7">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -317,17 +317,31 @@
             </button>
 
             <div class="flex flex-col md:flex-row gap-4 md:gap-6 items-center md:items-start mt-1 md:mt-2">
-                <!-- Book Cover Column -->
-                <div class="flex flex-col items-center w-36 sm:w-44 md:w-48 flex-shrink-0">
-                    <div id="modalCover" class="w-full h-48 sm:h-56 md:h-64 rounded-xl border-2 border-[#2c221e] shadow-[4px_4px_0px_#2c221e] flex flex-col justify-between p-3 md:p-4 relative overflow-hidden bg-cover bg-center">
-                        <div class="flex justify-end items-start z-10">
-                            <span id="modalEmoji" class="hidden"></span>
-                            <span id="modalFileType" class="text-xs px-2 py-0.5 rounded bg-black/40 text-white font-bold uppercase">EPUB</span>
+                <!-- Live Shelf Position & Cover Preview Column -->
+                <div class="flex flex-col items-center w-44 sm:w-48 md:w-52 flex-shrink-0">
+                    <div id="modalShelfStage" class="modal-shelf-stage w-full h-56 sm:h-60 md:h-64 rounded-xl border-2 border-[#2c221e] shadow-[4px_4px_0px_#2c221e] relative overflow-hidden flex flex-col justify-end">
+                        <!-- Top Badges: Mini Cover Thumbnail (when in spine/stack pose) + Format/Pose Pill -->
+                        <div class="absolute top-2 left-2 right-2 flex items-start justify-between gap-1.5 z-20 pointer-events-none">
+                            <div id="modalMiniCoverBadge" class="hidden w-9 h-12 rounded border-[1.5px] border-[#2c221e] shadow-[1.5px_1.5px_0px_#2c221e] bg-cover bg-center bg-[#faedcd] flex-shrink-0" title="Book Cover"></div>
+                            <div class="ml-auto flex items-center gap-1">
+                                <span id="modalPoseBadge" class="text-[10px] px-2 py-0.5 rounded bg-[#fffdf7]/90 border border-[#2c221e] text-[#2c221e] font-bold">Spine</span>
+                                <span id="modalFileType" class="text-[10px] px-1.5 py-0.5 rounded bg-[#2c221e] text-[#fffdf7] font-bold uppercase">EPUB</span>
+                            </div>
                         </div>
-                        <div id="modalCoverTitleBox" class="z-10 bg-[#fffdf7] border-2 border-[#2c221e] p-2.5 rounded-md text-[#2c221e] shadow-sm text-center my-auto">
-                            <h3 id="modalBookTitle" class="font-lora text-sm font-bold leading-snug">Book Title</h3>
-                            <div class="w-8 h-[1px] bg-[#2c221e]/30 mx-auto my-1.5"></div>
-                            <p id="modalBookAuthor" class="font-lora italic text-xs text-[#5c4a3e]">Author Name</p>
+
+                        <!-- Live Rendered Book Pose (Spine / Front / Lean / Stack / On Stack) -->
+                        <div id="modalShelfPreviewMount" class="modal-shelf-preview-mount"></div>
+
+                        <!-- Mini Wooden Shelf Plank -->
+                        <div id="modalMiniPlank" class="modal-mini-plank"></div>
+
+                        <!-- Preserved legacy refs (hidden) -->
+                        <div id="modalCover" class="hidden">
+                            <span id="modalEmoji"></span>
+                            <div id="modalCoverTitleBox">
+                                <h3 id="modalBookTitle"></h3>
+                                <p id="modalBookAuthor"></p>
+                            </div>
                         </div>
                     </div>
                     <div class="mt-2 w-full">
@@ -611,7 +625,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=2.5"></script>
+    <script src="assets/js/app.js?v=2.7"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
