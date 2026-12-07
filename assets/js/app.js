@@ -689,8 +689,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 btn.className = 'btn-spine-style hand-btn hand-btn-sm hand-btn-terracotta text-white';
 
                 state.selectedBook.spine_style = newStyle;
-                renderModalShelfPreview(state.selectedBook);
-                if (window.SoundFx) window.SoundFx.play('pop');
                 await window.storageEngine.updateBookSpineStyle(state.selectedBook.id, newStyle);
                 showToast(`Shelf style: ${newStyle}`, 'success');
                 renderShelves();
@@ -757,7 +755,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                         spine_color: dominantColor
                     });
 
-                    renderModalShelfPreview(state.selectedBook);
                     renderShelves();
                     showToast('Cover updated successfully!', 'success');
                 };
@@ -2992,9 +2989,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 palette_name: '',
                 custom_spine_color: false
             });
-            renderModalShelfPreview(book);
             renderShelves();
-            renderSpineColorSwatches(book, getBookStyle(Math.max(0, state.books.findIndex(b => b.id === book.id)), book));
+            renderSpineColorSwatches(book, currentTheme);
             showToast('Set spine color to Auto Varied', 'success');
         });
         swatchContainer.appendChild(autoBtn);
@@ -3021,114 +3017,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     spine_color: pal.bg,
                     custom_spine_color: true
                 });
-                renderModalShelfPreview(book);
                 renderShelves();
                 renderSpineColorSwatches(book, pal);
                 showToast(`Spine color set to ${pal.name}!`, 'success');
             });
             swatchContainer.appendChild(sw);
         });
-    }
-
-    function renderModalShelfPreview(book) {
-        if (!book) return;
-        const stage = document.getElementById('modalShelfStage');
-        const mount = document.getElementById('modalShelfPreviewMount');
-        const miniCover = document.getElementById('modalMiniCoverBadge');
-        const poseBadge = document.getElementById('modalPoseBadge');
-        if (!stage || !mount) return;
-
-        // Sync wood finish on the mini shelf stage
-        stage.classList.remove('wood-oak', 'wood-walnut', 'wood-sage');
-        stage.classList.add(`wood-${state.woodTheme || 'oak'}`);
-
-        const slotIdx = Math.max(0, state.books.findIndex(b => b.id === book.id));
-        const palette = getBookStyle(slotIdx, book);
-        const curStyle = book.spine_style || 'spine';
-        const displayTitle = cleanTitle(book.title);
-        const displayAuthor = cleanAuthor(book.author);
-
-        const poseLabels = {
-            'spine': 'Spine',
-            'front': 'Front',
-            'leaning': 'Lean',
-            'stacked': 'Stack',
-            'top-spine': 'On Stack'
-        };
-        if (poseBadge) poseBadge.innerText = poseLabels[curStyle] || 'Spine';
-
-        // Show mini cover badge in top-left when viewing non-front poses so cover edits stay visible too
-        if (miniCover) {
-            if (curStyle !== 'front' && book.cover_url) {
-                miniCover.style.backgroundImage = `url("${book.cover_url}")`;
-                miniCover.classList.remove('hidden');
-            } else {
-                miniCover.classList.add('hidden');
-            }
-        }
-
-        mount.innerHTML = '';
-        const poseWrap = document.createElement('div');
-        poseWrap.className = 'modal-pose-pop flex flex-col items-center justify-end';
-
-        if (curStyle === 'front') {
-            const frontCard = document.createElement('div');
-            frontCard.className = 'rounded-lg border-2 border-[#2c221e] shadow-[3px_3px_0px_#2c221e] flex flex-col justify-center p-2.5 relative overflow-hidden bg-cover bg-center';
-            frontCard.style.width = '118px';
-            frontCard.style.height = '168px';
-            if (book.cover_url) {
-                frontCard.style.backgroundImage = `url("${book.cover_url}")`;
-                frontCard.style.backgroundColor = '#2c221e';
-            } else {
-                frontCard.style.backgroundColor = palette.bg;
-                frontCard.innerHTML = `
-                    <div class="bg-[#fffdf7] border-2 border-[#2c221e] p-2 rounded text-[#2c221e] text-center shadow-sm">
-                        <div class="font-lora font-bold text-[11px] line-clamp-3 leading-snug">${escapeHtml(displayTitle)}</div>
-                        <div class="w-6 h-[1px] bg-[#2c221e]/30 mx-auto my-1"></div>
-                        <div class="font-lora italic text-[9px] text-[#5c4a3e] truncate">${escapeHtml(displayAuthor)}</div>
-                    </div>
-                `;
-            }
-            poseWrap.appendChild(frontCard);
-        } else if (curStyle === 'stacked') {
-            const endcaps = getHorizontalStackEndcapSvg(slotIdx, palette);
-            const stackCol = document.createElement('div');
-            stackCol.className = 'flex flex-col items-center justify-end';
-            stackCol.innerHTML = `
-                <div class="stack-layer select-none" style="width: 154px; background-color: ${palette.bg}; color: ${palette.text};">
-                    <div class="stack-vector-endcap">${endcaps.leftSvg}</div>
-                    <div class="flex-1 px-1.5 text-center overflow-hidden">
-                        <div class="font-lora font-bold text-[10px] leading-tight truncate" style="color: ${palette.text};">${escapeHtml(displayTitle)}</div>
-                        <div class="font-lora italic text-[8px] leading-tight truncate" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</div>
-                    </div>
-                    <div class="stack-vector-endcap">${endcaps.rightSvg}</div>
-                </div>
-                <div class="stack-layer select-none opacity-45" style="width: 158px; height: 22px; background-color: #c8b6a6; transform: translateX(2px);"></div>
-            `;
-            poseWrap.appendChild(stackCol);
-        } else if (curStyle === 'top-spine') {
-            const spineBook = Object.assign({}, book, { spine_style: 'spine' });
-            const spineEl = createDoodleBook(spineBook, palette, { width: 44, height: 128 }, slotIdx);
-            const baseStack = document.createElement('div');
-            baseStack.className = 'flex flex-col items-center';
-            baseStack.innerHTML = `
-                <div class="stack-layer select-none opacity-55" style="width: 146px; height: 20px; background-color: #bfa995; transform: translateX(-2px);"></div>
-                <div class="stack-layer select-none opacity-55" style="width: 152px; height: 20px; background-color: #a8927e; transform: translateX(1px);"></div>
-            `;
-            poseWrap.appendChild(spineEl);
-            poseWrap.appendChild(baseStack);
-        } else {
-            // 'spine' or 'leaning'
-            const spineBook = Object.assign({}, book, { spine_style: 'spine' });
-            const spineEl = createDoodleBook(spineBook, palette, { width: 46, height: 170 }, slotIdx);
-            if (curStyle === 'leaning') {
-                spineEl.style.transform = 'rotate(-9deg) translateX(6px)';
-                spineEl.style.transformOrigin = 'bottom right';
-            }
-            poseWrap.appendChild(spineEl);
-        }
-
-        mount.appendChild(poseWrap);
     }
 
     async function openBookModal(book, theme) {
@@ -3172,7 +3066,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         renderSpineColorSwatches(book, theme);
-        renderModalShelfPreview(book);
 
         if (window.SoundFx) window.SoundFx.play('pop');
         readModal.classList.add('active');
