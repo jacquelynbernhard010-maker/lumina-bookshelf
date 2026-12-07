@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=2.8">
+    <link rel="stylesheet" href="assets/css/style.css?v=2.9">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -25,15 +25,12 @@
     <div class="max-w-4xl mx-auto">
 
         <!-- Compact Mobile Top Bar (Shown on phones/small tablets < 768px) -->
-        <div class="mobile-top-bar md:hidden bg-[#fffdf9] border-2 border-[#2c221e] rounded-2xl px-3.5 py-2 mb-4 shadow-[3px_3px_0px_#2c221e] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-                <button type="button" id="btnOpenMobileSidebar" class="hand-btn hand-btn-sm px-2.5 py-1 text-xs font-bold bg-[#faedcd] flex items-center gap-1.5 flex-shrink-0" title="Open Shelf Menu">
-                    <img src="assets/images/ui/cat_paw.png" alt="" class="w-3.5 h-3.5 pixel-art-img select-none">
-                    <span>Menu</span>
-                </button>
-                <h1 class="text-lg font-bold tracking-wide truncate">The Cozy Nook</h1>
+        <div class="mobile-top-bar md:hidden bg-[#fffdf9] border-2 border-[#2c221e] rounded-2xl px-4 py-2 mb-4 shadow-[3px_3px_0px_#2c221e] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <img src="assets/images/icons/book.png" alt="" class="w-6 h-6 pixel-art-img select-none">
+                <h1 class="text-xl font-bold tracking-wide truncate">The Cozy Nook</h1>
             </div>
-            <button type="button" id="btnQuickMobileUpload" class="hand-btn hand-btn-sm px-3 py-1 text-xs font-bold hand-btn-terracotta flex items-center gap-1.5 flex-shrink-0" title="Slip a Book In">
+            <button type="button" id="btnQuickMobileUpload" class="hand-btn hand-btn-sm px-3.5 py-1 text-sm font-bold hand-btn-terracotta flex items-center gap-1.5" title="Slip a Book In">
                 <img src="assets/images/icons/plus.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
                 <span>Book</span>
             </button>
