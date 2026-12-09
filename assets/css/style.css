@@ -952,16 +952,6 @@ body {
   animation: decorKnockedFall 0.65s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-.shelf-bookend-img {
-  height: 76px;
-  width: auto;
-  max-width: 54px;
-  object-fit: contain;
-  object-position: left bottom;
-  display: block;
-  filter: drop-shadow(2px 2px 0px rgba(44, 34, 30, 0.25));
-}
-
 @keyframes decorKnockedFall {
   0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
   35%  { transform: translateY(-10px) rotate(14deg); opacity: 1; }
