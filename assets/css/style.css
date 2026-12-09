@@ -927,6 +927,26 @@ body {
   transform: translateX(0);
 }
 
+/* On Mobile (< 768px), dock the Book Card as a compact Bottom Sheet so the wooden shelf stays visible above it */
+@media (max-width: 767px) {
+  .book-drawer-backdrop {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .book-drawer-panel {
+    width: 100%;
+    max-width: 100%;
+    max-height: 54dvh;
+    transform: translateY(calc(100% + 24px));
+  }
+
+  .book-drawer-backdrop.active .book-drawer-panel {
+    transform: translateY(0);
+  }
+}
+
 .modal-backdrop.active {
   display: flex;
 }
