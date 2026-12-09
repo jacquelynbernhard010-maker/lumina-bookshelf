@@ -889,36 +889,6 @@ body {
   overflow-y: auto;
 }
 
-/* Arrange Shelf Mode (Direct Drag-to-Reorder & Tap-to-Cycle Pose) */
-body.arrange-mode .doodle-book {
-  cursor: grab !important;
-  animation: cozyArrangeWiggle 0.45s ease-in-out infinite alternate;
-}
-
-body.arrange-mode .doodle-book:active {
-  cursor: grabbing !important;
-}
-
-body.arrange-mode .doodle-book.arrange-dragging {
-  opacity: 0.45;
-  transform: scale(0.95);
-}
-
-body.arrange-mode .doodle-book.arrange-drop-target {
-  outline: 3px dashed #e07a5f;
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
-body.arrange-mode .hover-tooltip {
-  display: none !important;
-}
-
-@keyframes cozyArrangeWiggle {
-  0% { transform: rotate(-0.8deg); }
-  100% { transform: rotate(0.8deg); }
-}
-
 .modal-backdrop.active {
   display: flex;
 }
