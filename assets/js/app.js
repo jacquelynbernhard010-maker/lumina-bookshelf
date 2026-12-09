@@ -4,7 +4,9 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // Expanded Book Spine & Stack Color Palette (Current favorites + new expanded tones + vector classics)
+    const _catSheetCache = {};
+
+    // Expanded Book Spine & Stack Color Palette (12 Illustrated Cozy Spines)
     const bookPalette = [
         // Illustrated Cozy Spines (1:4 crisp hand-drawn editions)
         { name: 'Midnight Celestial', spineImage: 'assets/images/spines/spine_01.png', labelTop: '50%', bg: '#223656', text: '#2C221E', subText: '#5C4A3E', ribbon: '#E5A93C', accent: '#D5B263', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#D5B263', plaqueInnerStroke: '#223656' },
@@ -2163,7 +2165,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    const _catSheetCache = {};
     function getCatSheetImage(sheetFile, cb) {
         const key = sheetFile || 'bella_sheet.png';
         if (_catSheetCache[key] && _catSheetCache[key].complete && _catSheetCache[key].naturalWidth > 0) {
