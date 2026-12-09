@@ -227,10 +227,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 51-Item Cozy Shelf Decor Catalog (Mini Animated Cats, Knick-Knacks, Toys & Houseplants)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Mini Animated Cats (3 items) ---
+        // --- 1. Mini Animated Cats (4 items) ---
         { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
+        { id: 'cat-bella-tuxedo', file: 'bella_preview.png', name: 'Bella (Tuxedo)', category: 'cats', folder: 'decorations', defaultSize: 80 },
 
         // --- 2. Cozy Knick-Knacks & Books (13 items) ---
         { id: 'knick-coffee-cup', file: 'coffee_cup.png', name: 'Coffee Cup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
@@ -2211,6 +2212,81 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
+    let _bellaSheetImg = null;
+    function getBellaSheetImage(cb) {
+        if (_bellaSheetImg && _bellaSheetImg.complete && _bellaSheetImg.naturalWidth > 0) {
+            cb(_bellaSheetImg);
+            return;
+        }
+        if (!_bellaSheetImg) {
+            _bellaSheetImg = new Image();
+            _bellaSheetImg.src = 'assets/images/decorations/bella_sheet.png';
+        }
+        _bellaSheetImg.addEventListener('load', () => cb(_bellaSheetImg), { once: true });
+    }
+
+    function startBellaSpriteAnimation(canvas, wrap) {
+        const ANIMS = {
+            idle:    { row: 0, frames: 6, fps: 5 },
+            sit:     { row: 3, frames: 6, fps: 4 },
+            sleep:   { row: 4, frames: 6, fps: 3 },
+            jump:    { row: 5, frames: 6, fps: 8 },
+            play:    { row: 6, frames: 6, fps: 7 },
+            stretch: { row: 7, frames: 6, fps: 5 }
+        };
+        const behaviors = ['idle', 'sit', 'sleep', 'play', 'stretch'];
+        let action = 'idle';
+        let frame = 0;
+        let lastFrameAt = 0;
+
+        getBellaSheetImage((img) => {
+            const ctx = canvas.getContext('2d');
+            const cellW = Math.floor(img.width / 6);
+            const cellH = Math.floor(img.height / 8);
+
+            const draw = () => {
+                const { row } = ANIMS[action];
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(img, frame * cellW, row * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
+            };
+            draw();
+
+            const frameTimer = setInterval(() => {
+                if (!document.body.contains(canvas)) {
+                    clearInterval(frameTimer);
+                    clearInterval(behaviorTimer);
+                    return;
+                }
+                const { frames, fps } = ANIMS[action];
+                const now = performance.now();
+                if (now - lastFrameAt >= 1000 / fps) {
+                    lastFrameAt = now;
+                    frame = (frame + 1) % frames;
+                    draw();
+                }
+            }, 60);
+
+            const behaviorTimer = setInterval(() => {
+                if (!document.body.contains(canvas)) {
+                    clearInterval(frameTimer);
+                    clearInterval(behaviorTimer);
+                    return;
+                }
+                action = behaviors[Math.floor(Math.random() * behaviors.length)];
+                frame = 0;
+            }, 4500);
+
+            wrap.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                action = action === 'sleep' ? 'stretch' : 'play';
+                frame = 0;
+                if (window.SoundFx) window.SoundFx.play('meow');
+                draw();
+            });
+        });
+    }
+
     function renderPlacedPlants(bookcaseEl) {
         if (!bookcaseEl) return;
         bookcaseEl.querySelectorAll('.placed-plant, .shelf-plant-spot-marker').forEach(el => el.remove());
@@ -2259,6 +2335,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const sizeLabel = size <= 64 ? 'S' : (size >= 96 ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
+            const isBella = p.file === 'bella_preview.png';
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
@@ -2270,10 +2347,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <img src="assets/images/icons/close.png" alt="Remove" class="w-3 h-3 pixel-art-img">
                     </button>
                 </div>
-                <img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" 
-                     class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" 
-                     style="width: ${size}px; height: ${size}px;">
+                ${isBella
+                    ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px; image-rendering: pixelated;"></canvas>`
+                    : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`
+                }
             `;
+
+            if (isBella) {
+                const bellaCanvas = wrap.querySelector('canvas.placed-plant-sprite');
+                if (bellaCanvas) startBellaSpriteAnimation(bellaCanvas, wrap);
+            }
 
             // Sticky hover timer (650ms grace period so cursor never loses the bubble)
             let hoverTimer = null;
