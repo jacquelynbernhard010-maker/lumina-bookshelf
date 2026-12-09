@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=3.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=3.6">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -137,9 +137,10 @@
                 <!-- Category Filter Pills (No emojis, clean text) -->
                 <div class="flex items-center gap-1.5 flex-wrap" id="decorCategorySelector">
                     <span class="text-xs font-bold text-[#6b584d] mr-1">Category:</span>
-                    <button type="button" class="decor-cat-pill active" data-cat="all">All (83)</button>
+                    <button type="button" class="decor-cat-pill active" data-cat="all">All (99)</button>
                     <button type="button" class="decor-cat-pill" data-cat="cats">Mini Cats (9)</button>
                     <button type="button" class="decor-cat-pill" data-cat="lights">Candles &amp; Lamps (29)</button>
+                    <button type="button" class="decor-cat-pill" data-cat="bookends">Bookends (16)</button>
                     <button type="button" class="decor-cat-pill" data-cat="knick-knacks">Knick-Knacks (13)</button>
                     <button type="button" class="decor-cat-pill" data-cat="toys">Cat Beds & Toys (5)</button>
                     <button type="button" class="decor-cat-pill" data-cat="plants">Plants (30)</button>
@@ -153,6 +154,12 @@
                     <button type="button" class="plant-spot-pill" data-spot="stack">Top of Stack</button>
                     <button type="button" class="plant-spot-pill" data-spot="nook">Shelf Nook</button>
                 </div>
+            </div>
+
+            <!-- Bookend Skin Picker Bar (shown when Bookends category is active) -->
+            <div id="bookendSkinBar" class="hidden mb-3 pb-2.5 border-b border-dashed border-[#e6dcce] flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-[#6b584d] mr-1">Active Shelf Bookend Skin:</span>
+                <div id="bookendSkinOptions" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
 
             <div id="plantCatalogGrid" class="plant-catalog-grid">
@@ -378,6 +385,12 @@
                         <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="leaning">Lean</button>
                         <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="stacked">Stack</button>
                         <button type="button" class="btn-spine-style hand-btn hand-btn-sm col-span-2" data-style="top-spine">On Stack</button>
+                    </div>
+
+                    <div class="mt-2.5">
+                        <button type="button" id="btnToggleBookendAfter" class="hand-btn hand-btn-sm w-full bg-[#fdf8ee] text-xs font-bold flex items-center justify-center gap-1.5">
+                            <span id="bookendAfterLabel">+ Insert Bookend After This Book</span>
+                        </button>
                     </div>
 
                     <!-- SPINE COLOR PALETTE OPTIONS -->
@@ -613,7 +626,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=3.5"></script>
+    <script src="assets/js/app.js?v=3.6"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

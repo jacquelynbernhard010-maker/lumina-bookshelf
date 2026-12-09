@@ -291,7 +291,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'light-lantern-moro', file: 'lantern_moroccan.png', name: 'Moroccan Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-lantern-vint', file: 'lantern_vintage.png', name: 'Vintage Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
 
-        // --- 4. Pixel-Art Houseplants (30 items) ---
+        // --- 5. Bookends (16 items) ---
+        { id: 'bookend-cat', file: 'bookend_cat.png', name: 'Cat Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-cat-stretch', file: 'bookend_cat_stretch.png', name: 'Stretch Cat Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-amethyst', file: 'bookend_amethyst.png', name: 'Amethyst Geode', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-sapphire', file: 'bookend_sapphire.png', name: 'Sapphire Geode', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-emerald', file: 'bookend_emerald.png', name: 'Emerald Crystal', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-owl', file: 'bookend_owl.png', name: 'Owl Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-fox', file: 'bookend_fox.png', name: 'Fox Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-acorn', file: 'bookend_acorn.png', name: 'Acorn Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-sun', file: 'bookend_sun.png', name: 'Sun & Moon', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-tree', file: 'bookend_tree.png', name: 'Tree of Life', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-castle', file: 'bookend_castle.png', name: 'Castle Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-cottage', file: 'bookend_cottage.png', name: 'Cottage Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-globe', file: 'bookend_globe.png', name: 'Globe Bookend', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-scroll', file: 'bookend_scroll.png', name: 'Brass Scrollwork', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-d20', file: 'bookend_d20.png', name: 'Brass D20', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+        { id: 'bookend-key', file: 'bookend_key.png', name: 'Skeleton Key', category: 'bookends', folder: 'decorations', defaultSize: 72 },
+
+        // --- 6. Pixel-Art Houseplants (30 items) ---
         { id: 'plant-01', file: '01_monstera.png', name: 'Monstera', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-02', file: '02_banana_plant.png', name: 'Banana Plant', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-03', file: '03_red_aglaonema.png', name: 'Red Aglaonema', category: 'plants', folder: 'plants', defaultSize: 80 },
@@ -359,7 +377,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
         placedPlants: loadInitialPlants(),
-        activeDecorCategory: 'all'
+        activeDecorCategory: 'all',
+        bookendSkin: localStorage.getItem('cozy_bookend_skin') || 'brass'
     };
 
     // Authentic Pixel Cat Sprite Poses (from Free Pack)
@@ -731,6 +750,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 renderShelves();
             });
         });
+
+        // Toggle Bookend After This Book inside Read Modal
+        const btnToggleBookendAfter = document.getElementById('btnToggleBookendAfter');
+        if (btnToggleBookendAfter) {
+            btnToggleBookendAfter.addEventListener('click', async () => {
+                if (!state.selectedBook) return;
+                const nextVal = !state.selectedBook.bookend_after;
+                state.selectedBook.bookend_after = nextVal;
+                updateBookendAfterButtonUI(nextVal);
+                await window.storageEngine.updateBook(state.selectedBook.id, { bookend_after: nextVal });
+                if (window.SoundFx) window.SoundFx.play('pop');
+                showToast(nextVal ? 'Bookend inserted after book!' : 'Bookend removed', 'success');
+                renderShelves();
+            });
+        }
 
         // Toggle Favorite Button inside Read Modal
         if (btnToggleFavorite) {
@@ -1471,13 +1505,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     function getUprightBookWidth(book, nextBookOnShelf) {
         const vm = getViewportShelfMetrics();
         const style = book.spine_style || 'spine';
-        if (style === 'front') return vm.frontWidth;
+        const bookendExtra = book.bookend_after ? 48 : 0;
+        if (style === 'front') return vm.frontWidth + bookendExtra;
         const { width } = getBookSpineMetrics(book);
         if (style === 'leaning') {
             const nextIsLeaning = nextBookOnShelf && (nextBookOnShelf.spine_style === 'leaning');
-            return nextIsLeaning ? (width - 3) : (width + vm.leaningExtra);
+            return (nextIsLeaning ? (width - 3) : (width + vm.leaningExtra)) + bookendExtra;
         }
-        return width;
+        return width + bookendExtra;
     }
 
     /**
@@ -1583,6 +1618,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         return shelves;
     }
 
+    function createShelfBookendElement(titleText = 'Shelf Bookend (click to change skin)') {
+        const bookend = document.createElement('div');
+        bookend.className = 'shelf-bookend cursor-pointer';
+        bookend.title = titleText;
+        const skin = state.bookendSkin || 'brass';
+        if (skin === 'brass') {
+            bookend.innerHTML = `
+                <div class="brass-arch"></div>
+                <div class="brass-base"></div>
+            `;
+        } else {
+            bookend.innerHTML = `<img src="assets/images/decorations/${escapeHtml(skin)}" alt="Bookend" class="shelf-bookend-img">`;
+        }
+        bookend.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const skins = ['brass', ...COZY_DECOR_CATALOG.filter(d => d.category === 'bookends').map(d => d.file)];
+            const nextIdx = (skins.indexOf(state.bookendSkin || 'brass') + 1) % skins.length;
+            state.bookendSkin = skins[nextIdx];
+            localStorage.setItem('cozy_bookend_skin', state.bookendSkin);
+            if (window.SoundFx) window.SoundFx.play('pop');
+            const skinName = state.bookendSkin === 'brass'
+                ? 'Classic Brass Arch'
+                : (COZY_DECOR_CATALOG.find(d => d.file === state.bookendSkin)?.name || state.bookendSkin);
+            showToast(`Bookend skin: ${skinName}`, 'success');
+            renderShelves();
+        });
+        return bookend;
+    }
+
     function renderShelves() {
         shelvesContainer.innerHTML = '';
 
@@ -1664,20 +1728,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const theme = getBookStyle(slotIdx, book);
                 globalThemeCounter++;
                 bay.appendChild(createDoodleBook(book, theme, null, slotIdx));
+                if (book.bookend_after) {
+                    bay.appendChild(createShelfBookendElement('Inline Bookend (click to change skin)'));
+                }
             });
 
             const remainingSpace = bayInnerWidth - shelfData.usedWidth;
 
-            // Cozy Brass Arch Bookend holding up the row of books when there is open room left on the shelf
+            // Cozy Bookend holding up the row of books when there is open room left on the shelf
             if ((shelfData.stacks.length > 0 || shelfData.upright.length > 0) && remainingSpace >= 52) {
-                const bookend = document.createElement('div');
-                bookend.className = 'shelf-bookend';
-                bookend.title = 'Brass Library Bookend';
-                bookend.innerHTML = `
-                    <div class="brass-arch"></div>
-                    <div class="brass-base"></div>
-                `;
-                bay.appendChild(bookend);
+                bay.appendChild(createShelfBookendElement('Shelf Bookend (click to change skin)'));
             }
 
             // Only show a slim "+ Slip in" slot on the last shelf if there is open space before the right border
@@ -2064,9 +2124,43 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
+        function renderBookendSkinBar() {
+            const bar = document.getElementById('bookendSkinBar');
+            const opts = document.getElementById('bookendSkinOptions');
+            if (!bar || !opts) return;
+            if (state.activeDecorCategory !== 'bookends') {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            opts.innerHTML = '';
+
+            const skinList = [
+                { file: 'brass', name: 'Brass Arch' },
+                ...COZY_DECOR_CATALOG.filter(d => d.category === 'bookends').map(d => ({ file: d.file, name: d.name }))
+            ];
+            skinList.forEach(sk => {
+                const isActive = (state.bookendSkin || 'brass') === sk.file;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `decor-cat-pill ${isActive ? 'active' : ''}`;
+                btn.innerText = sk.name;
+                btn.addEventListener('click', () => {
+                    state.bookendSkin = sk.file;
+                    localStorage.setItem('cozy_bookend_skin', sk.file);
+                    if (window.SoundFx) window.SoundFx.play('pop');
+                    showToast(`Shelf bookend set to ${sk.name}`, 'success');
+                    renderBookendSkinBar();
+                    renderShelves();
+                });
+                opts.appendChild(btn);
+            });
+        }
+
         function renderCatalogGrid() {
             if (!catalogGrid) return;
             catalogGrid.innerHTML = '';
+            renderBookendSkinBar();
 
             const filteredItems = state.activeDecorCategory === 'all'
                 ? COZY_DECOR_CATALOG
@@ -3082,6 +3176,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // --- Pop-Out Book Modal ---
 
+    function updateBookendAfterButtonUI(active) {
+        const btn = document.getElementById('btnToggleBookendAfter');
+        const lbl = document.getElementById('bookendAfterLabel');
+        if (!btn || !lbl) return;
+        if (active) {
+            btn.className = 'hand-btn hand-btn-sm w-full bg-[#e2f0cb] text-xs font-bold flex items-center justify-center gap-1.5';
+            lbl.innerText = '✓ Bookend Inserted After Book (Remove)';
+        } else {
+            btn.className = 'hand-btn hand-btn-sm w-full bg-[#fdf8ee] text-xs font-bold flex items-center justify-center gap-1.5';
+            lbl.innerText = '+ Insert Bookend After This Book';
+        }
+    }
+
     function updateFavoriteButtonUI(isFav) {
         if (!btnToggleFavorite || !favoriteBtnText) return;
         const favIconImg = document.getElementById('modalFavoriteIconImg');
@@ -3186,6 +3293,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const isFav = book.is_favorite === true || book.shelf_id === 2;
         updateFavoriteButtonUI(isFav);
+        updateBookendAfterButtonUI(Boolean(book.bookend_after));
 
         const prog = Math.round(book.reading_progress || 0);
         modalProgText.innerText = `${prog}% completed`;
