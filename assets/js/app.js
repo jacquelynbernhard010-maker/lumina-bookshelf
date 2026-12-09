@@ -306,7 +306,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'light-garland-jars', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 5, name: 'Firefly Jars', category: 'lights', folder: 'decorations', defaultSize: 88 },
         { id: 'light-garland-pastel', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 6, name: 'Pastel Globes', category: 'lights', folder: 'decorations', defaultSize: 88 },
 
-        // --- 4. Pixel-Art Houseplants (30 items) ---
+        // --- 5. Real-Time Growing Plants (8 items, 6 stages) + Static Houseplants (30 items) ---
+        { id: 'grow-pothos', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 0, name: 'Green Pothos (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-pearls', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 1, name: 'String of Pearls (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-ivy', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 2, name: 'English Ivy (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-hearts', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 3, name: 'String of Hearts (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-marble', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 4, name: 'Marble Queen (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-jasmine', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 5, name: 'Blooming Jasmine (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-tradescantia', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 6, name: 'Purple Tradescantia (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'grow-strawberry', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 7, name: 'Trailing Strawberry (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'plant-01', file: '01_monstera.png', name: 'Monstera', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-02', file: '02_banana_plant.png', name: 'Banana Plant', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-03', file: '03_red_aglaonema.png', name: 'Red Aglaonema', category: 'plants', folder: 'plants', defaultSize: 80 },
@@ -2113,6 +2121,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ctx.imageSmoothingQuality = 'medium';
                         ctx.drawImage(img, colIdx * cellW, rowIdx * cellH, cellW, cellH, 0, 0, 64, 64);
                     });
+                } else if (typeof decorItem.growingRow === 'number') {
+                    card.innerHTML = `
+                        <canvas width="64" height="64" class="w-11 h-11 mx-auto"></canvas>
+                        <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
+                    `;
+                    const thumbCanvas = card.querySelector('canvas');
+                    getCatSheetImage('growing_plants_sheet.png', (img) => {
+                        const ctx = thumbCanvas.getContext('2d');
+                        const cellW = Math.floor(img.width / 6);
+                        const cellH = Math.floor(img.height / 8);
+                        ctx.clearRect(0, 0, 64, 64);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'medium';
+                        ctx.drawImage(img, 4 * cellW, decorItem.growingRow * cellH, cellW, cellH, 0, 0, 64, 64);
+                    });
                 } else if (typeof decorItem.garlandRow === 'number') {
                     card.innerHTML = `
                         <canvas width="64" height="64" class="w-11 h-11 mx-auto"></canvas>
@@ -2150,6 +2173,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         bellaPose: decorItem.bellaPose || null,
                         bellaRow: typeof decorItem.bellaRow === 'number' ? decorItem.bellaRow : null,
                         garlandRow: typeof decorItem.garlandRow === 'number' ? decorItem.garlandRow : null,
+                        growingRow: typeof decorItem.growingRow === 'number' ? decorItem.growingRow : null,
+                        plantedAt: typeof decorItem.growingRow === 'number' ? Date.now() : null,
+                        daysPerStage: typeof decorItem.growingRow === 'number' ? 3 : null,
                         name: decorItem.name,
                         category: decorItem.category,
                         folder: decorItem.folder,
@@ -2320,6 +2346,53 @@ document.addEventListener('DOMContentLoaded', async () => {
         _catSheetCache[key].addEventListener('load', () => cb(_catSheetCache[key]), { once: true });
     }
 
+    function startGrowingPlantCanvas(canvas, wrap, plantData) {
+        const rowIdx = plantData.growingRow ?? 0;
+        const plantedAt = plantData.plantedAt || Date.now();
+        const daysPerStage = plantData.daysPerStage || 3;
+        let previewStage = null;
+
+        const computeStage = () => {
+            if (previewStage !== null) return previewStage;
+            const elapsedDays = (Date.now() - plantedAt) / (1000 * 60 * 60 * 24);
+            return Math.min(5, Math.max(0, Math.floor(elapsedDays / daysPerStage)));
+        };
+
+        getCatSheetImage('growing_plants_sheet.png', (img) => {
+            const ctx = canvas.getContext('2d');
+            const cellW = Math.floor(img.width / 6);
+            const cellH = Math.floor(img.height / 8);
+
+            const draw = () => {
+                const st = computeStage();
+                const days = Math.max(0, Math.floor((Date.now() - plantedAt) / (1000 * 60 * 60 * 24)));
+                wrap.title = `${plantData.name} — Stage ${st + 1}/6 (Day ${days}) • Double-click to preview stages`;
+                canvas.style.marginBottom = st >= 3 ? '-10px' : '0px';
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'medium';
+                ctx.drawImage(img, st * cellW, rowIdx * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
+            };
+            draw();
+
+            const timer = setInterval(() => {
+                if (!document.body.contains(canvas)) {
+                    clearInterval(timer);
+                    return;
+                }
+                if (previewStage === null) draw();
+            }, 60000);
+
+            wrap.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                previewStage = ((previewStage !== null ? previewStage : computeStage()) + 1) % 6;
+                if (window.SoundFx) window.SoundFx.play('pop');
+                draw();
+                showToast(`${plantData.name}: Stage ${previewStage + 1}/6 preview`, 'info');
+            });
+        });
+    }
+
     function startGarlandCanvasAnimation(canvas, rowIdx, tileAcross = false, targetWidth = 128) {
         let frame = 0;
         let lastFrameAt = 0;
@@ -2464,8 +2537,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const sizeLabel = size <= 64 ? 'S' : (size >= 96 ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
-            const isSpriteCat = p.file === 'bella_preview.png' || p.file === 'marmi_preview.png' || p.file === 'bella_marmi_cozy_sheet.png' || (Boolean(p.spriteSheet) && typeof p.garlandRow !== 'number');
-            const isGarlandItem = typeof p.garlandRow === 'number' || p.file === 'fairy_lights_sheet.png';
+            const isGrowingPlant = typeof p.growingRow === 'number' || p.file === 'growing_plants_sheet.png';
+            const isSpriteCat = !isGrowingPlant && (p.file === 'bella_preview.png' || p.file === 'marmi_preview.png' || p.file === 'bella_marmi_cozy_sheet.png' || (Boolean(p.spriteSheet) && typeof p.garlandRow !== 'number'));
+            const isGarlandItem = !isGrowingPlant && (typeof p.garlandRow === 'number' || p.file === 'fairy_lights_sheet.png');
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
@@ -2479,7 +2553,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
                 ${isSpriteCat
                     ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
-                    : (isGarlandItem
+                    : ((isGarlandItem || isGrowingPlant)
                         ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
                         : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`)
                 }
@@ -2491,6 +2565,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else if (isGarlandItem) {
                 const gCanvas = wrap.querySelector('canvas.placed-plant-sprite');
                 if (gCanvas) startGarlandCanvasAnimation(gCanvas, p.garlandRow ?? 0, false);
+            } else if (isGrowingPlant) {
+                const gpCanvas = wrap.querySelector('canvas.placed-plant-sprite');
+                if (gpCanvas) startGrowingPlantCanvas(gpCanvas, wrap, p);
             }
 
             // Sticky hover timer (650ms grace period so cursor never loses the bubble)
