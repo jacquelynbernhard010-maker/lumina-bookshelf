@@ -322,7 +322,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
         placedPlants: loadInitialPlants(),
-        activeDecorCategory: 'all'
+        activeDecorCategory: 'all',
+        isArrangeMode: false
     };
 
     // Authentic Pixel Cat Sprite Poses (from Free Pack)
@@ -555,6 +556,36 @@ document.addEventListener('DOMContentLoaded', async () => {
                     showToast(nowOn ? 'Cozy UI sounds turned on' : 'UI sounds muted', 'info');
                 }
             });
+        }
+
+        // Arrange Shelf Mode Toggle
+        const btnArrangeShelf = document.getElementById('btnArrangeShelf');
+        const btnDoneArrange = document.getElementById('btnDoneArrange');
+        const arrangeBanner = document.getElementById('arrangeBanner');
+        const arrangeLabel = document.getElementById('arrangeLabel');
+
+        function setArrangeMode(active) {
+            state.isArrangeMode = Boolean(active);
+            document.body.classList.toggle('arrange-mode', state.isArrangeMode);
+            if (arrangeBanner) arrangeBanner.classList.toggle('hidden', !state.isArrangeMode);
+            if (arrangeLabel) arrangeLabel.innerText = state.isArrangeMode ? 'Done Arranging' : 'Arrange';
+            if (btnArrangeShelf) {
+                btnArrangeShelf.classList.toggle('hand-btn-terracotta', state.isArrangeMode);
+            }
+            if (state.isArrangeMode) {
+                setMobileSidebarOpen(false);
+                if (window.SoundFx) window.SoundFx.play('pop');
+            } else {
+                if (window.SoundFx) window.SoundFx.play('confirm');
+            }
+            renderShelves();
+        }
+
+        if (btnArrangeShelf) {
+            btnArrangeShelf.addEventListener('click', () => setArrangeMode(!state.isArrangeMode));
+        }
+        if (btnDoneArrange) {
+            btnDoneArrange.addEventListener('click', () => setArrangeMode(false));
         }
 
         // Cozy Houseplants Greenhouse Drawer & Catalog (stored for future reimplementation)
@@ -2884,7 +2915,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
         }
 
-        item.addEventListener('click', () => openBookModal(book, palette));
+        attachBookInteraction(item, book, palette);
         return item;
     }
 
@@ -2939,11 +2970,141 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <div class="stack-vector-endcap">${endcaps.rightSvg}</div>
                 </div>
             `;
-            layer.addEventListener('click', () => openBookModal(b, palette));
+            attachBookInteraction(layer, b, palette);
             wrap.appendChild(layer);
         });
 
         return wrap;
+    }
+
+    // --- Arrange Mode & Book Interaction Helper ---
+    const ARRANGE_POSE_ORDER = ['spine', 'front', 'leaning', 'stacked', 'top-spine'];
+    const ARRANGE_POSE_LABELS = {
+        'spine': 'Spine',
+        'front': 'Front',
+        'leaning': 'Lean',
+        'stacked': 'Stack',
+        'top-spine': 'On Stack'
+    };
+    let arrangeDraggedBookId = null;
+    let arrangeTouchMoved = false;
+
+    async function reorderBookInState(draggedId, targetId) {
+        if (!draggedId || !targetId || String(draggedId) === String(targetId)) return;
+        const fromIdx = state.books.findIndex(b => String(b.id) === String(draggedId));
+        const toIdx = state.books.findIndex(b => String(b.id) === String(targetId));
+        if (fromIdx === -1 || toIdx === -1) return;
+
+        const [moved] = state.books.splice(fromIdx, 1);
+        state.books.splice(toIdx, 0, moved);
+        await window.storageEngine.reorderBooks(state.books.map(b => b.id));
+        if (window.SoundFx) window.SoundFx.play('coin');
+        renderShelves();
+    }
+
+    function attachBookInteraction(el, book, palette) {
+        el.dataset.bookId = book.id;
+
+        if (!state.isArrangeMode) {
+            el.addEventListener('click', () => openBookModal(book, palette));
+            return;
+        }
+
+        el.draggable = true;
+
+        el.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (arrangeTouchMoved) {
+                arrangeTouchMoved = false;
+                return;
+            }
+            const cur = book.spine_style || 'spine';
+            const nextIdx = (ARRANGE_POSE_ORDER.indexOf(cur) + 1) % ARRANGE_POSE_ORDER.length;
+            const nextStyle = ARRANGE_POSE_ORDER[nextIdx];
+            book.spine_style = nextStyle;
+            if (window.SoundFx) window.SoundFx.play('pop');
+            await window.storageEngine.updateBookSpineStyle(book.id, nextStyle);
+            showToast(`${cleanTitle(book.title)}: ${ARRANGE_POSE_LABELS[nextStyle] || nextStyle}`, 'success');
+            renderShelves();
+        });
+
+        el.addEventListener('dragstart', (e) => {
+            arrangeDraggedBookId = book.id;
+            el.classList.add('arrange-dragging');
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(book.id));
+            }
+        });
+
+        el.addEventListener('dragend', () => {
+            arrangeDraggedBookId = null;
+            document.querySelectorAll('.arrange-dragging, .arrange-drop-target').forEach(node => {
+                node.classList.remove('arrange-dragging', 'arrange-drop-target');
+            });
+        });
+
+        el.addEventListener('dragover', (e) => {
+            if (!arrangeDraggedBookId || String(arrangeDraggedBookId) === String(book.id)) return;
+            e.preventDefault();
+            el.classList.add('arrange-drop-target');
+        });
+
+        el.addEventListener('dragleave', () => {
+            el.classList.remove('arrange-drop-target');
+        });
+
+        el.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            el.classList.remove('arrange-drop-target');
+            const draggedId = arrangeDraggedBookId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+            await reorderBookInState(draggedId, book.id);
+        });
+
+        // Touch drag-to-reorder fallback for phones/tablets
+        let touchStartX = 0;
+        let touchStartY = 0;
+        el.addEventListener('touchstart', (e) => {
+            if (!e.touches || !e.touches.length) return;
+            arrangeTouchMoved = false;
+            arrangeDraggedBookId = book.id;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        el.addEventListener('touchmove', (e) => {
+            if (!e.touches || !e.touches.length) return;
+            const dx = Math.abs(e.touches[0].clientX - touchStartX);
+            const dy = Math.abs(e.touches[0].clientY - touchStartY);
+            if (dx > 12 || dy > 12) {
+                arrangeTouchMoved = true;
+                el.classList.add('arrange-dragging');
+                const targetEl = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+                const targetBook = targetEl ? targetEl.closest('[data-book-id]') : null;
+                document.querySelectorAll('.arrange-drop-target').forEach(n => n.classList.remove('arrange-drop-target'));
+                if (targetBook && targetBook.dataset.bookId !== String(book.id)) {
+                    targetBook.classList.add('arrange-drop-target');
+                }
+            }
+        }, { passive: true });
+
+        el.addEventListener('touchend', async (e) => {
+            el.classList.remove('arrange-dragging');
+            document.querySelectorAll('.arrange-drop-target').forEach(n => n.classList.remove('arrange-drop-target'));
+            if (!arrangeTouchMoved || !e.changedTouches || !e.changedTouches.length) {
+                arrangeDraggedBookId = null;
+                return;
+            }
+            const t = e.changedTouches[0];
+            const targetEl = document.elementFromPoint(t.clientX, t.clientY);
+            const targetBook = targetEl ? targetEl.closest('[data-book-id]') : null;
+            const draggedId = arrangeDraggedBookId;
+            arrangeDraggedBookId = null;
+            if (targetBook && targetBook.dataset.bookId) {
+                await reorderBookInState(draggedId, targetBook.dataset.bookId);
+            }
+        });
     }
 
     // --- Pop-Out Book Modal ---
