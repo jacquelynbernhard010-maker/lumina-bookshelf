@@ -2024,68 +2024,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         return Math.round(rawYPx);
     }
 
-    let isWateringMode = false;
-
-    function setWateringMode(enabled) {
-        const next = Boolean(enabled);
-        if (next) {
-            const hasLiving = state.placedPlants.some(p => typeof p.growingRow === 'number' || p.file === 'growing_plants_sheet.png');
-            if (!hasLiving) {
-                showToast('Place a (Growing) plant from Cozy Decor -> Plants first!', 'info');
-                isWateringMode = false;
-            } else {
-                isWateringMode = true;
-                document.querySelectorAll('.placed-plant.is-active').forEach(el => el.classList.remove('is-active'));
-                state.activePlantId = null;
-                if (window.SoundFx) window.SoundFx.play('toggle');
-                showToast('Watering mode: tap any glowing plant on your shelf!', 'info');
-            }
-        } else {
-            isWateringMode = false;
-        }
-
-        document.body.classList.toggle('watering-mode', isWateringMode);
-
-        const btnHeader = document.getElementById('btnWaterMode');
-        const headerLabel = document.getElementById('waterModeLabel');
-        if (btnHeader) btnHeader.classList.toggle('is-watering-active', isWateringMode);
-        if (headerLabel) headerLabel.textContent = isWateringMode ? 'Watering...' : 'Water';
-
-        const btnDrawer = document.getElementById('btnWaterPlants');
-        if (btnDrawer) {
-            btnDrawer.classList.toggle('is-watering-active', isWateringMode);
-            const span = btnDrawer.querySelector('span');
-            if (span) span.textContent = isWateringMode ? 'Done Watering' : 'Water Mode';
-        }
-    }
-
     function initPlantGreenhouseTray() {
         const trayDrawer = document.getElementById('plantTrayDrawer');
         const catalogGrid = document.getElementById('plantCatalogGrid');
         const btnCloseTray = document.getElementById('btnClosePlantTray');
         const btnClearPlants = document.getElementById('btnClearPlants');
-        const btnWaterPlants = document.getElementById('btnWaterPlants');
-        const btnWaterMode = document.getElementById('btnWaterMode');
-
-        const toggleWatering = (e) => {
-            if (e) e.stopPropagation();
-            if (typeof setMobileSidebarOpen === 'function') setMobileSidebarOpen(false);
-            setWateringMode(!isWateringMode);
-        };
-
-        if (btnWaterPlants) btnWaterPlants.addEventListener('click', toggleWatering);
-        if (btnWaterMode) btnWaterMode.addEventListener('click', toggleWatering);
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && isWateringMode) setWateringMode(false);
-        });
-
-        document.addEventListener('pointerdown', (e) => {
-            if (!isWateringMode) return;
-            if (e.target.closest('.placed-plant.is-growing-plant')) return;
-            if (e.target.closest('#btnWaterMode, #btnWaterPlants')) return;
-            setWateringMode(false);
-        });
 
         updatePlantButtonUI();
 
@@ -2245,7 +2188,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     renderPlacedPlants(bookcaseEl);
                     const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
                     if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
-                    showToast(`Placed ${decorItem.name} in ${bestSpot.label}!`, 'success');
+                    if (typeof decorItem.growingRow === 'number') {
+                        showToast(`Planted ${decorItem.name}! It will grow slowly over real-world days.`, 'success');
+                    } else {
+                        showToast(`Placed ${decorItem.name} in ${bestSpot.label}!`, 'success');
+                    }
                 };
 
                 let touchMoved = false;
@@ -2403,52 +2350,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         _catSheetCache[key].addEventListener('load', () => cb(_catSheetCache[key]), { once: true });
     }
 
-    function playWateringPitcherAnimation(wrap, plantData, onWatered) {
-        if (!wrap || wrap.dataset.watering === '1') return;
-        wrap.dataset.watering = '1';
-        wrap.classList.add('is-watering');
-
-        const pCanvas = document.createElement('canvas');
-        pCanvas.width = 128;
-        pCanvas.height = 128;
-        pCanvas.style.cssText = 'position:absolute; top:-44px; right:-24px; width:74px; height:74px; pointer-events:none; z-index:60;';
-        wrap.appendChild(pCanvas);
-
-        getCatSheetImage('watering_pitcher_strip.png', (img) => {
-            const ctx = pCanvas.getContext('2d');
-            const cellW = Math.floor(img.width / 6);
-            const cellH = img.height;
-            let frame = 0;
-
-            const drawFrame = () => {
-                ctx.clearRect(0, 0, 128, 128);
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'medium';
-                ctx.drawImage(img, frame * cellW, 0, cellW, cellH, 0, 0, 128, 128);
-            };
-            drawFrame();
-            if (window.SoundFx) window.SoundFx.play('pop');
-
-            const timer = setInterval(() => {
-                frame++;
-                if (frame >= 6) {
-                    clearInterval(timer);
-                    pCanvas.remove();
-                    wrap.classList.remove('is-watering');
-                    delete wrap.dataset.watering;
-                    if (plantData) {
-                        const oneDayMs = 24 * 60 * 60 * 1000;
-                        plantData.plantedAt = (plantData.plantedAt || Date.now()) - oneDayMs;
-                        savePlacedPlants();
-                    }
-                    if (typeof onWatered === 'function') onWatered();
-                    return;
-                }
-                drawFrame();
-            }, 150);
-        });
-    }
-
     function startGrowingPlantCanvas(canvas, wrap, plantData) {
         const rowIdx = plantData.growingRow ?? 0;
         const daysPerStage = plantData.daysPerStage || 3;
@@ -2466,11 +2367,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             const ctx = canvas.getContext('2d');
             const cellW = Math.floor(img.width / 6);
             const cellH = Math.floor(img.height / 8);
+            const badgeEl = wrap.querySelector('.plant-growth-badge');
 
             const draw = () => {
                 const st = computeStage();
                 const days = Math.floor(getElapsedDays());
-                wrap.title = `${plantData.name} — Stage ${st + 1}/6 (Day ${days}) • Double-click to preview stages`;
+                wrap.title = `${plantData.name} — Stage ${st + 1}/6 (Day ${days}) • Grows in real-world days (double-click to preview)`;
+                if (badgeEl) {
+                    badgeEl.textContent = st >= 5
+                        ? `Stage 6/6 • Fully grown`
+                        : `Stage ${st + 1}/6 • Day ${days} (grows daily)`;
+                }
                 canvas.style.marginBottom = st >= 3 ? '-10px' : '0px';
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.imageSmoothingEnabled = true;
@@ -2488,33 +2395,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             }, 60000);
 
             wrap.addEventListener('dblclick', (e) => {
-                if (isWateringMode) return;
                 e.stopPropagation();
                 previewStage = ((previewStage !== null ? previewStage : computeStage()) + 1) % 6;
                 if (window.SoundFx) window.SoundFx.play('pop');
                 draw();
                 showToast(`${plantData.name}: Stage ${previewStage + 1}/6 preview`, 'info');
             });
-
-            wrap._triggerWater = () => {
-                previewStage = null;
-                const prevStage = computeStage();
-                playWateringPitcherAnimation(wrap, plantData, () => {
-                    draw();
-                    const newStage = computeStage();
-                    const days = Math.floor(getElapsedDays());
-                    if (window.SoundFx) window.SoundFx.play('coin');
-                    if (newStage > prevStage) {
-                        showToast(`Watered ${plantData.name}! Sprouted to Stage ${newStage + 1}/6 (Day ${days})`, 'success');
-                    } else if (newStage >= 5) {
-                        showToast(`Watered ${plantData.name}! (Day ${days} • Stage 6/6 Fully Grown)`, 'success');
-                    } else {
-                        const daysIntoStage = days % daysPerStage;
-                        const daysLeft = daysPerStage - daysIntoStage;
-                        showToast(`Watered ${plantData.name}! (Day ${days} • ${daysLeft} more day${daysLeft === 1 ? '' : 's'} to Stage ${newStage + 2}/6)`, 'success');
-                    }
-                });
-            };
         });
     }
 
@@ -2669,6 +2555,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
+                    ${isGrowingPlant ? `<span class="plant-growth-badge" title="Grows automatically in real-world days">Growing daily</span>` : ''}
                     <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
                         <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
                     </button>
@@ -2754,16 +2641,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 renderPlacedPlants(bookcaseEl);
             });
 
-            // Dragging placed plant around the bookcase (or water in watering mode)
+            // Dragging placed plant around the bookcase (or click to pin toolbar open)
             wrap.addEventListener('pointerdown', (e) => {
-                if (isWateringMode) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (isGrowingPlant && typeof wrap._triggerWater === 'function') {
-                        wrap._triggerWater();
-                    }
-                    return;
-                }
                 if (e.target.closest('.plant-ctrl-btn')) return;
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
                 e.preventDefault();
