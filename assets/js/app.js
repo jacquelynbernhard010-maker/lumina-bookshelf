@@ -2250,8 +2250,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const draw = () => {
                 const { row } = ANIMS[action];
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.imageSmoothingEnabled = false;
-                ctx.drawImage(img, frame * cellW, row * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'medium';
+                const yOffset = action === 'sleep' ? 8 : 0;
+                ctx.drawImage(img, frame * cellW, row * cellH, cellW, cellH, 0, yOffset, canvas.width, canvas.height - yOffset);
             };
             draw();
 
@@ -2302,15 +2304,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                     draw();
                 }
 
-                // Wander horizontally when in 'walk' mode (pause if user is hovering/dragging her)
-                if (action === 'walk' && plantData && !wrap.classList.contains('is-hovered') && !wrap.classList.contains('is-dragging')) {
+                // Wander horizontally when in 'walk' mode (pause if user is hovering/dragging her or Cozy Decor drawer is open)
+                const trayEl = document.getElementById('plantTrayDrawer');
+                const isTrayOpen = trayEl && !trayEl.classList.contains('hidden');
+                if (action === 'walk' && plantData && !isTrayOpen && !wrap.classList.contains('is-hovered') && !wrap.classList.contains('is-dragging')) {
+                    const isShelftop = (plantData.yPx || 0) < 0;
+                    const maxX = isShelftop ? 72 : 88;
                     const step = facingLeft ? -0.22 : 0.22;
                     let nextX = (plantData.xPercent || 50) + step;
-                    if (nextX <= 4) {
-                        nextX = 4;
+                    if (nextX <= 6) {
+                        nextX = 6;
                         facingLeft = false;
-                    } else if (nextX >= 88) {
-                        nextX = 88;
+                    } else if (nextX >= maxX) {
+                        nextX = maxX;
                         facingLeft = true;
                     }
                     plantData.xPercent = Number(nextX.toFixed(2));
@@ -2406,7 +2412,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </button>
                 </div>
                 ${isBella
-                    ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px; image-rendering: pixelated;"></canvas>`
+                    ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
                     : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`
                 }
             `;
