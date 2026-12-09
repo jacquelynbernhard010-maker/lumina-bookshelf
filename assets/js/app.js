@@ -2029,6 +2029,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const catalogGrid = document.getElementById('plantCatalogGrid');
         const btnCloseTray = document.getElementById('btnClosePlantTray');
         const btnClearPlants = document.getElementById('btnClearPlants');
+        const btnWaterPlants = document.getElementById('btnWaterPlants');
+
+        if (btnWaterPlants) {
+            btnWaterPlants.addEventListener('click', () => {
+                const bc = document.querySelector('.wooden-bookcase');
+                if (!bc) return;
+                const triggers = bc.querySelectorAll('.placed-plant .btn-water');
+                if (!triggers.length) {
+                    showToast('Place a (Growing) plant from Plants first!', 'info');
+                    return;
+                }
+                triggers.forEach((btn, idx) => {
+                    setTimeout(() => btn.click(), idx * 180);
+                });
+            });
+        }
 
         updatePlantButtonUI();
 
@@ -2346,6 +2362,50 @@ document.addEventListener('DOMContentLoaded', async () => {
         _catSheetCache[key].addEventListener('load', () => cb(_catSheetCache[key]), { once: true });
     }
 
+    function playWateringPitcherAnimation(wrap, plantData, onWatered) {
+        if (!wrap || wrap.dataset.watering === '1') return;
+        wrap.dataset.watering = '1';
+
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = 128;
+        pCanvas.height = 128;
+        pCanvas.style.cssText = 'position:absolute; top:-44px; right:-24px; width:74px; height:74px; pointer-events:none; z-index:60;';
+        wrap.appendChild(pCanvas);
+
+        getCatSheetImage('watering_pitcher_strip.png', (img) => {
+            const ctx = pCanvas.getContext('2d');
+            const cellW = Math.floor(img.width / 6);
+            const cellH = img.height;
+            let frame = 0;
+
+            const drawFrame = () => {
+                ctx.clearRect(0, 0, 128, 128);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'medium';
+                ctx.drawImage(img, frame * cellW, 0, cellW, cellH, 0, 0, 128, 128);
+            };
+            drawFrame();
+            if (window.SoundFx) window.SoundFx.play('pop');
+
+            const timer = setInterval(() => {
+                frame++;
+                if (frame >= 6) {
+                    clearInterval(timer);
+                    pCanvas.remove();
+                    delete wrap.dataset.watering;
+                    if (plantData) {
+                        const oneDayMs = 24 * 60 * 60 * 1000;
+                        plantData.plantedAt = (plantData.plantedAt || Date.now()) - oneDayMs;
+                        savePlacedPlants();
+                    }
+                    if (typeof onWatered === 'function') onWatered();
+                    return;
+                }
+                drawFrame();
+            }, 150);
+        });
+    }
+
     function startGrowingPlantCanvas(canvas, wrap, plantData) {
         const rowIdx = plantData.growingRow ?? 0;
         const plantedAt = plantData.plantedAt || Date.now();
@@ -2390,6 +2450,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                 draw();
                 showToast(`${plantData.name}: Stage ${previewStage + 1}/6 preview`, 'info');
             });
+
+            const btnWater = wrap.querySelector('.btn-water');
+            if (btnWater) {
+                btnWater.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    previewStage = null;
+                    playWateringPitcherAnimation(wrap, plantData, () => {
+                        draw();
+                        const st = computeStage();
+                        if (window.SoundFx) window.SoundFx.play('coin');
+                        showToast(`Watered ${plantData.name}! (Stage ${st + 1}/6)`, 'success');
+                    });
+                });
+            }
         });
     }
 
@@ -2543,6 +2617,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
+                    ${isGrowingPlant ? `
+                    <button type="button" class="plant-ctrl-btn btn-water" title="Water plant (+1 day growth)">
+                        <img src="assets/images/decorations/watering_pitcher_icon.png" alt="Water" class="w-4 h-4">
+                    </button>` : ''}
                     <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
                         <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
                     </button>
