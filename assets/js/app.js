@@ -227,15 +227,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 51-Item Cozy Shelf Decor Catalog (Mini Animated Cats, Knick-Knacks, Toys & Houseplants)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Mini Animated Cats (8 items) ---
+        // --- 1. Mini Animated Cats (6 items) ---
         { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-bella-idle', file: 'bella_preview.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
         { id: 'cat-bella-sit', file: 'bella_preview.png', bellaPose: 'sit', name: 'Bella (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
         { id: 'cat-bella-sleep', file: 'bella_preview.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-play', file: 'bella_preview.png', bellaPose: 'play', name: 'Bella (Playful)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-stretch', file: 'bella_preview.png', bellaPose: 'stretch', name: 'Bella (Stretching)', category: 'cats', folder: 'decorations', defaultSize: 96 },
 
         // --- 2. Cozy Knick-Knacks & Books (13 items) ---
         { id: 'knick-coffee-cup', file: 'coffee_cup.png', name: 'Coffee Cup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
