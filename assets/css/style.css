@@ -947,6 +947,17 @@ body {
   }
 }
 
+.decor-knocked-fall {
+  pointer-events: none !important;
+  animation: decorKnockedFall 0.65s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes decorKnockedFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  35%  { transform: translateY(-10px) rotate(14deg); opacity: 1; }
+  100% { transform: translateY(95px) rotate(48deg); opacity: 0; }
+}
+
 .modal-backdrop.active {
   display: flex;
 }

@@ -2225,19 +2225,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         _bellaSheetImg.addEventListener('load', () => cb(_bellaSheetImg), { once: true });
     }
 
-    function startBellaSpriteAnimation(canvas, wrap) {
+    function startBellaSpriteAnimation(canvas, wrap, plantData, bookcaseEl) {
         const ANIMS = {
-            idle:    { row: 0, frames: 6, fps: 5 },
-            sit:     { row: 3, frames: 6, fps: 4 },
-            sleep:   { row: 4, frames: 6, fps: 3 },
-            jump:    { row: 5, frames: 6, fps: 8 },
-            play:    { row: 6, frames: 6, fps: 7 },
-            stretch: { row: 7, frames: 6, fps: 5 }
+            idle:    { row: 0, frames: 6, fps: 3 },
+            walk:    { row: 1, frames: 6, fps: 5 },
+            sit:     { row: 3, frames: 6, fps: 2.5 },
+            sleep:   { row: 4, frames: 6, fps: 2 },
+            play:    { row: 6, frames: 6, fps: 4.5 },
+            stretch: { row: 7, frames: 6, fps: 3 }
         };
-        const behaviors = ['idle', 'sit', 'sleep', 'play', 'stretch'];
-        let action = 'idle';
-        let frame = 0;
+        const behaviors = ['idle', 'sit', 'sleep', 'walk', 'play', 'stretch'];
+        let action = behaviors[Math.floor(Math.random() * behaviors.length)];
+        let frame = Math.floor(Math.random() * 6);
+        let facingLeft = Boolean(plantData && plantData.flipped);
         let lastFrameAt = 0;
+        let lastKnockAt = Date.now() - 12000;
+        let nextSwitchAt = Date.now() + 7000 + Math.random() * 6000;
 
         getBellaSheetImage((img) => {
             const ctx = canvas.getContext('2d');
@@ -2252,35 +2255,89 @@ document.addEventListener('DOMContentLoaded', async () => {
             };
             draw();
 
-            const frameTimer = setInterval(() => {
+            const tryKnockNearbyDecor = () => {
+                if (!plantData || !bookcaseEl) return;
+                const now = Date.now();
+                if (now - lastKnockAt < 24000) return;
+
+                const bellaBottom = (plantData.yPx || 0) + (plantData.size || 80);
+                const nearby = state.placedPlants.find(other => {
+                    if (other.id === plantData.id || other.file === 'bella_preview.png') return false;
+                    const otherBottom = (other.yPx || 0) + (other.size || 80);
+                    return Math.abs(otherBottom - bellaBottom) < 28 && Math.abs((other.xPercent || 0) - (plantData.xPercent || 0)) < 7;
+                });
+
+                if (nearby && Math.random() < 0.22) {
+                    lastKnockAt = now;
+                    action = 'play';
+                    frame = 0;
+                    nextSwitchAt = now + 2600;
+                    if (window.SoundFx) window.SoundFx.play('bonk');
+
+                    const targetWrap = Array.from(bookcaseEl.querySelectorAll('.placed-plant')).find(el => el.dataset.plantId === nearby.id);
+                    if (targetWrap) {
+                        targetWrap.classList.add('decor-knocked-fall');
+                    }
+                    state.placedPlants = state.placedPlants.filter(item => item.id !== nearby.id);
+                    savePlacedPlants();
+                    showToast(`Bella knocked ${nearby.name} off the shelf!`, 'info');
+                    setTimeout(() => {
+                        if (targetWrap && targetWrap.parentNode) targetWrap.remove();
+                    }, 660);
+                }
+            };
+
+            const tickTimer = setInterval(() => {
                 if (!document.body.contains(canvas)) {
-                    clearInterval(frameTimer);
-                    clearInterval(behaviorTimer);
+                    clearInterval(tickTimer);
                     return;
                 }
-                const { frames, fps } = ANIMS[action];
                 const now = performance.now();
+                const wallNow = Date.now();
+                const { frames, fps } = ANIMS[action];
+
                 if (now - lastFrameAt >= 1000 / fps) {
                     lastFrameAt = now;
                     frame = (frame + 1) % frames;
                     draw();
                 }
-            }, 60);
 
-            const behaviorTimer = setInterval(() => {
-                if (!document.body.contains(canvas)) {
-                    clearInterval(frameTimer);
-                    clearInterval(behaviorTimer);
-                    return;
+                // Wander horizontally when in 'walk' mode (pause if user is hovering/dragging her)
+                if (action === 'walk' && plantData && !wrap.classList.contains('is-hovered') && !wrap.classList.contains('is-dragging')) {
+                    const step = facingLeft ? -0.22 : 0.22;
+                    let nextX = (plantData.xPercent || 50) + step;
+                    if (nextX <= 4) {
+                        nextX = 4;
+                        facingLeft = false;
+                    } else if (nextX >= 88) {
+                        nextX = 88;
+                        facingLeft = true;
+                    }
+                    plantData.xPercent = Number(nextX.toFixed(2));
+                    plantData.flipped = facingLeft;
+                    wrap.style.left = `${plantData.xPercent}%`;
+                    canvas.classList.toggle('is-flipped', facingLeft);
+                    tryKnockNearbyDecor();
                 }
-                action = behaviors[Math.floor(Math.random() * behaviors.length)];
-                frame = 0;
-            }, 4500);
+
+                // Calmly switch to a new random behavior every 7–13 seconds
+                if (wallNow >= nextSwitchAt) {
+                    action = behaviors[Math.floor(Math.random() * behaviors.length)];
+                    frame = 0;
+                    if (action === 'walk') {
+                        facingLeft = Math.random() > 0.5;
+                        canvas.classList.toggle('is-flipped', facingLeft);
+                    }
+                    nextSwitchAt = wallNow + 7000 + Math.random() * 6000;
+                    if (action === 'walk' && plantData) savePlacedPlants();
+                }
+            }, 60);
 
             wrap.addEventListener('dblclick', (e) => {
                 e.stopPropagation();
                 action = action === 'sleep' ? 'stretch' : 'play';
                 frame = 0;
+                nextSwitchAt = Date.now() + 4500;
                 if (window.SoundFx) window.SoundFx.play('meow');
                 draw();
             });
@@ -2329,6 +2386,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const size = p.size || 80;
             const wrap = document.createElement('div');
             wrap.className = `placed-plant ${state.activePlantId === p.id ? 'is-active' : ''}`;
+            wrap.dataset.plantId = p.id;
             wrap.style.left = `${p.xPercent}%`;
             wrap.style.top = `${p.yPx}px`;
             wrap.title = `${p.name} (Click for controls, drag to move)`;
@@ -2355,7 +2413,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (isBella) {
                 const bellaCanvas = wrap.querySelector('canvas.placed-plant-sprite');
-                if (bellaCanvas) startBellaSpriteAnimation(bellaCanvas, wrap);
+                if (bellaCanvas) startBellaSpriteAnimation(bellaCanvas, wrap, p, bookcaseEl);
             }
 
             // Sticky hover timer (650ms grace period so cursor never loses the bubble)
