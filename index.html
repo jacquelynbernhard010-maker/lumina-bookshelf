@@ -307,105 +307,103 @@
         </div>
     </div>
 
-    <!-- ================= PULL-OUT BOOK MODAL ================= -->
-    <div id="readModal" class="modal-backdrop">
-        <div class="bounce-in bg-[#fffefb] wobbly-border max-w-2xl w-full max-h-[90dvh] overflow-y-auto cozy-scroll p-5 md:p-8 shadow-[8px_8px_0px_#2c221e] relative">
-            <div class="hidden sm:block absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-6 washi-tape"></div>
-
-            <button id="btnCloseReadModal" class="absolute top-3.5 right-3.5 md:top-4 md:right-4 w-9 h-9 rounded-full bg-[#faedcd] border-2 border-[#2c221e] shadow-[2px_2px_0px_#2c221e] flex items-center justify-center font-bold text-lg hover:scale-110 active:scale-95 transition-transform z-20" title="Put back on shelf">
-                <img src="assets/images/icons/close.png" alt="Close" class="w-3.5 h-3.5 pixel-art-img">
-            </button>
-
-            <div class="flex flex-col md:flex-row gap-4 md:gap-6 items-center md:items-start mt-1 md:mt-2">
-                <!-- Book Cover Column -->
-                <div class="flex flex-col items-center w-36 sm:w-44 md:w-48 flex-shrink-0">
-                    <div id="modalCover" class="w-full h-48 sm:h-56 md:h-64 rounded-xl border-2 border-[#2c221e] shadow-[4px_4px_0px_#2c221e] flex flex-col justify-between p-3 md:p-4 relative overflow-hidden bg-cover bg-center">
-                        <div class="flex justify-end items-start z-10">
-                            <span id="modalEmoji" class="hidden"></span>
-                            <span id="modalFileType" class="text-xs px-2 py-0.5 rounded bg-black/40 text-white font-bold uppercase">EPUB</span>
-                        </div>
-                        <div id="modalCoverTitleBox" class="z-10 bg-[#fffdf7] border-2 border-[#2c221e] p-2.5 rounded-md text-[#2c221e] shadow-sm text-center my-auto">
-                            <h3 id="modalBookTitle" class="font-lora text-sm font-bold leading-snug">Book Title</h3>
-                            <div class="w-8 h-[1px] bg-[#2c221e]/30 mx-auto my-1.5"></div>
-                            <p id="modalBookAuthor" class="font-lora italic text-xs text-[#5c4a3e]">Author Name</p>
-                        </div>
+    <!-- ================= RIGHT-SIDE BOOK DRAWER (ZERO BLUR) ================= -->
+    <div id="readModal" class="book-drawer-backdrop">
+        <aside class="book-drawer-panel bg-[#fffefb] cozy-scroll p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+                <!-- Drawer Top Row: Badge, Favorite & Close -->
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-[#e0d6c5]">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-[10px] font-bold px-2 py-0.5 bg-[#fefae0] border border-[#2c221e] rounded flex-shrink-0">BOOK</span>
+                        <span class="text-xs text-[#8c786c] truncate" id="modalShelfBadge">Saved to your shelf</span>
                     </div>
-                    <div class="mt-2 w-full">
-                        <label for="changeCoverFileInput" class="w-full text-center hand-btn hand-btn-sm bg-[#faedcd] cursor-pointer text-xs font-bold py-1.5 flex items-center justify-center gap-1.5 hover:bg-[#f8e6b8] shadow-sm select-none">
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" id="btnToggleFavorite" class="hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-2.5 flex items-center gap-1 hover:bg-[#fff9e6] transition-colors">
+                            <img src="assets/images/icons/star.png" id="modalFavoriteIconImg" alt="" class="w-3.5 h-3.5 pixel-art-img">
+                            <span id="favoriteBtnText">Favorite</span>
+                        </button>
+                        <button id="btnCloseReadModal" class="w-8 h-8 rounded-full bg-[#faedcd] border-2 border-[#2c221e] shadow-[2px_2px_0px_#2c221e] flex items-center justify-center font-bold hover:scale-105 active:scale-95 transition-transform" title="Put back on shelf">
+                            <img src="assets/images/icons/close.png" alt="Close" class="w-3 h-3 pixel-art-img">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Compact Cover + Title/Author Row -->
+                <div class="flex items-start gap-3.5">
+                    <div class="flex flex-col items-center w-24 flex-shrink-0">
+                        <div id="modalCover" class="w-full h-32 rounded-lg border-2 border-[#2c221e] shadow-[3px_3px_0px_#2c221e] flex flex-col justify-between p-2 relative overflow-hidden bg-cover bg-center">
+                            <div class="flex justify-end items-start z-10">
+                                <span id="modalEmoji" class="hidden"></span>
+                                <span id="modalFileType" class="text-[10px] px-1.5 py-0.5 rounded bg-black/45 text-white font-bold uppercase">EPUB</span>
+                            </div>
+                            <div id="modalCoverTitleBox" class="z-10 bg-[#fffdf7] border border-[#2c221e] p-1.5 rounded text-[#2c221e] shadow-sm text-center my-auto">
+                                <h3 id="modalBookTitle" class="font-lora text-[11px] font-bold leading-tight line-clamp-2">Book Title</h3>
+                                <div class="w-5 h-[1px] bg-[#2c221e]/30 mx-auto my-1"></div>
+                                <p id="modalBookAuthor" class="font-lora italic text-[9px] text-[#5c4a3e] truncate">Author Name</p>
+                            </div>
+                        </div>
+                        <label for="changeCoverFileInput" class="mt-2 w-full text-center hand-btn hand-btn-sm bg-[#faedcd] cursor-pointer text-[11px] font-bold py-1 flex items-center justify-center hover:bg-[#f8e6b8] shadow-sm select-none">
                             Change Cover
                         </label>
                         <input type="file" id="changeCoverFileInput" accept="image/*" class="hidden">
                     </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h2 id="modalDetailTitle" class="text-lg font-bold text-[#2c221e] leading-snug break-words">Book Title</h2>
+                        <p id="modalDetailAuthor" class="text-sm font-bold text-[#e07a5f] mt-0.5 mb-2">by Author</p>
+
+                        <!-- Reading Bookmark Progress -->
+                        <div class="pt-2 border-t border-dashed border-[#e0d6c5]">
+                            <div class="flex justify-between text-[11px] font-bold text-[#7d695c] mb-1">
+                                <span>Progress</span>
+                                <span id="modalProgText">0% completed</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-[#ede2cf] rounded-full border border-[#2c221e] overflow-hidden">
+                                <div id="modalProgFill" class="h-full bg-[#e07a5f] rounded-full border-r border-[#2c221e]" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Book Details & Placement Controls -->
-                <div class="flex-1 flex flex-col justify-between w-full">
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pr-8 md:pr-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold px-2 py-0.5 bg-[#fefae0] border border-[#2c221e] rounded">CURRENTLY READING</span>
-                                <span class="text-xs text-[#8c786c]" id="modalShelfBadge">Saved to your shelf</span>
-                            </div>
-                            <button type="button" id="btnToggleFavorite" class="hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-3 flex items-center gap-1.5 hover:bg-[#fff9e6] transition-colors">
-                                <img src="assets/images/icons/star.png" id="modalFavoriteIconImg" alt="" class="w-3.5 h-3.5 pixel-art-img">
-                                <span id="favoriteBtnText">Mark as Favorite</span>
-                            </button>
-                        </div>
-
-                        <h2 id="modalDetailTitle" class="text-xl md:text-2xl font-bold text-[#2c221e] leading-snug">Book Title</h2>
-                        <p id="modalDetailAuthor" class="text-sm md:text-base font-bold text-[#e07a5f] mb-1">by Author</p>
+                <!-- SHELF ARRANGEMENT STYLES -->
+                <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5]">
+                    <label class="block text-xs font-bold text-[#5a483d] mb-2">Shelf Arrangement (updates live on shelf):</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="spine">Spine</button>
+                        <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="front">Front</button>
+                        <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="leaning">Lean</button>
+                        <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="stacked">Stack</button>
+                        <button type="button" class="btn-spine-style hand-btn hand-btn-sm col-span-2" data-style="top-spine">On Stack</button>
                     </div>
 
-                    <!-- SHELF ARRANGEMENT STYLES -->
-                    <div class="my-3 md:my-4 pt-3 border-t-2 border-dashed border-[#e0d6c5]">
-                        <label class="block text-xs font-bold text-[#5a483d] mb-2">Shelf Arrangement Style (Stacks pile to the top border; 1–2 stacked books hold spines on top):</label>
-                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 md:gap-2">
-                            <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="spine">Spine</button>
-                            <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="front">Front</button>
-                            <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="leaning">Lean</button>
-                            <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="stacked">Stack</button>
-                            <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="top-spine">On Stack</button>
+                    <!-- SPINE COLOR PALETTE OPTIONS -->
+                    <div class="mt-3 pt-2.5 border-t border-dashed border-[#e6dec8]">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-[#5a483d]">Spine Color Palette:</label>
+                            <span id="selectedPaletteLabel" class="text-[11px] font-bold text-[#7d695c]">Auto Varied</span>
                         </div>
-
-                        <!-- SPINE COLOR PALETTE OPTIONS -->
-                        <div class="mt-3 pt-2.5 border-t border-dashed border-[#e6dec8]">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-[#5a483d]">Spine Color Palette:</label>
-                                <span id="selectedPaletteLabel" class="text-[11px] font-bold text-[#7d695c]">Auto Varied</span>
-                            </div>
-                            <div id="spineColorSwatches" class="flex flex-wrap items-center gap-2 md:gap-1.5"></div>
-                        </div>
-                    </div>
-
-                    <!-- Reading Bookmark Progress -->
-                    <div class="pt-2 border-t-2 border-dashed border-[#e0d6c5]">
-                        <div class="flex justify-between text-xs font-bold text-[#7d695c] mb-1">
-                            <span>Bookmark Progress</span>
-                            <span id="modalProgText">0% completed</span>
-                        </div>
-                        <div class="w-full h-3 bg-[#ede2cf] rounded-full border border-[#2c221e] overflow-hidden">
-                            <div id="modalProgFill" class="h-full bg-[#e07a5f] rounded-full border-r border-[#2c221e]" style="width: 0%;"></div>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2 mt-4 md:mt-5">
-                            <button id="btnDeleteBook" class="text-xs font-bold text-[#a84242] hover:underline flex items-center gap-1">
-                                <img src="assets/images/icons/trash.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
-                                <span>Remove from shelf</span>
-                            </button>
-                            <div class="flex items-center gap-2">
-                                <button id="btnPutBack" class="hand-btn hand-btn-sm bg-[#faedcd]">
-                                    Put Back
-                                </button>
-                                <button id="btnOpenReader" class="hand-btn hand-btn-sm hand-btn-terracotta text-white flex items-center gap-1.5">
-                                    <span>Open &amp; Read</span>
-                                    <img src="assets/images/ui/arrow_wood_right.png" alt="" class="w-3.5 h-2 pixel-art-img">
-                                </button>
-                            </div>
-                        </div>
+                        <div id="spineColorSwatches" class="flex flex-wrap items-center gap-2"></div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Drawer Bottom Actions -->
+            <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5] space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <button id="btnPutBack" class="hand-btn hand-btn-sm bg-[#faedcd] flex-1 justify-center">
+                        Put Back
+                    </button>
+                    <button id="btnOpenReader" class="hand-btn hand-btn-sm hand-btn-terracotta text-white flex-[2] flex items-center justify-center gap-1.5">
+                        <span>Open &amp; Read</span>
+                        <img src="assets/images/ui/arrow_wood_right.png" alt="" class="w-3.5 h-2 pixel-art-img">
+                    </button>
+                </div>
+                <button id="btnDeleteBook" class="w-full text-xs font-bold text-[#a84242] hover:underline flex items-center justify-center gap-1 py-1">
+                    <img src="assets/images/icons/trash.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
+                    <span>Remove from shelf</span>
+                </button>
+            </div>
+        </aside>
     </div>
 
     <!-- ================= ADD BOOK MODAL ================= -->
