@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
-        { id: 'cat-bella-tuxedo', file: 'bella_preview.png', name: 'Bella (Tuxedo)', category: 'cats', folder: 'decorations', defaultSize: 80 },
+        { id: 'cat-bella-tuxedo', file: 'bella_preview.png', name: 'Bella (Tuxedo)', category: 'cats', folder: 'decorations', defaultSize: 104 },
 
         // --- 2. Cozy Knick-Knacks & Books (13 items) ---
         { id: 'knick-coffee-cup', file: 'coffee_cup.png', name: 'Coffee Cup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
@@ -2237,7 +2237,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const behaviors = ['idle', 'sit', 'sleep', 'walk', 'play', 'stretch'];
         let action = behaviors[Math.floor(Math.random() * behaviors.length)];
         let frame = Math.floor(Math.random() * 6);
-        let facingLeft = Boolean(plantData && plantData.flipped);
+        let facingLeft = plantData ? !plantData.flipped : true;
         let lastFrameAt = 0;
         let lastKnockAt = Date.now() - 12000;
         let nextSwitchAt = Date.now() + 7000 + Math.random() * 6000;
@@ -2320,9 +2320,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         facingLeft = true;
                     }
                     plantData.xPercent = Number(nextX.toFixed(2));
-                    plantData.flipped = facingLeft;
+                    plantData.flipped = !facingLeft;
                     wrap.style.left = `${plantData.xPercent}%`;
-                    canvas.classList.toggle('is-flipped', facingLeft);
+                    canvas.classList.toggle('is-flipped', !facingLeft);
                     tryKnockNearbyDecor();
                 }
 
@@ -2332,7 +2332,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     frame = 0;
                     if (action === 'walk') {
                         facingLeft = Math.random() > 0.5;
-                        canvas.classList.toggle('is-flipped', facingLeft);
+                        canvas.classList.toggle('is-flipped', !facingLeft);
                     }
                     nextSwitchAt = wallNow + 7000 + Math.random() * 6000;
                     if (action === 'walk' && plantData) savePlacedPlants();
@@ -2412,7 +2412,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </button>
                 </div>
                 ${isBella
-                    ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
+                    ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
                     : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`
                 }
             `;
