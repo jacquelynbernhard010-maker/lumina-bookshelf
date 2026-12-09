@@ -900,12 +900,14 @@ body {
   align-items: center;
   padding: 12px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
 }
 
 .book-drawer-backdrop.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
