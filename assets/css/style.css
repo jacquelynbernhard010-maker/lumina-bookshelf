@@ -301,8 +301,10 @@ body {
 
 .illustrated-spine-label {
   position: absolute;
-  left: 14%;
-  right: 14%;
+  left: 19%;
+  right: 19%;
+  height: 38%;
+  top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -311,22 +313,23 @@ body {
   text-align: center;
   pointer-events: none;
   z-index: 2;
-  padding: 2px 3px;
+  padding: 4px 3px;
+  overflow: hidden;
 }
 
 .illustrated-spine-label .spine-title-text {
-  line-height: 1.08;
-  max-height: 3.4em;
+  line-height: 1.12;
+  max-height: 4.5em;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }
 
 .illustrated-spine-label .spine-author-text {
   font-size: 7.5px;
-  line-height: 1.05;
-  margin-top: 2px;
+  line-height: 1.08;
+  margin-top: 3px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
