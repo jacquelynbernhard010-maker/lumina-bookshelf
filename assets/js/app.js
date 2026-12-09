@@ -6,191 +6,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
     // Expanded Book Spine & Stack Color Palette (Current favorites + new expanded tones + vector classics)
     const bookPalette = [
-        // Current favorites
-        {
-            name: 'Mustard Gold',
-            bg: '#E5A93C',
-            text: '#2A1F10',
-            subText: '#4A3519',
-            ribbon: '#236343',
-            accent: '#543410',
-            plaqueBg: 'rgba(255, 253, 247, 0.42)',
-            plaqueSolid: '#693B16',
-            plaqueStroke: '#543410',
-            plaqueInnerStroke: '#784C1A'
-        },
-        {
-            name: 'Classic Navy',
-            bg: '#263366',
-            text: '#FBF7EE',
-            subText: '#D5DDF5',
-            ribbon: '#E5A93C',
-            accent: '#8FA1E0',
-            plaqueBg: '#192247',
-            plaqueSolid: '#192247',
-            plaqueStroke: '#8FA1E0',
-            plaqueInnerStroke: '#B8C5F2'
-        },
-        {
-            name: 'Dusty Rose',
-            bg: '#D98880',
-            text: '#2B1C1A',
-            subText: '#4D2B28',
-            ribbon: '#9C8EB9',
-            accent: '#6E2622',
-            plaqueBg: 'rgba(255, 251, 247, 0.38)',
-            plaqueSolid: '#F5D6D3',
-            plaqueStroke: '#6E2622',
-            plaqueInnerStroke: '#943B36'
-        },
-        {
-            name: 'Forest Green',
-            bg: '#236343',
-            text: '#F4E4BA',
-            subText: '#D8F3DC',
-            ribbon: '#C86446',
-            accent: '#78C994',
-            plaqueBg: '#17452E',
-            plaqueSolid: '#2F7D56',
-            plaqueStroke: '#78C994',
-            plaqueInnerStroke: '#B0EBCA'
-        },
-
-        // New expanded tones
-        {
-            name: 'Terracotta',
-            bg: '#C86446',
-            text: '#FDFBF7',
-            subText: '#FFE4D9',
-            ribbon: '#829A7F',
-            accent: '#592012',
-            plaqueBg: '#9E462C',
-            plaqueSolid: '#9E462C',
-            plaqueStroke: '#F7C5B4',
-            plaqueInnerStroke: '#FFE0D4'
-        },
-        {
-            name: 'Dusty Sage',
-            bg: '#829A7F',
-            text: '#223120',
-            subText: '#2F452C',
-            ribbon: '#D49B35',
-            accent: '#2D422B',
-            plaqueBg: 'rgba(253, 251, 247, 0.38)',
-            plaqueSolid: '#647D61',
-            plaqueStroke: '#2D422B',
-            plaqueInnerStroke: '#436140'
-        },
-        {
-            name: 'Cognac',
-            bg: '#9E5E38',
-            text: '#FBF7EE',
-            subText: '#F5DEC9',
-            ribbon: '#2E6F74',
-            accent: '#42210D',
-            plaqueBg: '#733F20',
-            plaqueSolid: '#733F20',
-            plaqueStroke: '#F2C19E',
-            plaqueInnerStroke: '#F7D9C1'
-        },
-        {
-            name: 'Antique Linen',
-            bg: '#EFE6D5',
-            text: '#2E3842',
-            subText: '#4A5561',
-            ribbon: '#B86B77',
-            accent: '#6B5643',
-            plaqueBg: 'rgba(255, 255, 255, 0.58)',
-            plaqueSolid: '#DFD2BC',
-            plaqueStroke: '#6B5643',
-            plaqueInnerStroke: '#8C735B'
-        },
-        {
-            name: 'Peacock Teal',
-            bg: '#2E6F74',
-            text: '#FDFBF7',
-            subText: '#D2F0F2',
-            ribbon: '#C86446',
-            accent: '#8CE0E6',
-            plaqueBg: '#1D4B4F',
-            plaqueSolid: '#1D4B4F',
-            plaqueStroke: '#8CE0E6',
-            plaqueInnerStroke: '#B8F1F5'
-        },
-        {
-            name: 'Dusty Plum',
-            bg: '#5E3D56',
-            text: '#FDFBF7',
-            subText: '#F0D5E9',
-            ribbon: '#8EAFBD',
-            accent: '#D9A3CC',
-            plaqueBg: '#42283C',
-            plaqueSolid: '#42283C',
-            plaqueStroke: '#D9A3CC',
-            plaqueInnerStroke: '#EBC5E1'
-        },
-        {
-            name: 'Powder Blue',
-            bg: '#8EAFBD',
-            text: '#1E2D33',
-            subText: '#2C424B',
-            ribbon: '#9E5E38',
-            accent: '#29424D',
-            plaqueBg: 'rgba(253, 251, 247, 0.44)',
-            plaqueSolid: '#6E91A1',
-            plaqueStroke: '#29424D',
-            plaqueInnerStroke: '#3F606E'
-        },
-
-        // Additional vibrant vector classics
-        {
-            name: 'Coral Red',
-            bg: '#F06461',
-            text: '#FFFDF7',
-            subText: '#FFE2D8',
-            ribbon: '#81B29A',
-            accent: '#78222B',
-            plaqueBg: 'rgba(255, 253, 247, 0.22)',
-            plaqueSolid: '#C04245',
-            plaqueStroke: '#78222B',
-            plaqueInnerStroke: '#FFD1D3'
-        },
-        {
-            name: 'Royal Purple',
-            bg: '#6C4DB5',
-            text: '#FFFDF7',
-            subText: '#DFD4F7',
-            ribbon: '#E07A5F',
-            accent: '#B399EB',
-            plaqueBg: '#4D328C',
-            plaqueSolid: '#4D328C',
-            plaqueStroke: '#B399EB',
-            plaqueInnerStroke: '#D8CAF5'
-        },
-        {
-            name: 'Soft Lavender',
-            bg: '#A890D3',
-            text: '#2D1447',
-            subText: '#4A2C6B',
-            ribbon: '#236343',
-            accent: '#4A2C6B',
-            plaqueBg: 'rgba(255, 253, 247, 0.36)',
-            plaqueSolid: '#886EB8',
-            plaqueStroke: '#4A2C6B',
-            plaqueInnerStroke: '#65418C'
-        },
-        {
-            name: 'Wine Burgundy',
-            bg: '#773037',
-            text: '#FFFDF7',
-            subText: '#FFD4D6',
-            ribbon: '#E5A93C',
-            accent: '#EB888C',
-            plaqueBg: '#521A20',
-            plaqueSolid: '#521A20',
-            plaqueStroke: '#EB888C',
-            plaqueInnerStroke: '#F7B2B5'
-        },
         // Illustrated Cozy Spines (1:4 crisp hand-drawn editions)
         { name: 'Midnight Celestial', spineImage: 'assets/images/spines/spine_01.png', labelTop: '50%', bg: '#223656', text: '#2C221E', subText: '#5C4A3E', ribbon: '#E5A93C', accent: '#D5B263', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#D5B263', plaqueInnerStroke: '#223656' },
         { name: 'Botanical Sage', spineImage: 'assets/images/spines/spine_02.png', labelTop: '50%', bg: '#4E7358', text: '#223326', subText: '#4B5E4E', ribbon: '#E5A93C', accent: '#223326', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#223326', plaqueInnerStroke: '#4E7358' },
@@ -3335,10 +3150,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         swatchContainer.appendChild(autoBtn);
 
-        // Render solid color swatches
-        const solidPalettes = bookPalette.filter(p => !p.spineImage);
-        const illustratedPalettes = bookPalette.filter(p => Boolean(p.spineImage));
-
         const selectPalette = async (pal) => {
             book.palette_name = pal.name;
             book.spine_color = pal.bg;
@@ -3356,41 +3167,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             showToast(`Spine style set to ${pal.name}!`, 'success');
         };
 
-        solidPalettes.forEach((pal) => {
+        bookPalette.forEach((pal) => {
             const isSelected = activePaletteName === pal.name;
             const sw = document.createElement('button');
             sw.type = 'button';
             sw.title = pal.name;
-            sw.style.backgroundColor = pal.bg;
-            sw.className = `w-6 h-6 md:w-5 md:h-5 rounded-full border-2 border-[#2c221e] transition-transform ${
-                isSelected ? 'ring-2 ring-offset-1 ring-[#2c221e] scale-115' : 'hover:scale-110'
+            sw.className = `w-6 h-11 rounded border-2 border-[#2c221e] bg-[#fffdf7] overflow-hidden p-0.5 flex items-center justify-center transition-transform ${
+                isSelected ? 'ring-2 ring-offset-1 ring-[#2c221e] scale-110' : 'hover:scale-105'
             }`;
+            sw.innerHTML = `<img src="${pal.spineImage}" alt="${escapeHtml(pal.name)}" class="w-full h-full object-contain pointer-events-none">`;
             sw.addEventListener('click', () => selectPalette(pal));
             swatchContainer.appendChild(sw);
         });
-
-        if (illustratedPalettes.length) {
-            const divider = document.createElement('div');
-            divider.className = 'w-full pt-1.5 mt-1 border-t border-dashed border-[#e6dcce] flex items-center gap-1.5 flex-wrap';
-            const lbl = document.createElement('span');
-            lbl.className = 'w-full text-[11px] font-bold text-[#6b584d]';
-            lbl.textContent = 'Illustrated Spines:';
-            divider.appendChild(lbl);
-
-            illustratedPalettes.forEach((pal) => {
-                const isSelected = activePaletteName === pal.name;
-                const sw = document.createElement('button');
-                sw.type = 'button';
-                sw.title = pal.name;
-                sw.className = `w-6 h-11 rounded border-2 border-[#2c221e] bg-[#fffdf7] overflow-hidden p-0.5 flex items-center justify-center transition-transform ${
-                    isSelected ? 'ring-2 ring-offset-1 ring-[#2c221e] scale-110' : 'hover:scale-105'
-                }`;
-                sw.innerHTML = `<img src="${pal.spineImage}" alt="${escapeHtml(pal.name)}" class="w-full h-full object-contain pointer-events-none">`;
-                sw.addEventListener('click', () => selectPalette(pal));
-                divider.appendChild(sw);
-            });
-            swatchContainer.appendChild(divider);
-        }
     }
 
     async function openBookModal(book, theme) {
