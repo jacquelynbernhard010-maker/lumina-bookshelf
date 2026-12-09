@@ -1555,6 +1555,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const bayInnerWidth = Math.max(250, containerWidth - vm.wallPadding);
 
         const packedShelves = packBooksIntoShelves(state.books, bayInnerWidth);
+        // Always show one extra empty wooden shelf below the books for breathing room & decor
+        packedShelves.push({ stacks: [], upright: [], usedWidth: 0 });
 
         // Top accessory: Mochi the cozy ginger cat napping on top of the wooden bookcase (Authentic Pixel-art)
         const currentCat = CAT_POSES.find(p => p.id === state.catPose) || CAT_POSES[0];
