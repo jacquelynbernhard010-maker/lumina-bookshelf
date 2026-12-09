@@ -374,8 +374,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
         placedPlants: loadInitialPlants(),
-        activeDecorCategory: 'all',
-        garlandSkin: localStorage.getItem('cozy_garland_skin') || 'none'
+        activeDecorCategory: 'all'
     };
 
     // Authentic Pixel Cat Sprite Poses (from Free Pack)
@@ -1667,19 +1666,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         packedShelves.forEach((shelfData, sIdx) => {
             const bay = document.createElement('div');
             bay.className = 'bookcase-bay';
-            if (state.garlandSkin && state.garlandSkin !== 'none') {
-                const rowMap = { bulbs: 0, stars: 1, paper: 2, ivy: 3, blossom: 4, jars: 5, pastel: 6 };
-                const gRow = rowMap[state.garlandSkin];
-                if (typeof gRow === 'number') {
-                    const strip = document.createElement('div');
-                    strip.className = 'shelf-garland-strip';
-                    const gCanvas = document.createElement('canvas');
-                    gCanvas.className = 'shelf-garland-canvas';
-                    strip.appendChild(gCanvas);
-                    bay.appendChild(strip);
-                    startGarlandCanvasAnimation(gCanvas, gRow, true, bayInnerWidth);
-                }
-            }
 
             // Render all stack columns (up to 8 books reaching the top border, or 1-2 bottom books with standing spines on top)
             shelfData.stacks.forEach((stackGroup) => {
@@ -2093,41 +2079,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
-        function renderGarlandSkinBar() {
-            const opts = document.getElementById('garlandSkinOptions');
-            if (!opts) return;
-            opts.innerHTML = '';
-            const garlandSkins = [
-                { id: 'none', name: 'Off' },
-                { id: 'bulbs', name: 'Warm Bulbs' },
-                { id: 'stars', name: 'Stars' },
-                { id: 'paper', name: 'Lanterns' },
-                { id: 'ivy', name: 'Ivy' },
-                { id: 'blossom', name: 'Blossom' },
-                { id: 'jars', name: 'Firefly Jars' },
-                { id: 'pastel', name: 'Pastel' }
-            ];
-            garlandSkins.forEach(sk => {
-                const isActive = (state.garlandSkin || 'none') === sk.id;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `decor-cat-pill ${isActive ? 'active' : ''}`;
-                btn.innerText = sk.name;
-                btn.addEventListener('click', () => {
-                    state.garlandSkin = sk.id;
-                    localStorage.setItem('cozy_garland_skin', sk.id);
-                    if (window.SoundFx) window.SoundFx.play('toggle');
-                    renderGarlandSkinBar();
-                    renderShelves();
-                });
-                opts.appendChild(btn);
-            });
-        }
-
         function renderCatalogGrid() {
             if (!catalogGrid) return;
             catalogGrid.innerHTML = '';
-            renderGarlandSkinBar();
 
             const filteredItems = state.activeDecorCategory === 'all'
                 ? COZY_DECOR_CATALOG
