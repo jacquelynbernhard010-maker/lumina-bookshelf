@@ -307,15 +307,18 @@
         </div>
     </div>
 
-    <!-- ================= RIGHT-SIDE BOOK DRAWER (ZERO BLUR) ================= -->
+    <!-- ================= RIGHT-SIDE FLOATING BOOK CARD (ZERO BLUR) ================= -->
     <div id="readModal" class="book-drawer-backdrop">
-        <aside class="book-drawer-panel bg-[#fffefb] cozy-scroll p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <aside class="book-drawer-panel bg-[#fffefb] cozy-scroll p-4 sm:p-5 pt-6 flex flex-col justify-between gap-4">
+            <!-- Washi tape accent -->
+            <div class="washi-tape" style="position: absolute; top: 4px; left: 50%; transform: translateX(-50%) rotate(-1.5deg); width: 108px; height: 18px; pointer-events: none;"></div>
+
             <div class="space-y-4">
-                <!-- Drawer Top Row: Badge, Favorite & Close -->
+                <!-- Drawer Top Row: Peeking Cat, Badge, Favorite & Close -->
                 <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-[#e0d6c5]">
                     <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="text-[10px] font-bold px-2 py-0.5 bg-[#fefae0] border border-[#2c221e] rounded flex-shrink-0">BOOK</span>
-                        <span class="text-xs text-[#8c786c] truncate" id="modalShelfBadge">Saved to your shelf</span>
+                        <img src="assets/images/decorations/cat_sleeping_1.png" alt="" class="w-6 h-5 pixel-art-img flex-shrink-0 -mt-0.5">
+                        <span class="text-xs text-[#8c786c] font-semibold truncate" id="modalShelfBadge">Saved to your shelf</span>
                     </div>
                     <div class="flex items-center gap-1.5 flex-shrink-0">
                         <button type="button" id="btnToggleFavorite" class="hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-2.5 flex items-center gap-1 hover:bg-[#fff9e6] transition-colors">
