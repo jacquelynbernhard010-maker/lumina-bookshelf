@@ -227,13 +227,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 51-Item Cozy Shelf Decor Catalog (Mini Animated Cats, Knick-Knacks, Toys & Houseplants)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Mini Animated Cats (6 items) ---
+        // --- 1. Mini Animated Cats (9 items) ---
         { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
-        { id: 'cat-bella-idle', file: 'bella_preview.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-sit', file: 'bella_preview.png', bellaPose: 'sit', name: 'Bella (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-sleep', file: 'bella_preview.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-idle', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-sit', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sit', name: 'Bella (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-sleep', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-marmi-idle', file: 'marmi_preview.png', spriteSheet: 'marmi_sheet.png', bellaPose: 'idle', name: 'Marmi (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-marmi-sit', file: 'marmi_preview.png', spriteSheet: 'marmi_sheet.png', bellaPose: 'sit', name: 'Marmi (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-marmi-sleep', file: 'marmi_preview.png', spriteSheet: 'marmi_sheet.png', bellaPose: 'sleep', name: 'Marmi (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
 
         // --- 2. Cozy Knick-Knacks & Books (13 items) ---
         { id: 'knick-coffee-cup', file: 'coffee_cup.png', name: 'Coffee Cup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
@@ -2051,7 +2054,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const thumbCanvas = card.querySelector('canvas');
                     const poseRows = { idle: 0, sit: 3, sleep: 4, play: 6, stretch: 7 };
                     const rowIdx = poseRows[decorItem.bellaPose] ?? 0;
-                    getBellaSheetImage((img) => {
+                    const sheetFile = decorItem.spriteSheet || 'bella_sheet.png';
+                    getCatSheetImage(sheetFile, (img) => {
                         const ctx = thumbCanvas.getContext('2d');
                         const cellW = Math.floor(img.width / 6);
                         const cellH = Math.floor(img.height / 8);
@@ -2078,6 +2082,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     state.placedPlants.push({
                         id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                         file: decorItem.file,
+                        spriteSheet: decorItem.spriteSheet || null,
                         bellaPose: decorItem.bellaPose || null,
                         name: decorItem.name,
                         category: decorItem.category,
@@ -2234,17 +2239,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    let _bellaSheetImg = null;
-    function getBellaSheetImage(cb) {
-        if (_bellaSheetImg && _bellaSheetImg.complete && _bellaSheetImg.naturalWidth > 0) {
-            cb(_bellaSheetImg);
+    const _catSheetCache = {};
+    function getCatSheetImage(sheetFile, cb) {
+        const key = sheetFile || 'bella_sheet.png';
+        if (_catSheetCache[key] && _catSheetCache[key].complete && _catSheetCache[key].naturalWidth > 0) {
+            cb(_catSheetCache[key]);
             return;
         }
-        if (!_bellaSheetImg) {
-            _bellaSheetImg = new Image();
-            _bellaSheetImg.src = 'assets/images/decorations/bella_sheet.png';
+        if (!_catSheetCache[key]) {
+            const img = new Image();
+            img.src = `assets/images/decorations/${key}`;
+            _catSheetCache[key] = img;
         }
-        _bellaSheetImg.addEventListener('load', () => cb(_bellaSheetImg), { once: true });
+        _catSheetCache[key].addEventListener('load', () => cb(_catSheetCache[key]), { once: true });
     }
 
     function startBellaSpriteAnimation(canvas, wrap, plantData) {
@@ -2258,10 +2265,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const poseKey = (plantData && plantData.bellaPose && ANIMS[plantData.bellaPose])
             ? plantData.bellaPose
             : 'idle';
+        const sheetFile = (plantData && plantData.spriteSheet)
+            || (plantData && plantData.file === 'marmi_preview.png' ? 'marmi_sheet.png' : 'bella_sheet.png');
         let frame = 0;
         let lastFrameAt = 0;
 
-        getBellaSheetImage((img) => {
+        getCatSheetImage(sheetFile, (img) => {
             const ctx = canvas.getContext('2d');
             const cellW = Math.floor(img.width / 6);
             const cellH = Math.floor(img.height / 8);
@@ -2346,7 +2355,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const sizeLabel = size <= 64 ? 'S' : (size >= 96 ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
-            const isBella = p.file === 'bella_preview.png';
+            const isSpriteCat = p.file === 'bella_preview.png' || p.file === 'marmi_preview.png' || Boolean(p.spriteSheet);
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
@@ -2358,15 +2367,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <img src="assets/images/icons/close.png" alt="Remove" class="w-3 h-3 pixel-art-img">
                     </button>
                 </div>
-                ${isBella
+                ${isSpriteCat
                     ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
                     : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`
                 }
             `;
 
-            if (isBella) {
-                const bellaCanvas = wrap.querySelector('canvas.placed-plant-sprite');
-                if (bellaCanvas) startBellaSpriteAnimation(bellaCanvas, wrap, p);
+            if (isSpriteCat) {
+                const catCanvas = wrap.querySelector('canvas.placed-plant-sprite');
+                if (catCanvas) startBellaSpriteAnimation(catCanvas, wrap, p);
             }
 
             // Sticky hover timer (650ms grace period so cursor never loses the bubble)
