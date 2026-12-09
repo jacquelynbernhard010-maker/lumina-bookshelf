@@ -227,11 +227,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 51-Item Cozy Shelf Decor Catalog (Mini Animated Cats, Knick-Knacks, Toys & Houseplants)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Mini Animated Cats (4 items) ---
+        // --- 1. Mini Animated Cats (8 items) ---
         { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
-        { id: 'cat-bella-tuxedo', file: 'bella_preview.png', name: 'Bella (Tuxedo)', category: 'cats', folder: 'decorations', defaultSize: 104 },
+        { id: 'cat-bella-idle', file: 'bella_preview.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-sit', file: 'bella_preview.png', bellaPose: 'sit', name: 'Bella (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-sleep', file: 'bella_preview.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-play', file: 'bella_preview.png', bellaPose: 'play', name: 'Bella (Playful)', category: 'cats', folder: 'decorations', defaultSize: 96 },
+        { id: 'cat-bella-stretch', file: 'bella_preview.png', bellaPose: 'stretch', name: 'Bella (Stretching)', category: 'cats', folder: 'decorations', defaultSize: 96 },
 
         // --- 2. Cozy Knick-Knacks & Books (13 items) ---
         { id: 'knick-coffee-cup', file: 'coffee_cup.png', name: 'Coffee Cup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
@@ -2041,10 +2045,29 @@ document.addEventListener('DOMContentLoaded', async () => {
                 card.className = 'plant-tray-item';
                 card.title = `Click to place ${decorItem.name} into the selected shelf spot, or drag anywhere`;
                 const itemImgSrc = getDecorImgSrc(decorItem);
-                card.innerHTML = `
-                    <img src="${itemImgSrc}" alt="${escapeHtml(decorItem.name)}">
-                    <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
-                `;
+                if (decorItem.bellaPose) {
+                    card.innerHTML = `
+                        <canvas width="64" height="64" class="w-11 h-11 mx-auto"></canvas>
+                        <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
+                    `;
+                    const thumbCanvas = card.querySelector('canvas');
+                    const poseRows = { idle: 0, sit: 3, sleep: 4, play: 6, stretch: 7 };
+                    const rowIdx = poseRows[decorItem.bellaPose] ?? 0;
+                    getBellaSheetImage((img) => {
+                        const ctx = thumbCanvas.getContext('2d');
+                        const cellW = Math.floor(img.width / 6);
+                        const cellH = Math.floor(img.height / 8);
+                        ctx.clearRect(0, 0, 64, 64);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'medium';
+                        ctx.drawImage(img, 0, rowIdx * cellH, cellW, cellH, 0, 0, 64, 64);
+                    });
+                } else {
+                    card.innerHTML = `
+                        <img src="${itemImgSrc}" alt="${escapeHtml(decorItem.name)}">
+                        <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
+                    `;
+                }
 
                 // Handle placing items cleanly across touch and desktop:
                 // Mobile/Touch: Native fluid scrolling; only intentional taps place items (scrolling gestures never generate decor).
@@ -2057,6 +2080,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     state.placedPlants.push({
                         id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                         file: decorItem.file,
+                        bellaPose: decorItem.bellaPose || null,
                         name: decorItem.name,
                         category: decorItem.category,
                         folder: decorItem.folder,
@@ -2225,22 +2249,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         _bellaSheetImg.addEventListener('load', () => cb(_bellaSheetImg), { once: true });
     }
 
-    function startBellaSpriteAnimation(canvas, wrap, plantData, bookcaseEl) {
+    function startBellaSpriteAnimation(canvas, wrap, plantData) {
         const ANIMS = {
             idle:    { row: 0, frames: 6, fps: 3 },
-            walk:    { row: 1, frames: 6, fps: 5 },
             sit:     { row: 3, frames: 6, fps: 2.5 },
             sleep:   { row: 4, frames: 6, fps: 2 },
-            play:    { row: 6, frames: 6, fps: 4.5 },
-            stretch: { row: 7, frames: 6, fps: 3 }
+            play:    { row: 6, frames: 6, fps: 3.5 },
+            stretch: { row: 7, frames: 6, fps: 2.5 }
         };
-        const behaviors = ['idle', 'sit', 'sleep', 'walk', 'play', 'stretch'];
-        let action = behaviors[Math.floor(Math.random() * behaviors.length)];
-        let frame = Math.floor(Math.random() * 6);
-        let facingLeft = plantData ? !plantData.flipped : true;
+        const poseKey = (plantData && plantData.bellaPose && ANIMS[plantData.bellaPose])
+            ? plantData.bellaPose
+            : 'idle';
+        let frame = 0;
         let lastFrameAt = 0;
-        let lastKnockAt = Date.now() - 12000;
-        let nextSwitchAt = Date.now() + 7000 + Math.random() * 6000;
 
         getBellaSheetImage((img) => {
             const ctx = canvas.getContext('2d');
@@ -2248,46 +2269,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             const cellH = Math.floor(img.height / 8);
 
             const draw = () => {
-                const { row } = ANIMS[action];
+                const { row } = ANIMS[poseKey];
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'medium';
-                const yOffset = action === 'sleep' ? 8 : 0;
+                const yOffset = poseKey === 'sleep' ? 8 : 0;
                 ctx.drawImage(img, frame * cellW, row * cellH, cellW, cellH, 0, yOffset, canvas.width, canvas.height - yOffset);
             };
             draw();
-
-            const tryKnockNearbyDecor = () => {
-                if (!plantData || !bookcaseEl) return;
-                const now = Date.now();
-                if (now - lastKnockAt < 24000) return;
-
-                const bellaBottom = (plantData.yPx || 0) + (plantData.size || 80);
-                const nearby = state.placedPlants.find(other => {
-                    if (other.id === plantData.id || other.file === 'bella_preview.png') return false;
-                    const otherBottom = (other.yPx || 0) + (other.size || 80);
-                    return Math.abs(otherBottom - bellaBottom) < 28 && Math.abs((other.xPercent || 0) - (plantData.xPercent || 0)) < 7;
-                });
-
-                if (nearby && Math.random() < 0.22) {
-                    lastKnockAt = now;
-                    action = 'play';
-                    frame = 0;
-                    nextSwitchAt = now + 2600;
-                    if (window.SoundFx) window.SoundFx.play('bonk');
-
-                    const targetWrap = Array.from(bookcaseEl.querySelectorAll('.placed-plant')).find(el => el.dataset.plantId === nearby.id);
-                    if (targetWrap) {
-                        targetWrap.classList.add('decor-knocked-fall');
-                    }
-                    state.placedPlants = state.placedPlants.filter(item => item.id !== nearby.id);
-                    savePlacedPlants();
-                    showToast(`Bella knocked ${nearby.name} off the shelf!`, 'info');
-                    setTimeout(() => {
-                        if (targetWrap && targetWrap.parentNode) targetWrap.remove();
-                    }, 660);
-                }
-            };
 
             const tickTimer = setInterval(() => {
                 if (!document.body.contains(canvas)) {
@@ -2295,57 +2284,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return;
                 }
                 const now = performance.now();
-                const wallNow = Date.now();
-                const { frames, fps } = ANIMS[action];
-
+                const { frames, fps } = ANIMS[poseKey];
                 if (now - lastFrameAt >= 1000 / fps) {
                     lastFrameAt = now;
                     frame = (frame + 1) % frames;
                     draw();
                 }
-
-                // Wander horizontally when in 'walk' mode (pause if user is hovering/dragging her or Cozy Decor drawer is open)
-                const trayEl = document.getElementById('plantTrayDrawer');
-                const isTrayOpen = trayEl && !trayEl.classList.contains('hidden');
-                if (action === 'walk' && plantData && !isTrayOpen && !wrap.classList.contains('is-hovered') && !wrap.classList.contains('is-dragging')) {
-                    const isShelftop = (plantData.yPx || 0) < 0;
-                    const maxX = isShelftop ? 72 : 88;
-                    const step = facingLeft ? -0.22 : 0.22;
-                    let nextX = (plantData.xPercent || 50) + step;
-                    if (nextX <= 6) {
-                        nextX = 6;
-                        facingLeft = false;
-                    } else if (nextX >= maxX) {
-                        nextX = maxX;
-                        facingLeft = true;
-                    }
-                    plantData.xPercent = Number(nextX.toFixed(2));
-                    plantData.flipped = !facingLeft;
-                    wrap.style.left = `${plantData.xPercent}%`;
-                    canvas.classList.toggle('is-flipped', !facingLeft);
-                    tryKnockNearbyDecor();
-                }
-
-                // Calmly switch to a new random behavior every 7–13 seconds
-                if (wallNow >= nextSwitchAt) {
-                    action = behaviors[Math.floor(Math.random() * behaviors.length)];
-                    frame = 0;
-                    if (action === 'walk') {
-                        facingLeft = Math.random() > 0.5;
-                        canvas.classList.toggle('is-flipped', !facingLeft);
-                    }
-                    nextSwitchAt = wallNow + 7000 + Math.random() * 6000;
-                    if (action === 'walk' && plantData) savePlacedPlants();
-                }
-            }, 60);
+            }, 90);
 
             wrap.addEventListener('dblclick', (e) => {
                 e.stopPropagation();
-                action = action === 'sleep' ? 'stretch' : 'play';
-                frame = 0;
-                nextSwitchAt = Date.now() + 4500;
                 if (window.SoundFx) window.SoundFx.play('meow');
-                draw();
             });
         });
     }
@@ -2419,7 +2368,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (isBella) {
                 const bellaCanvas = wrap.querySelector('canvas.placed-plant-sprite');
-                if (bellaCanvas) startBellaSpriteAnimation(bellaCanvas, wrap, p, bookcaseEl);
+                if (bellaCanvas) startBellaSpriteAnimation(bellaCanvas, wrap, p);
             }
 
             // Sticky hover timer (650ms grace period so cursor never loses the bubble)
