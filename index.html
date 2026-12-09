@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=3.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=3.8">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -137,9 +137,9 @@
                 <!-- Category Filter Pills (No emojis, clean text) -->
                 <div class="flex items-center gap-1.5 flex-wrap" id="decorCategorySelector">
                     <span class="text-xs font-bold text-[#6b584d] mr-1">Category:</span>
-                    <button type="button" class="decor-cat-pill active" data-cat="all">All (91)</button>
+                    <button type="button" class="decor-cat-pill active" data-cat="all">All (98)</button>
                     <button type="button" class="decor-cat-pill" data-cat="cats">Mini Cats (17)</button>
-                    <button type="button" class="decor-cat-pill" data-cat="lights">Candles &amp; Lamps (29)</button>
+                    <button type="button" class="decor-cat-pill" data-cat="lights">Candles &amp; Lamps (36)</button>
                     <button type="button" class="decor-cat-pill" data-cat="knick-knacks">Knick-Knacks (13)</button>
                     <button type="button" class="decor-cat-pill" data-cat="toys">Cat Beds & Toys (5)</button>
                     <button type="button" class="decor-cat-pill" data-cat="plants">Plants (30)</button>
@@ -153,6 +153,12 @@
                     <button type="button" class="plant-spot-pill" data-spot="stack">Top of Stack</button>
                     <button type="button" class="plant-spot-pill" data-spot="nook">Shelf Nook</button>
                 </div>
+            </div>
+
+            <!-- Draped String Lights Selector (Option 1: hangs across top of shelves) -->
+            <div class="mb-3 pb-2.5 border-b border-dashed border-[#e6dcce] flex flex-wrap items-center gap-1.5" id="garlandSkinBar">
+                <span class="text-xs font-bold text-[#6b584d] mr-1">Shelf String Lights:</span>
+                <div id="garlandSkinOptions" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
 
             <div id="plantCatalogGrid" class="plant-catalog-grid">
@@ -613,7 +619,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=3.7"></script>
+    <script src="assets/js/app.js?v=3.8"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

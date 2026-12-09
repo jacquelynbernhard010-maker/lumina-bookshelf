@@ -298,6 +298,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'light-lantern-oil', file: 'lantern_oil.png', name: 'Oil Lamp', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-lantern-moro', file: 'lantern_moroccan.png', name: 'Moroccan Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-lantern-vint', file: 'lantern_vintage.png', name: 'Vintage Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
+        { id: 'light-garland-bulbs', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 0, name: 'Warm Bulbs', category: 'lights', folder: 'decorations', defaultSize: 88 },
+        { id: 'light-garland-stars', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 1, name: 'Twinkling Stars', category: 'lights', folder: 'decorations', defaultSize: 88 },
+        { id: 'light-garland-paper', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 2, name: 'Paper Lanterns', category: 'lights', folder: 'decorations', defaultSize: 88 },
+        { id: 'light-garland-ivy', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 3, name: 'Ivy Lights', category: 'lights', folder: 'decorations', defaultSize: 88 },
+        { id: 'light-garland-blossom', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 4, name: 'Blossom Lights', category: 'lights', folder: 'decorations', defaultSize: 88 },
+        { id: 'light-garland-jars', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 5, name: 'Firefly Jars', category: 'lights', folder: 'decorations', defaultSize: 88 },
+        { id: 'light-garland-pastel', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 6, name: 'Pastel Globes', category: 'lights', folder: 'decorations', defaultSize: 88 },
 
         // --- 4. Pixel-Art Houseplants (30 items) ---
         { id: 'plant-01', file: '01_monstera.png', name: 'Monstera', category: 'plants', folder: 'plants', defaultSize: 80 },
@@ -367,7 +374,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
         placedPlants: loadInitialPlants(),
-        activeDecorCategory: 'all'
+        activeDecorCategory: 'all',
+        garlandSkin: localStorage.getItem('cozy_garland_skin') || 'none'
     };
 
     // Authentic Pixel Cat Sprite Poses (from Free Pack)
@@ -1659,6 +1667,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         packedShelves.forEach((shelfData, sIdx) => {
             const bay = document.createElement('div');
             bay.className = 'bookcase-bay';
+            if (state.garlandSkin && state.garlandSkin !== 'none') {
+                const rowMap = { bulbs: 0, stars: 1, paper: 2, ivy: 3, blossom: 4, jars: 5, pastel: 6 };
+                const gRow = rowMap[state.garlandSkin];
+                if (typeof gRow === 'number') {
+                    const strip = document.createElement('div');
+                    strip.className = 'shelf-garland-strip';
+                    const gCanvas = document.createElement('canvas');
+                    gCanvas.className = 'shelf-garland-canvas';
+                    strip.appendChild(gCanvas);
+                    bay.appendChild(strip);
+                    startGarlandCanvasAnimation(gCanvas, gRow, true, bayInnerWidth);
+                }
+            }
 
             // Render all stack columns (up to 8 books reaching the top border, or 1-2 bottom books with standing spines on top)
             shelfData.stacks.forEach((stackGroup) => {
@@ -2072,9 +2093,41 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
+        function renderGarlandSkinBar() {
+            const opts = document.getElementById('garlandSkinOptions');
+            if (!opts) return;
+            opts.innerHTML = '';
+            const garlandSkins = [
+                { id: 'none', name: 'Off' },
+                { id: 'bulbs', name: 'Warm Bulbs' },
+                { id: 'stars', name: 'Stars' },
+                { id: 'paper', name: 'Lanterns' },
+                { id: 'ivy', name: 'Ivy' },
+                { id: 'blossom', name: 'Blossom' },
+                { id: 'jars', name: 'Firefly Jars' },
+                { id: 'pastel', name: 'Pastel' }
+            ];
+            garlandSkins.forEach(sk => {
+                const isActive = (state.garlandSkin || 'none') === sk.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `decor-cat-pill ${isActive ? 'active' : ''}`;
+                btn.innerText = sk.name;
+                btn.addEventListener('click', () => {
+                    state.garlandSkin = sk.id;
+                    localStorage.setItem('cozy_garland_skin', sk.id);
+                    if (window.SoundFx) window.SoundFx.play('toggle');
+                    renderGarlandSkinBar();
+                    renderShelves();
+                });
+                opts.appendChild(btn);
+            });
+        }
+
         function renderCatalogGrid() {
             if (!catalogGrid) return;
             catalogGrid.innerHTML = '';
+            renderGarlandSkinBar();
 
             const filteredItems = state.activeDecorCategory === 'all'
                 ? COZY_DECOR_CATALOG
@@ -2106,6 +2159,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ctx.imageSmoothingQuality = 'medium';
                         ctx.drawImage(img, colIdx * cellW, rowIdx * cellH, cellW, cellH, 0, 0, 64, 64);
                     });
+                } else if (typeof decorItem.garlandRow === 'number') {
+                    card.innerHTML = `
+                        <canvas width="64" height="64" class="w-11 h-11 mx-auto"></canvas>
+                        <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
+                    `;
+                    const thumbCanvas = card.querySelector('canvas');
+                    getCatSheetImage('fairy_lights_sheet.png', (img) => {
+                        const ctx = thumbCanvas.getContext('2d');
+                        const cellW = Math.floor(img.width / 6);
+                        const cellH = Math.floor(img.height / 7);
+                        ctx.clearRect(0, 0, 64, 64);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'medium';
+                        ctx.drawImage(img, 0, decorItem.garlandRow * cellH, cellW, cellH, 0, 12, 64, 48);
+                    });
                 } else {
                     card.innerHTML = `
                         <img src="${itemImgSrc}" alt="${escapeHtml(decorItem.name)}">
@@ -2127,6 +2195,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         spriteSheet: decorItem.spriteSheet || null,
                         bellaPose: decorItem.bellaPose || null,
                         bellaRow: typeof decorItem.bellaRow === 'number' ? decorItem.bellaRow : null,
+                        garlandRow: typeof decorItem.garlandRow === 'number' ? decorItem.garlandRow : null,
                         name: decorItem.name,
                         category: decorItem.category,
                         folder: decorItem.folder,
@@ -2297,6 +2366,47 @@ document.addEventListener('DOMContentLoaded', async () => {
         _catSheetCache[key].addEventListener('load', () => cb(_catSheetCache[key]), { once: true });
     }
 
+    function startGarlandCanvasAnimation(canvas, rowIdx, tileAcross = false, targetWidth = 128) {
+        let frame = 0;
+        let lastFrameAt = 0;
+        getCatSheetImage('fairy_lights_sheet.png', (img) => {
+            const ctx = canvas.getContext('2d');
+            const cellW = Math.floor(img.width / 6);
+            const cellH = Math.floor(img.height / 7);
+            if (tileAcross) {
+                canvas.width = Math.max(300, targetWidth + 40);
+                canvas.height = 44;
+            }
+            const draw = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'medium';
+                if (tileAcross) {
+                    const segW = 110;
+                    const count = Math.ceil(canvas.width / segW);
+                    for (let i = 0; i < count; i++) {
+                        ctx.drawImage(img, frame * cellW, rowIdx * cellH, cellW, cellH, i * segW, 0, segW, 44);
+                    }
+                } else {
+                    ctx.drawImage(img, frame * cellW, rowIdx * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
+                }
+            };
+            draw();
+            const timer = setInterval(() => {
+                if (!document.body.contains(canvas)) {
+                    clearInterval(timer);
+                    return;
+                }
+                const now = performance.now();
+                if (now - lastFrameAt >= 280) {
+                    lastFrameAt = now;
+                    frame = (frame + 1) % 6;
+                    draw();
+                }
+            }, 90);
+        });
+    }
+
     function startBellaSpriteAnimation(canvas, wrap, plantData) {
         const ANIMS = {
             idle:    { row: 0, frames: 6, fps: 3 },
@@ -2400,7 +2510,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const sizeLabel = size <= 64 ? 'S' : (size >= 96 ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
-            const isSpriteCat = p.file === 'bella_preview.png' || p.file === 'marmi_preview.png' || p.file === 'bella_marmi_cozy_sheet.png' || Boolean(p.spriteSheet);
+            const isSpriteCat = p.file === 'bella_preview.png' || p.file === 'marmi_preview.png' || p.file === 'bella_marmi_cozy_sheet.png' || (Boolean(p.spriteSheet) && typeof p.garlandRow !== 'number');
+            const isGarlandItem = typeof p.garlandRow === 'number' || p.file === 'fairy_lights_sheet.png';
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
@@ -2414,13 +2525,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
                 ${isSpriteCat
                     ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
-                    : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`
+                    : (isGarlandItem
+                        ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
+                        : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`)
                 }
             `;
 
             if (isSpriteCat) {
                 const catCanvas = wrap.querySelector('canvas.placed-plant-sprite');
                 if (catCanvas) startBellaSpriteAnimation(catCanvas, wrap, p);
+            } else if (isGarlandItem) {
+                const gCanvas = wrap.querySelector('canvas.placed-plant-sprite');
+                if (gCanvas) startGarlandCanvasAnimation(gCanvas, p.garlandRow ?? 0, false);
             }
 
             // Sticky hover timer (650ms grace period so cursor never loses the bubble)

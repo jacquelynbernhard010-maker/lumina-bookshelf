@@ -952,6 +952,25 @@ body {
   animation: decorKnockedFall 0.65s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
+.shelf-garland-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  pointer-events: none;
+  z-index: 18;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+}
+
+.shelf-garland-canvas {
+  width: 100%;
+  height: 40px;
+  display: block;
+}
+
 @keyframes decorKnockedFall {
   0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
   35%  { transform: translateY(-10px) rotate(14deg); opacity: 1; }
