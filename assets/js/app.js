@@ -190,7 +190,28 @@ document.addEventListener('DOMContentLoaded', async () => {
             plaqueSolid: '#521A20',
             plaqueStroke: '#EB888C',
             plaqueInnerStroke: '#F7B2B5'
-        }
+        },
+        // Illustrated Cozy Spines (20 hand-drawn styles)
+        { name: 'Rose Art Deco', spineImage: 'assets/images/spines/spine_01.png', labelTop: '34%', bg: '#D17873', text: '#2B1C1A', subText: '#5C3A36', ribbon: '#E5A93C', accent: '#6E2622', plaqueBg: 'rgba(245, 234, 214, 0.9)', plaqueSolid: '#F5EAD6', plaqueStroke: '#6E2622', plaqueInnerStroke: '#943B36' },
+        { name: 'Midnight Celestial', spineImage: 'assets/images/spines/spine_02.png', labelTop: '36%', bg: '#1E314D', text: '#F5E6B8', subText: '#D5C38A', ribbon: '#E5A93C', accent: '#D5B263', plaqueBg: '#16243A', plaqueSolid: '#16243A', plaqueStroke: '#D5B263', plaqueInnerStroke: '#F5E6B8' },
+        { name: 'Aged Honey', spineImage: 'assets/images/spines/spine_03.png', labelTop: '50%', bg: '#D9A74A', text: '#2A1F10', subText: '#5A411B', ribbon: '#236343', accent: '#6B4817', plaqueBg: 'rgba(246, 236, 212, 0.92)', plaqueSolid: '#F6ECD4', plaqueStroke: '#6B4817', plaqueInnerStroke: '#8F6326' },
+        { name: 'Botanical Sage', spineImage: 'assets/images/spines/spine_04.png', labelTop: '48%', bg: '#487354', text: '#223326', subText: '#445E4A', ribbon: '#E5A93C', accent: '#223326', plaqueBg: 'rgba(240, 231, 206, 0.92)', plaqueSolid: '#F0E7CE', plaqueStroke: '#223326', plaqueInnerStroke: '#487354' },
+        { name: 'Cyber Slate', spineImage: 'assets/images/spines/spine_05.png', labelTop: '50%', bg: '#3E4347', text: '#E4E9EE', subText: '#9FB0BD', ribbon: '#5BC0BE', accent: '#23272A', plaqueBg: '#4C5258', plaqueSolid: '#4C5258', plaqueStroke: '#23272A', plaqueInnerStroke: '#7A8691' },
+        { name: 'Terracotta Weave', spineImage: 'assets/images/spines/spine_06.png', labelTop: '40%', bg: '#C66B43', text: '#2C221E', subText: '#5C3B2E', ribbon: '#E5A93C', accent: '#6B3019', plaqueBg: 'rgba(244, 231, 207, 0.92)', plaqueSolid: '#F4E7CF', plaqueStroke: '#6B3019', plaqueInnerStroke: '#8C4426' },
+        { name: 'Lavender Floral', spineImage: 'assets/images/spines/spine_07.png', labelTop: '48%', bg: '#C3A8C9', text: '#35253B', subText: '#614869', ribbon: '#E5A93C', accent: '#5B3F63', plaqueBg: 'rgba(246, 239, 248, 0.92)', plaqueSolid: '#F6EFF8', plaqueStroke: '#5B3F63', plaqueInnerStroke: '#825F8C' },
+        { name: 'Burgundy Filigree', spineImage: 'assets/images/spines/spine_08.png', labelTop: '36%', bg: '#6C252B', text: '#F7E5B7', subText: '#D9BC7E', ribbon: '#E5A93C', accent: '#D5AF5C', plaqueBg: '#52191E', plaqueSolid: '#52191E', plaqueStroke: '#D5AF5C', plaqueInnerStroke: '#F7E5B7' },
+        { name: 'Teal Ribbon', spineImage: 'assets/images/spines/spine_09.png', labelTop: '50%', bg: '#3D7E87', text: '#20383C', subText: '#44686E', ribbon: '#F4ECDA', accent: '#204A50', plaqueBg: 'rgba(244, 236, 218, 0.92)', plaqueSolid: '#F4ECDA', plaqueStroke: '#204A50', plaqueInnerStroke: '#3D7E87' },
+        { name: 'Kraft Parcel', spineImage: 'assets/images/spines/spine_10.png', labelTop: '48%', bg: '#BE9B72', text: '#2C221E', subText: '#5E4938', ribbon: '#3C3531', accent: '#5E4938', plaqueBg: 'rgba(245, 237, 222, 0.92)', plaqueSolid: '#F5EDDE', plaqueStroke: '#5E4938', plaqueInnerStroke: '#876B52' },
+        { name: 'Sage Gingham', spineImage: 'assets/images/spines/spine_11.png', labelTop: '48%', bg: '#8EA27F', text: '#263021', subText: '#4A5942', ribbon: '#E5A93C', accent: '#3F4F37', plaqueBg: 'rgba(245, 239, 221, 0.92)', plaqueSolid: '#F5EFDD', plaqueStroke: '#3F4F37', plaqueInnerStroke: '#667A59' },
+        { name: 'Locked Grimoire', spineImage: 'assets/images/spines/spine_12.png', labelTop: '24%', bg: '#5C415A', text: '#F7E8C8', subText: '#D6B97D', ribbon: '#7D4E7A', accent: '#C8A355', plaqueBg: '#462F44', plaqueSolid: '#462F44', plaqueStroke: '#C8A355', plaqueInnerStroke: '#E8CC88' },
+        { name: 'Marbled Wave', spineImage: 'assets/images/spines/spine_13.png', labelTop: '36%', bg: '#7BA4C2', text: '#243542', subText: '#4B6375', ribbon: '#D5B263', accent: '#335269', plaqueBg: 'rgba(247, 245, 240, 0.92)', plaqueSolid: '#F7F5F0', plaqueStroke: '#335269', plaqueInnerStroke: '#5E85A3' },
+        { name: 'Royal Gold', spineImage: 'assets/images/spines/spine_14.png', labelTop: '48%', bg: '#D49B4B', text: '#2F210D', subText: '#61461E', ribbon: '#773037', accent: '#6B4817', plaqueBg: 'rgba(246, 237, 212, 0.92)', plaqueSolid: '#F6EDD4', plaqueStroke: '#6B4817', plaqueInnerStroke: '#9E712D' },
+        { name: 'Ivory Classic', spineImage: 'assets/images/spines/spine_15.png', labelTop: '48%', bg: '#F2ECE1', text: '#2C221E', subText: '#7D5748', ribbon: '#C66B43', accent: '#B8725A', plaqueBg: 'rgba(255, 253, 249, 0.92)', plaqueSolid: '#FFFDF9', plaqueStroke: '#B8725A', plaqueInnerStroke: '#D49B85' },
+        { name: 'Crimson Tartan', spineImage: 'assets/images/spines/spine_16.png', labelTop: '36%', bg: '#9D332D', text: '#2C221E', subText: '#5C3A2E', ribbon: '#E5A93C', accent: '#5E1A16', plaqueBg: 'rgba(241, 224, 195, 0.92)', plaqueSolid: '#F1E0C3', plaqueStroke: '#5E1A16', plaqueInnerStroke: '#872B26' },
+        { name: 'Nautical Porthole', spineImage: 'assets/images/spines/spine_17.png', labelTop: '54%', bg: '#3E7A91', text: '#1D333C', subText: '#3A5B68', ribbon: '#C8A355', accent: '#234C5C', plaqueBg: 'rgba(218, 235, 242, 0.92)', plaqueSolid: '#DAEBF2', plaqueStroke: '#234C5C', plaqueInnerStroke: '#4D8AA1' },
+        { name: 'Hazard Noir', spineImage: 'assets/images/spines/spine_18.png', labelTop: '39%', bg: '#2B2D2F', text: '#1F2123', subText: '#525659', ribbon: '#C94038', accent: '#C94038', plaqueBg: 'rgba(247, 247, 245, 0.94)', plaqueSolid: '#F7F7F5', plaqueStroke: '#1F2123', plaqueInnerStroke: '#525659' },
+        { name: 'Sakura Stitch', spineImage: 'assets/images/spines/spine_19.png', labelTop: '48%', bg: '#EAB5A6', text: '#3B2320', subText: '#6E453E', ribbon: '#D97B72', accent: '#8C4D45', plaqueBg: 'rgba(244, 229, 206, 0.92)', plaqueSolid: '#F4E5CE', plaqueStroke: '#8C4D45', plaqueInnerStroke: '#B57067' },
+        { name: 'Olive Brass', spineImage: 'assets/images/spines/spine_20.png', labelTop: '48%', bg: '#8B7D50', text: '#2B2516', subText: '#54492C', ribbon: '#C8A355', accent: '#473E23', plaqueBg: 'rgba(241, 231, 206, 0.92)', plaqueSolid: '#F1E7CE', plaqueStroke: '#473E23', plaqueInnerStroke: '#6E603A' }
     ];
 
     const coverThemes = bookPalette;
@@ -3148,48 +3169,65 @@ document.addEventListener('DOMContentLoaded', async () => {
             const spineWidth = customDimensions ? customDimensions.width : metrics.width;
             const height = customDimensions ? customDimensions.height : metrics.height;
             const isCompact = height < 218;
-
-            // Mix-and-match motif index so adjacent books never duplicate color OR ornament archetype
-            const seed = computeBookSeed(book);
-            const motifIdx = (slotIdx * 3 + (seed % 3)) % 10;
-            const motifParts = getVectorSpineMotifParts(motifIdx, palette, isCompact);
             const titleStyle = getSmartSpineTitleStyle(displayTitle, spineWidth, height);
 
-            // For solid contrast stamp/cameo plaques, ensure text color contrasts against plaqueBg
-            const plaqueTextColor = (motifParts.plaqueClass === 'plaque-stamp')
-                ? '#fffdf7'
-                : palette.text;
-            const plaqueSubTextColor = (motifParts.plaqueClass === 'plaque-stamp')
-                ? '#fde68a'
-                : (palette.subText || palette.text);
-
-            item.innerHTML = `
-                <div class="hover-tooltip">Take out</div>
-                <div class="book-body select-none" style="
-                    width: ${spineWidth}px;
-                    height: ${height}px;
-                    background-color: ${color};
-                    color: ${palette.text};
-                    --spine-bg: ${color};
-                    --plaque-bg: ${palette.plaqueBg};
-                    --plaque-stroke: ${palette.plaqueStroke || palette.accent};
-                    --plaque-inner-stroke: ${palette.plaqueInnerStroke || palette.accent};
-                ">
-                    <div class="${ribbonClass}" style="background: ${palette.ribbon};"></div>
-                    <div class="vector-cap vector-cap-top">${motifParts.topSvg}</div>
-                    <div class="vector-center-zone">
-                        <div class="vector-plaque ${motifParts.plaqueClass}" style="color: ${plaqueTextColor};">
-                            <span class="spine-title-text" style="${titleStyle}">${escapeHtml(displayTitle)}</span>
-                            <div class="spine-divider" style="background: ${palette.plaqueStroke || palette.accent};"></div>
-                            <div class="spine-author-frame">
-                                <span class="spine-author-text" style="color: ${plaqueSubTextColor};">${escapeHtml(displayAuthor)}</span>
-                            </div>
+            if (palette.spineImage) {
+                item.innerHTML = `
+                    <div class="hover-tooltip">Take out</div>
+                    <div class="book-body is-illustrated select-none" style="
+                        width: ${spineWidth}px;
+                        height: ${height}px;
+                        color: ${palette.text};
+                    ">
+                        <img src="${palette.spineImage}" alt="" class="illustrated-spine-img" draggable="false">
+                        <div class="illustrated-spine-label" style="top: ${palette.labelTop || '45%'};">
+                            <span class="spine-title-text" style="${titleStyle}; color: ${palette.text};">${escapeHtml(displayTitle)}</span>
+                            <span class="spine-author-text" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</span>
                         </div>
-                        ${motifParts.lowerOrnamentSvg || ''}
                     </div>
-                    <div class="vector-cap vector-cap-bottom">${motifParts.bottomSvg}</div>
-                </div>
-            `;
+                `;
+            } else {
+                // Mix-and-match motif index so adjacent books never duplicate color OR ornament archetype
+                const seed = computeBookSeed(book);
+                const motifIdx = (slotIdx * 3 + (seed % 3)) % 10;
+                const motifParts = getVectorSpineMotifParts(motifIdx, palette, isCompact);
+
+                // For solid contrast stamp/cameo plaques, ensure text color contrasts against plaqueBg
+                const plaqueTextColor = (motifParts.plaqueClass === 'plaque-stamp')
+                    ? '#fffdf7'
+                    : palette.text;
+                const plaqueSubTextColor = (motifParts.plaqueClass === 'plaque-stamp')
+                    ? '#fde68a'
+                    : (palette.subText || palette.text);
+
+                item.innerHTML = `
+                    <div class="hover-tooltip">Take out</div>
+                    <div class="book-body select-none" style="
+                        width: ${spineWidth}px;
+                        height: ${height}px;
+                        background-color: ${color};
+                        color: ${palette.text};
+                        --spine-bg: ${color};
+                        --plaque-bg: ${palette.plaqueBg};
+                        --plaque-stroke: ${palette.plaqueStroke || palette.accent};
+                        --plaque-inner-stroke: ${palette.plaqueInnerStroke || palette.accent};
+                    ">
+                        <div class="${ribbonClass}" style="background: ${palette.ribbon};"></div>
+                        <div class="vector-cap vector-cap-top">${motifParts.topSvg}</div>
+                        <div class="vector-center-zone">
+                            <div class="vector-plaque ${motifParts.plaqueClass}" style="color: ${plaqueTextColor};">
+                                <span class="spine-title-text" style="${titleStyle}">${escapeHtml(displayTitle)}</span>
+                                <div class="spine-divider" style="background: ${palette.plaqueStroke || palette.accent};"></div>
+                                <div class="spine-author-frame">
+                                    <span class="spine-author-text" style="color: ${plaqueSubTextColor};">${escapeHtml(displayAuthor)}</span>
+                                </div>
+                            </div>
+                            ${motifParts.lowerOrnamentSvg || ''}
+                        </div>
+                        <div class="vector-cap vector-cap-bottom">${motifParts.bottomSvg}</div>
+                    </div>
+                `;
+            }
         }
 
         item.addEventListener('click', () => openBookModal(book, palette));
@@ -3305,8 +3343,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         swatchContainer.appendChild(autoBtn);
 
-        // Render a swatch circle for every color in bookPalette
-        bookPalette.forEach((pal) => {
+        // Render solid color swatches
+        const solidPalettes = bookPalette.filter(p => !p.spineImage);
+        const illustratedPalettes = bookPalette.filter(p => Boolean(p.spineImage));
+
+        const selectPalette = async (pal) => {
+            book.palette_name = pal.name;
+            book.spine_color = pal.bg;
+            book.custom_spine_color = true;
+            if (!book.cover_url && modalCover) {
+                modalCover.style.backgroundColor = pal.bg;
+            }
+            await window.storageEngine.updateBook(book.id, {
+                palette_name: pal.name,
+                spine_color: pal.bg,
+                custom_spine_color: true
+            });
+            renderShelves();
+            renderSpineColorSwatches(book, pal);
+            showToast(`Spine style set to ${pal.name}!`, 'success');
+        };
+
+        solidPalettes.forEach((pal) => {
             const isSelected = activePaletteName === pal.name;
             const sw = document.createElement('button');
             sw.type = 'button';
@@ -3315,24 +3373,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             sw.className = `w-6 h-6 md:w-5 md:h-5 rounded-full border-2 border-[#2c221e] transition-transform ${
                 isSelected ? 'ring-2 ring-offset-1 ring-[#2c221e] scale-115' : 'hover:scale-110'
             }`;
-            sw.addEventListener('click', async () => {
-                book.palette_name = pal.name;
-                book.spine_color = pal.bg;
-                book.custom_spine_color = true;
-                if (!book.cover_url && modalCover) {
-                    modalCover.style.backgroundColor = pal.bg;
-                }
-                await window.storageEngine.updateBook(book.id, {
-                    palette_name: pal.name,
-                    spine_color: pal.bg,
-                    custom_spine_color: true
-                });
-                renderShelves();
-                renderSpineColorSwatches(book, pal);
-                showToast(`Spine color set to ${pal.name}!`, 'success');
-            });
+            sw.addEventListener('click', () => selectPalette(pal));
             swatchContainer.appendChild(sw);
         });
+
+        if (illustratedPalettes.length) {
+            const divider = document.createElement('div');
+            divider.className = 'w-full pt-1.5 mt-1 border-t border-dashed border-[#e6dcce] flex items-center gap-1.5 flex-wrap';
+            const lbl = document.createElement('span');
+            lbl.className = 'w-full text-[11px] font-bold text-[#6b584d]';
+            lbl.textContent = 'Illustrated Spines:';
+            divider.appendChild(lbl);
+
+            illustratedPalettes.forEach((pal) => {
+                const isSelected = activePaletteName === pal.name;
+                const sw = document.createElement('button');
+                sw.type = 'button';
+                sw.title = pal.name;
+                sw.className = `w-6 h-11 rounded border-2 border-[#2c221e] bg-[#fffdf7] overflow-hidden p-0.5 flex items-center justify-center transition-transform ${
+                    isSelected ? 'ring-2 ring-offset-1 ring-[#2c221e] scale-110' : 'hover:scale-105'
+                }`;
+                sw.innerHTML = `<img src="${pal.spineImage}" alt="${escapeHtml(pal.name)}" class="w-full h-full object-contain pointer-events-none">`;
+                sw.addEventListener('click', () => selectPalette(pal));
+                divider.appendChild(sw);
+            });
+            swatchContainer.appendChild(divider);
+        }
     }
 
     async function openBookModal(book, theme) {
