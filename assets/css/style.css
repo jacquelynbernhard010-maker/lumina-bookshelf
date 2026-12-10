@@ -635,7 +635,7 @@ body {
   box-shadow: 0 1px 0 var(--ink);
 }
 
-/* Cozy Brass Bookend / Shelf Trinket */
+/* Cozy Bookend / Shelf Trinket */
 .shelf-bookend {
   flex-shrink: 0;
   display: flex;
@@ -645,6 +645,36 @@ body {
   margin-left: 2px;
   margin-right: 4px;
   user-select: none;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.shelf-bookend:hover {
+  transform: scale(1.04);
+}
+
+.shelf-bookend.is-illustrated {
+  height: 68px;
+  margin-left: 1px;
+}
+
+.shelf-bookend-img {
+  height: 100%;
+  width: auto;
+  max-width: 72px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(2px 2px 0px rgba(44, 34, 30, 0.45));
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .shelf-bookend.is-illustrated {
+    height: 54px;
+  }
+  .shelf-bookend-img {
+    max-width: 56px;
+  }
 }
 
 .brass-arch {

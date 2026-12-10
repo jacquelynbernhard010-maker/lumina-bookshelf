@@ -219,9 +219,39 @@ document.addEventListener('DOMContentLoaded', async () => {
         extractedDescription: '',
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
+        bookendSkin: localStorage.getItem('lumina_bookend_skin') || 'auto',
         placedPlants: loadInitialPlants(),
         activeDecorCategory: 'all'
     };
+
+    const BOOKEND_SKINS = [
+        { id: 'auto', label: 'Auto (Varied)' },
+        { id: 'cat', label: 'Sleeping Cat', image: 'assets/images/bookends/bookend_01.png' },
+        { id: 'owl', label: 'Wooden Owl', image: 'assets/images/bookends/bookend_02.png' },
+        { id: 'geode', label: 'Amethyst Geode', image: 'assets/images/bookends/bookend_03.png' },
+        { id: 'globe', label: 'Vintage Globe', image: 'assets/images/bookends/bookend_04.png' },
+        { id: 'brass', label: 'Brass Arch' }
+    ];
+
+    function syncBookendPickerUI() {
+        const picker = document.getElementById('bookendSkinSelector');
+        if (!picker) return;
+        picker.querySelectorAll('[data-bookend]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.bookend === state.bookendSkin);
+        });
+    }
+
+    function setBookendSkin(skinId, announce = true) {
+        const valid = BOOKEND_SKINS.find(s => s.id === skinId) || BOOKEND_SKINS[0];
+        state.bookendSkin = valid.id;
+        localStorage.setItem('lumina_bookend_skin', valid.id);
+        syncBookendPickerUI();
+        renderShelves();
+        if (announce) {
+            if (window.SoundFx) window.SoundFx.play('pop');
+            showToast(`Bookend set to ${valid.label}`, 'success');
+        }
+    }
 
     // Authentic Pixel Cat Sprite Poses (from Free Pack)
     const CAT_POSES = [
@@ -1529,15 +1559,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const remainingSpace = bayInnerWidth - shelfData.usedWidth;
 
-            // Cozy Brass Arch Bookend holding up the row of books when there is open room left on the shelf
+            // Cozy Bookend holding up the row of books when there is open room left on the shelf
             if ((shelfData.stacks.length > 0 || shelfData.upright.length > 0) && remainingSpace >= 52) {
+                const autoCycle = ['cat', 'owl', 'geode', 'globe'];
+                const resolvedId = state.bookendSkin === 'auto'
+                    ? autoCycle[sIdx % autoCycle.length]
+                    : state.bookendSkin;
+                const skin = BOOKEND_SKINS.find(s => s.id === resolvedId) || BOOKEND_SKINS[1];
+
                 const bookend = document.createElement('div');
-                bookend.className = 'shelf-bookend';
-                bookend.title = 'Brass Library Bookend';
-                bookend.innerHTML = `
-                    <div class="brass-arch"></div>
-                    <div class="brass-base"></div>
-                `;
+                bookend.className = skin.image ? 'shelf-bookend is-illustrated' : 'shelf-bookend';
+                bookend.title = `${skin.label} Bookend (Click to switch style)`;
+                if (skin.image) {
+                    bookend.innerHTML = `<img src="${skin.image}" alt="${escapeHtml(skin.label)}" class="shelf-bookend-img" draggable="false">`;
+                } else {
+                    bookend.innerHTML = `
+                        <div class="brass-arch"></div>
+                        <div class="brass-base"></div>
+                    `;
+                }
+                bookend.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const curIdx = BOOKEND_SKINS.findIndex(s => s.id === state.bookendSkin);
+                    const nextSkin = BOOKEND_SKINS[(curIdx + 1) % BOOKEND_SKINS.length];
+                    setBookendSkin(nextSkin.id, true);
+                });
                 bay.appendChild(bookend);
             }
 
@@ -1909,7 +1955,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.querySelectorAll('.decor-cat-pill').forEach(b => {
                     b.classList.toggle('active', b === btn);
                 });
-                renderCatalogGrid();
+                const bookendPicker = document.getElementById('bookendSkinSelector');
+        if (bookendPicker) {
+            syncBookendPickerUI();
+            bookendPicker.querySelectorAll('[data-bookend]').forEach(btn => {
+                btn.addEventListener('click', () => setBookendSkin(btn.dataset.bookend, true));
+            });
+        }
+
+        renderCatalogGrid();
             });
         });
 
@@ -2159,6 +2213,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
 
                 catalogGrid.appendChild(card);
+            });
+        }
+
+        const bookendPicker = document.getElementById('bookendSkinSelector');
+        if (bookendPicker) {
+            syncBookendPickerUI();
+            bookendPicker.querySelectorAll('[data-bookend]').forEach(btn => {
+                btn.addEventListener('click', () => setBookendSkin(btn.dataset.bookend, true));
             });
         }
 
