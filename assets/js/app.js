@@ -1484,7 +1484,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 step();
             });
         };
-        startTopCatPose(currentCat);
 
         if (cozyCat) {
             cozyCat.addEventListener('click', () => {
@@ -1502,6 +1501,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
         shelvesContainer.appendChild(topHeader);
+        startTopCatPose(currentCat);
 
         // Outer Wooden Bookcase Frame with selected wood stain
         const bookcase = document.createElement('div');
