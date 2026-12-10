@@ -110,167 +110,237 @@ body {
   border-radius: 4px;
 }
 
-/* Handcrafted Wooden Bookcase Frame & Shelves */
+/* Handcrafted SVG/CSS Wooden Bookcase Frame & Shelves */
 .wooden-bookcase {
   position: relative;
-  background: linear-gradient(180deg, #a87449 0%, #99653c 100%);
-  border: 3px solid var(--ink);
-  border-radius: 14px 14px 10px 10px;
-  box-shadow: 7px 7px 0px var(--ink);
-  padding: 0 18px 18px 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(45, 34, 24, 0.04) 0px,
+      rgba(45, 34, 24, 0.04) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    linear-gradient(180deg, #b57f50 0%, #9b673c 55%, #84542d 100%);
+  border: 3px solid #2d2218;
+  border-radius: 14px 14px 8px 8px;
+  box-shadow:
+    inset 4px 0 0 rgba(255, 255, 255, 0.16),
+    inset -4px 0 0 rgba(45, 34, 24, 0.18),
+    7px 7px 0px #2d2218;
+  padding: 0 20px 0 20px;
   transition: background 0.25s ease;
 }
 
-.bookcase-crown {
-  height: 18px;
-  margin: 0 -18px;
-  background: linear-gradient(180deg, #b98558 0%, #966238 100%);
-  border-bottom: 2.5px solid var(--ink);
-  border-radius: 11px 11px 0 0;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+/* Recessed Side Pillar Trim & Brass Rivets */
+.wooden-bookcase::before,
+.wooden-bookcase::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  bottom: 22px;
+  width: 10px;
+  border: 1.5px solid rgba(45, 34, 24, 0.45);
+  border-radius: 3px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(45, 34, 24, 0.15), 1px 0 0 rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  z-index: 7;
 }
+.wooden-bookcase::before { left: 5px; }
+.wooden-bookcase::after { right: 5px; }
+
+.bookcase-crown {
+  position: relative;
+  height: 24px;
+  margin: 0 -20px;
+  background:
+    linear-gradient(180deg, #c99463 0%, #ad7749 55%, #8f5d34 100%);
+  border-bottom: 2.5px solid #2d2218;
+  border-radius: 11px 11px 0 0;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 6px rgba(45, 34, 24, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 8;
+}
+
+.crown-brass-line {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 4px;
+  height: 2px;
+  background: linear-gradient(90deg, #c99c3e 0%, #edd082 50%, #c99c3e 100%);
+  border-radius: 999px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.crown-corner {
+  position: absolute;
+  top: 2px;
+  width: 24px;
+  height: 20px;
+  color: #8f5d34;
+  pointer-events: none;
+}
+.crown-corner-left { left: 4px; }
+.crown-corner-right { right: 4px; }
 
 .bookcase-bay {
   position: relative;
   height: 292px;
   max-height: 292px;
-  padding: 8px 10px 2px 10px;
+  padding: 8px 10px 0 10px;
   background-color: #f4e8d6;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(138, 90, 54, 0.05) 0px,
-      rgba(138, 90, 54, 0.05) 2px,
-      transparent 2px,
-      transparent 48px
-    );
-  border-left: 2.5px solid var(--ink);
-  border-right: 2.5px solid var(--ink);
+  background-image: url('../images/shelves/oak_back.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  border-left: 2.5px solid #2d2218;
+  border-right: 2.5px solid #2d2218;
   box-shadow:
-    inset 0 16px 22px rgba(44, 34, 30, 0.16),
-    inset 12px 0 16px rgba(44, 34, 30, 0.11),
-    inset -12px 0 16px rgba(44, 34, 30, 0.11);
+    inset 0 14px 20px rgba(45, 34, 24, 0.18),
+    inset 12px 0 16px rgba(45, 34, 24, 0.12),
+    inset -12px 0 16px rgba(45, 34, 24, 0.12);
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
   gap: 4px;
   overflow: visible;
+  z-index: 6;
 }
 
-/* Solid Wooden Shelf Plank spanning between the bookcase walls */
+/* Solid Wooden Shelf Plank spanning between the bookcase walls (seated 6px under items) */
 .sketch-shelf {
   position: relative;
-  background: linear-gradient(180deg, #c69264 0%, #ad794d 35%, #966239 100%);
-  border: 2.5px solid var(--ink);
+  margin-top: -6px;
+  background:
+    linear-gradient(180deg, #d7a675 0%, #d7a675 6px, #b88354 7px, #9b673c 65%, #82522b 100%);
+  border: 2.5px solid #2d2218;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.28),
-    0 5px 0px #704726,
-    0 7.5px 0px var(--ink);
-  height: 26px;
-  z-index: 5;
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 5px 0px #6d4322,
+    0 7.5px 0px #2d2218,
+    0 11px 10px rgba(45, 34, 24, 0.18);
+  height: 28px;
+  z-index: 4;
 }
 
-/* Illustrated Honey Oak Texture Theme */
-.wooden-bookcase.wood-oak {
-  background-color: #9b6b43;
-  background-image:
-    url('../images/shelves/oak/side_left.png'),
-    url('../images/shelves/oak/side_right.png');
-  background-position: left top, right top;
-  background-repeat: repeat-y, repeat-y;
-  background-size: 20px auto, 20px auto;
+.shelf-bracket {
+  position: absolute;
+  bottom: -19px;
+  width: 22px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 5;
 }
-.wooden-bookcase.wood-oak .bookcase-crown {
-  height: 36px;
-  background-color: transparent;
-  background-image:
-    url('../images/shelves/oak/crown_left.png'),
-    url('../images/shelves/oak/crown_right.png'),
-    url('../images/shelves/oak/crown_mid.png');
-  background-position: left top, right top, center top;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size: auto 100%, auto 100%, auto 100%;
-  border-bottom: none;
-  box-shadow: none;
-}
-.wooden-bookcase.wood-oak .bookcase-bay {
-  background-color: #f4ead7;
-  background-image: url('../images/shelves/oak/back_tile.png');
-  background-repeat: repeat;
-  background-size: 240px 240px;
-}
-.wooden-bookcase.wood-oak .sketch-shelf {
-  height: 36px;
-  margin-bottom: -8px;
-  background-color: transparent;
-  background-image:
-    url('../images/shelves/oak/plank_left.png'),
-    url('../images/shelves/oak/plank_right.png'),
-    url('../images/shelves/oak/plank_mid.png');
-  background-position: left top, right top, center top;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size: auto 100%, auto 100%, auto 100%;
-  border: none;
-  box-shadow: none;
-}
-@media (max-width: 639px) {
-  .wooden-bookcase.wood-oak {
-    background-size: 13px auto, 13px auto;
-  }
-  .wooden-bookcase.wood-oak .bookcase-crown {
-    height: 24px;
-  }
-  .wooden-bookcase.wood-oak .bookcase-bay {
-    background-size: 170px 170px;
-  }
-  .wooden-bookcase.wood-oak .sketch-shelf {
-    height: 26px;
-    margin-bottom: -5px;
-  }
+.shelf-bracket-left { left: 4px; }
+.shelf-bracket-right { right: 4px; }
+
+/* Solid Bottom Plinth Base */
+.bookcase-plinth {
+  position: relative;
+  height: 20px;
+  margin: 4px -20px 0 -20px;
+  background: linear-gradient(180deg, #9b673c 0%, #82522b 60%, #6b411f 100%);
+  border-top: 2.5px solid #2d2218;
+  border-radius: 0 0 5px 5px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18);
 }
 
 /* Wood Stain Finish 2: Deep Library Walnut */
 .wooden-bookcase.wood-walnut {
-  background: linear-gradient(180deg, #5c3d28 0%, #482e1d 100%);
+  background:
+    repeating-linear-gradient(90deg, rgba(20, 12, 8, 0.08) 0px, rgba(20, 12, 8, 0.08) 2px, transparent 2px, transparent 8px),
+    linear-gradient(180deg, #63422c 0%, #4b301f 60%, #3a2315 100%);
 }
 .wooden-bookcase.wood-walnut .bookcase-crown {
-  background: linear-gradient(180deg, #6b4730 0%, #4a301f 100%);
+  background: linear-gradient(180deg, #734e35 0%, #523421 100%);
 }
+.wooden-bookcase.wood-walnut .crown-corner { color: #4b301f; }
 .wooden-bookcase.wood-walnut .bookcase-bay {
-  background-color: #e6d5bf;
+  background-color: #264234;
+  background-image: url('../images/shelves/walnut_back.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
   box-shadow:
-    inset 0 18px 24px rgba(32, 20, 12, 0.24),
-    inset 14px 0 18px rgba(32, 20, 12, 0.16),
-    inset -14px 0 18px rgba(32, 20, 12, 0.16);
+    inset 0 16px 22px rgba(15, 10, 6, 0.34),
+    inset 14px 0 18px rgba(15, 10, 6, 0.22),
+    inset -14px 0 18px rgba(15, 10, 6, 0.22);
 }
 .wooden-bookcase.wood-walnut .sketch-shelf {
-  background: linear-gradient(180deg, #734d34 0%, #593a26 40%, #42291a 100%);
+  background: linear-gradient(180deg, #875e42 0%, #875e42 6px, #69452d 7px, #4e321f 70%, #3b2415 100%);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.2),
-    0 5px 0px #2e1b10,
-    0 7.5px 0px var(--ink);
+    0 5px 0px #2b190e,
+    0 7.5px 0px #2d2218;
+}
+.wooden-bookcase.wood-walnut .bookcase-plinth {
+  background: linear-gradient(180deg, #4b301f 0%, #362013 100%);
 }
 
 /* Wood Stain Finish 3: Cottage Sage Pine */
 .wooden-bookcase.wood-sage {
-  background: linear-gradient(180deg, #74927f 0%, #5f7c6a 100%);
+  background:
+    repeating-linear-gradient(90deg, rgba(36, 52, 42, 0.05) 0px, rgba(36, 52, 42, 0.05) 2px, transparent 2px, transparent 8px),
+    linear-gradient(180deg, #7b9a86 0%, #64826f 60%, #526e5c 100%);
 }
 .wooden-bookcase.wood-sage .bookcase-crown {
-  background: linear-gradient(180deg, #86a591 0%, #64816f 100%);
+  background: linear-gradient(180deg, #8dab97 0%, #6a8875 100%);
 }
+.wooden-bookcase.wood-sage .crown-corner { color: #5c7a67; }
 .wooden-bookcase.wood-sage .bookcase-bay {
   background-color: #f4f1e6;
+  background-image: url('../images/shelves/sage_back.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
   box-shadow:
-    inset 0 16px 22px rgba(36, 52, 42, 0.15),
-    inset 12px 0 16px rgba(36, 52, 42, 0.10),
-    inset -12px 0 16px rgba(36, 52, 42, 0.10);
+    inset 0 16px 22px rgba(36, 52, 42, 0.16),
+    inset 12px 0 16px rgba(36, 52, 42, 0.11),
+    inset -12px 0 16px rgba(36, 52, 42, 0.11);
 }
 .wooden-bookcase.wood-sage .sketch-shelf {
-  background: linear-gradient(180deg, #88a793 0%, #718f7c 40%, #5a7564 100%);
+  background: linear-gradient(180deg, #9bb8a5 0%, #9bb8a5 6px, #7b9a86 7px, #64826f 70%, #506c5a 100%);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.28),
     0 5px 0px #415749,
-    0 7.5px 0px var(--ink);
+    0 7.5px 0px #2d2218;
+}
+.wooden-bookcase.wood-sage .bookcase-plinth {
+  background: linear-gradient(180deg, #64826f 0%, #4b6555 100%);
+}
+
+/* Wood Stain Finish 4: Sakura Birch */
+.wooden-bookcase.wood-sakura {
+  background:
+    repeating-linear-gradient(90deg, rgba(84, 58, 45, 0.04) 0px, rgba(84, 58, 45, 0.04) 2px, transparent 2px, transparent 8px),
+    linear-gradient(180deg, #d8bfa6 0%, #c4a78b 60%, #b09275 100%);
+}
+.wooden-bookcase.wood-sakura .bookcase-crown {
+  background: linear-gradient(180deg, #e3cbb3 0%, #c9ad91 100%);
+}
+.wooden-bookcase.wood-sakura .crown-corner { color: #b8987a; }
+.wooden-bookcase.wood-sakura .bookcase-bay {
+  background-color: #f9ebe6;
+  background-image: url('../images/shelves/sakura_back.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  box-shadow:
+    inset 0 16px 22px rgba(92, 54, 48, 0.14),
+    inset 12px 0 16px rgba(92, 54, 48, 0.10),
+    inset -12px 0 16px rgba(92, 54, 48, 0.10);
+}
+.wooden-bookcase.wood-sakura .sketch-shelf {
+  background: linear-gradient(180deg, #ead6c2 0%, #ead6c2 6px, #d4b89c 7px, #bc9e81 70%, #a48669 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 5px 0px #8c6e53,
+    0 7.5px 0px #2d2218;
+}
+.wooden-bookcase.wood-sakura .bookcase-plinth {
+  background: linear-gradient(180deg, #c4a78b 0%, #a48669 100%);
 }
 
 .plank-plate {

@@ -431,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btnWoodTheme) {
             btnWoodTheme.addEventListener('click', () => {
                 if (window.SoundFx) window.SoundFx.play('coin');
-                const themes = ['oak', 'walnut', 'sage'];
+                const themes = ['oak', 'walnut', 'sage', 'sakura'];
                 const nextIdx = (themes.indexOf(state.woodTheme) + 1) % themes.length;
                 state.woodTheme = themes[nextIdx];
                 localStorage.setItem('cozy_wood_theme', state.woodTheme);
@@ -1262,7 +1262,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const labels = {
             oak: 'Wood: Honey Oak',
             walnut: 'Wood: Deep Walnut',
-            sage: 'Wood: Sage Pine'
+            sage: 'Wood: Sage Pine',
+            sakura: 'Wood: Sakura Birch'
         };
         woodThemeLabel.innerText = labels[state.woodTheme] || 'Wood: Honey Oak';
     }
@@ -1516,9 +1517,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         const bookcase = document.createElement('div');
         bookcase.className = `wooden-bookcase wood-${state.woodTheme}`;
 
-        // Top Wooden Crown Molding
+        // Top Wooden Crown Molding with SVG corner brackets & brass trim
         const crown = document.createElement('div');
         crown.className = 'bookcase-crown';
+        crown.innerHTML = `
+            <svg class="crown-corner crown-corner-left" viewBox="0 0 28 24" aria-hidden="true">
+                <path d="M2 22 L2 4 Q2 2 4 2 L24 2 L24 8 Q12 8 8 22 Z" fill="currentColor" stroke="#2d2218" stroke-width="1.6"/>
+                <circle cx="9" cy="8" r="2" fill="#e0b861" stroke="#2d2218" stroke-width="1"/>
+            </svg>
+            <div class="crown-brass-line"></div>
+            <svg class="crown-corner crown-corner-right" viewBox="0 0 28 24" aria-hidden="true">
+                <path d="M26 22 L26 4 Q26 2 24 2 L4 2 L4 8 Q16 8 20 22 Z" fill="currentColor" stroke="#2d2218" stroke-width="1.6"/>
+                <circle cx="19" cy="8" r="2" fill="#e0b861" stroke="#2d2218" stroke-width="1"/>
+            </svg>
+        `;
         bookcase.appendChild(crown);
 
         let globalThemeCounter = 0;
@@ -1566,18 +1578,31 @@ document.addEventListener('DOMContentLoaded', async () => {
                 bay.appendChild(emptySlot);
             }
 
-            // Solid Wooden Shelf Plank with Knots & Centered Nameplate
+            // Solid Wooden Shelf Plank with SVG Brass Corner Brackets & Centered Nameplate
             const plank = document.createElement('div');
             plank.className = 'sketch-shelf flex items-center justify-between px-8';
             plank.innerHTML = `
+                <svg class="shelf-bracket shelf-bracket-left" viewBox="0 0 22 20" aria-hidden="true">
+                    <path d="M2 2 L20 2 L20 6 Q10 8 6 18 L2 18 Z" fill="#d4aa4f" stroke="#2d2218" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="6.5" cy="6.5" r="1.4" fill="#7a581c"/>
+                </svg>
                 <div class="wood-knot" style="left: ${14 + (sIdx * 11) % 25}%;"></div>
                 <div class="plank-plate">Shelf ${sIdx + 1}</div>
                 <div class="wood-knot" style="left: ${82 - (sIdx * 7) % 20}%;"></div>
+                <svg class="shelf-bracket shelf-bracket-right" viewBox="0 0 22 20" aria-hidden="true">
+                    <path d="M20 2 L2 2 L2 6 Q12 8 16 18 L20 18 Z" fill="#d4aa4f" stroke="#2d2218" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="15.5" cy="6.5" r="1.4" fill="#7a581c"/>
+                </svg>
             `;
 
             bookcase.appendChild(bay);
             bookcase.appendChild(plank);
         });
+
+        // Solid Bottom Plinth Base
+        const plinth = document.createElement('div');
+        plinth.className = 'bookcase-plinth';
+        bookcase.appendChild(plinth);
 
         shelvesContainer.appendChild(bookcase);
         if (ENABLE_COZY_PLANTS) {
