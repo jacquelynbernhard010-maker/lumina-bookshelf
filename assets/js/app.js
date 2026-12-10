@@ -70,12 +70,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `assets/images/decorations/${p.file}`;
     }
 
-    // 51-Item Cozy Shelf Decor Catalog (Mini Animated Cats, Knick-Knacks, Toys & Houseplants)
+    // Cozy Shelf Decor Catalog (Bella & Marmi Cats, Candles & Lamps, Plants)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Mini Animated Cats (17 items) ---
-        { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
-        { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
-        { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
+        // --- 1. Mini Animated Cats (14 items) ---
         { id: 'cat-bella-idle', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
         { id: 'cat-bella-sit', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sit', name: 'Bella (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
         { id: 'cat-bella-sleep', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
@@ -91,29 +88,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'cat-marmi-bed', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 5, previewCol: 0, name: 'Marmi (Plaid Bed)', category: 'cats', folder: 'decorations', defaultSize: 96 },
         { id: 'cat-marmi-quilt', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 7, previewCol: 0, name: 'Marmi (On Quilt)', category: 'cats', folder: 'decorations', defaultSize: 96 },
 
-        // --- 2. Cozy Knick-Knacks & Books (13 items) ---
-        { id: 'knick-coffee-cup', file: 'coffee_cup.png', name: 'Coffee Cup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-tea-cup-1', file: 'tea_cup_1.png', name: 'Green Tea', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-tea-cup-2', file: 'tea_cup_2.png', name: 'Floral Teacup', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-croissant', file: 'croissant.png', name: 'Croissant', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-candy-jar', file: 'candy_jar.png', name: 'Candy Jar', category: 'knick-knacks', folder: 'decorations', defaultSize: 72 },
-        { id: 'knick-jam-jar', file: 'jam_jar.png', name: 'Jam Jar', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-camera', file: 'camera.png', name: 'Film Camera', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-photo-frame', file: 'photo_frame.png', name: 'Photo Frame', category: 'knick-knacks', folder: 'decorations', defaultSize: 72 },
-        { id: 'knick-vase', file: 'vase.png', name: 'Ceramic Vase', category: 'knick-knacks', folder: 'decorations', defaultSize: 80 },
-        { id: 'knick-lamp', file: 'lamp.png', name: 'Reading Lamp', category: 'knick-knacks', folder: 'decorations', defaultSize: 80 },
-        { id: 'knick-books', file: 'books.png', name: 'Book Stack', category: 'knick-knacks', folder: 'decorations', defaultSize: 72 },
-        { id: 'knick-book-1', file: 'book_1.png', name: 'Journal', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'knick-book-2', file: 'book_2.png', name: 'Pencil & Pad', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-
-        // --- 3. Cat Beds & Toys (5 items) ---
-        { id: 'toy-cushion-teal', file: 'cat_cushion.png', name: 'Teal Cat Bed', category: 'toys', folder: 'decorations', defaultSize: 80 },
-        { id: 'toy-cushion-pink', file: 'cat_cushion_pink.png', name: 'Pink Cat Bed', category: 'toys', folder: 'decorations', defaultSize: 80 },
-        { id: 'toy-mouse', file: 'toy_mouse.png', name: 'Toy Mouse', category: 'toys', folder: 'decorations', defaultSize: 64 },
-        { id: 'toy-bell', file: 'toy_bell.png', name: 'Jingle Bell', category: 'toys', folder: 'decorations', defaultSize: 64 },
-        { id: 'toy-fish-snack', file: 'fish_snack.png', name: 'Fish Snack', category: 'toys', folder: 'decorations', defaultSize: 64 },
-
-        // --- 4. Candles, Clocks & Lamps (29 items) ---
+        // --- 2. Candles, Clocks & Lamps (36 items) ---
         { id: 'light-candle-lemon', file: 'candle_lemon.png', name: 'Lemon Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
         { id: 'light-candle-amber', file: 'candle_amber.png', name: 'Amber Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
         { id: 'light-candle-scented', file: 'candle_scented.png', name: 'Scented Tin', category: 'lights', folder: 'decorations', defaultSize: 64 },
@@ -196,7 +171,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const COZY_PLANTS = COZY_DECOR_CATALOG;
 
     function loadInitialPlants() {
-        const removedFiles = new Set(['cat_pochi_idle.gif', 'cat_pochi_sleep.gif', 'cat_pochi_stretch.gif', 'cat_pochi_groom.gif', 'cat_pochi_sit.gif', 'twinkling_star.gif']);
+        const removedFiles = new Set([
+            'cat_pochi_idle.gif', 'cat_pochi_sleep.gif', 'cat_pochi_stretch.gif', 'cat_pochi_groom.gif', 'cat_pochi_sit.gif', 'twinkling_star.gif',
+            'cat_mochi_idle.gif', 'cat_mochi_box.gif', 'cat_sleeping_curled.gif',
+            'coffee_cup.png', 'tea_cup_1.png', 'tea_cup_2.png', 'croissant.png', 'candy_jar.png', 'jam_jar.png',
+            'camera.png', 'photo_frame.png', 'vase.png', 'lamp.png', 'books.png', 'book_1.png', 'book_2.png',
+            'cat_cushion.png', 'cat_cushion_pink.png', 'toy_mouse.png', 'toy_bell.png', 'fish_snack.png'
+        ]);
         try {
             const raw = localStorage.getItem('cozy_shelf_plants');
             if (raw) {
@@ -206,11 +187,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
         } catch (e) {}
-        // Default starter cozy decor: sleeping ginger cat, bonsai plant, and Mochi in a box
+        // Default starter cozy decor: Bella sleeping, Bonsai plant, and Bella in box
         return [
-            { id: 'decor-starter-1', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', folder: 'decorations', category: 'cats', xPercent: 24, yPx: -62, size: 72, flipped: false },
+            { id: 'decor-starter-1', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', folder: 'decorations', category: 'cats', xPercent: 24, yPx: -72, size: 96, flipped: false },
             { id: 'decor-starter-2', file: '10_bonsai.png', name: 'Bonsai', folder: 'plants', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false },
-            { id: 'decor-starter-3', file: 'cat_mochi_box.gif', name: 'Mochi in Box', folder: 'decorations', category: 'cats', xPercent: 86, yPx: 234, size: 72, flipped: false }
+            { id: 'decor-starter-3', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 0, name: 'Bella (In Box)', folder: 'decorations', category: 'cats', xPercent: 86, yPx: 224, size: 96, flipped: false }
         ];
     }
 
