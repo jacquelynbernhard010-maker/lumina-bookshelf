@@ -189,9 +189,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (e) {}
         // Default starter cozy decor: Bella sleeping, Bonsai plant, and Bella in box
         return [
-            { id: 'decor-starter-1', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', folder: 'decorations', category: 'cats', xPercent: 24, yPx: -72, size: 96, flipped: false },
-            { id: 'decor-starter-2', file: '10_bonsai.png', name: 'Bonsai', folder: 'plants', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false },
-            { id: 'decor-starter-3', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 0, name: 'Bella (In Box)', folder: 'decorations', category: 'cats', xPercent: 86, yPx: 224, size: 96, flipped: false }
+            { id: 'decor-starter-1', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', folder: 'decorations', category: 'cats', xPercent: 24, yPx: -72, size: 96, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
+            { id: 'decor-starter-2', file: '10_bonsai.png', name: 'Bonsai', folder: 'plants', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
+            { id: 'decor-starter-3', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 0, name: 'Bella (In Box)', folder: 'decorations', category: 'cats', xPercent: 86, yPx: 224, size: 96, flipped: false, anchorType: 'plank', anchorShelfIdx: 0, anchorOffsetY: 0 }
         ];
     }
 
@@ -1684,7 +1684,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const plank = planks[sIdx];
             if (plank) {
                 const pRect = plank.getBoundingClientRect();
-                const plankSurfaceY = Math.round((pRect.top - bcRect.top) + 4);
+                const plankSurfaceY = Math.round((pRect.top - bcRect.top) + 6);
 
                 let maxBookRightPx = 24;
                 Array.from(bay.children).forEach((child) => {
@@ -1868,7 +1868,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const planks = bookcaseEl.querySelectorAll('.sketch-shelf');
         for (const plank of planks) {
             const pRect = plank.getBoundingClientRect();
-            const plankSurfaceY = (pRect.top - bookcaseRect.top) + 4;
+            const plankSurfaceY = (pRect.top - bookcaseRect.top) + 6;
             if (Math.abs(plantBottomY - plankSurfaceY) <= SNAP_THRESHOLD) {
                 return Math.round(plankSurfaceY - size);
             }
@@ -1887,6 +1887,98 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         return Math.round(rawYPx);
+    }
+
+    // Computes a responsive shelf/surface anchor for a placed decor item
+    function computePlantAnchor(bookcaseEl, xPercent, yPx, size) {
+        if (!bookcaseEl) return { anchorType: 'shelftop', anchorOffsetY: 0 };
+        const bcRect = bookcaseEl.getBoundingClientRect();
+        const plantCenterX = bcRect.left + (xPercent / 100) * bcRect.width + (size / 2);
+        const plantBottomY = yPx + size;
+        const SNAP_THRESHOLD = 22;
+
+        if (Math.abs(plantBottomY - 10) <= SNAP_THRESHOLD) {
+            return { anchorType: 'shelftop', anchorOffsetY: 0 };
+        }
+
+        const bays = bookcaseEl.querySelectorAll('.bookcase-bay');
+        for (let sIdx = 0; sIdx < bays.length; sIdx++) {
+            const stackGroups = bays[sIdx].querySelectorAll('.stack-group');
+            for (let gIdx = 0; gIdx < stackGroups.length; gIdx++) {
+                const sgRect = stackGroups[gIdx].getBoundingClientRect();
+                if (plantCenterX >= sgRect.left - 14 && plantCenterX <= sgRect.right + 14) {
+                    const stackTopY = (sgRect.top - bcRect.top) + 4;
+                    if (Math.abs(plantBottomY - stackTopY) <= SNAP_THRESHOLD) {
+                        return { anchorType: 'stack', anchorShelfIdx: sIdx, anchorStackIdx: gIdx, anchorOffsetY: 0 };
+                    }
+                }
+            }
+        }
+
+        const planks = bookcaseEl.querySelectorAll('.sketch-shelf');
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        for (let i = 0; i < planks.length; i++) {
+            const pRect = planks[i].getBoundingClientRect();
+            const plankSurfaceY = (pRect.top - bcRect.top) + 6;
+            const dist = Math.abs(plantBottomY - plankSurfaceY);
+            if (dist <= SNAP_THRESHOLD && dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+            }
+        }
+        if (bestIdx !== -1) {
+            return { anchorType: 'plank', anchorShelfIdx: bestIdx, anchorOffsetY: 0 };
+        }
+
+        return {
+            anchorType: 'free',
+            anchorRatioY: bcRect.height > 0 ? Number((yPx / bcRect.height).toFixed(4)) : 0
+        };
+    }
+
+    // Resolves the live Y pixel position from a decor item's shelf/surface anchor
+    function resolvePlantTopPx(bookcaseEl, p) {
+        const size = p.size || 80;
+        if (!bookcaseEl) return p.yPx || 0;
+        const bcRect = bookcaseEl.getBoundingClientRect();
+        if (bcRect.height <= 0) return p.yPx || 0;
+
+        if (!p.anchorType) {
+            Object.assign(p, computePlantAnchor(bookcaseEl, p.xPercent || 0, p.yPx || 0, size));
+        }
+
+        const offset = p.anchorOffsetY || 0;
+        if (p.anchorType === 'shelftop') {
+            return Math.round(10 + offset - size);
+        }
+
+        const bays = bookcaseEl.querySelectorAll('.bookcase-bay');
+        const planks = bookcaseEl.querySelectorAll('.sketch-shelf');
+
+        if (p.anchorType === 'stack') {
+            const bay = bays[Math.min(p.anchorShelfIdx ?? 0, Math.max(0, bays.length - 1))];
+            const sgs = bay ? bay.querySelectorAll('.stack-group') : [];
+            const sg = sgs[p.anchorStackIdx ?? 0];
+            if (sg) {
+                const sgRect = sg.getBoundingClientRect();
+                return Math.round((sgRect.top - bcRect.top) + 4 + offset - size);
+            }
+        }
+
+        if (p.anchorType === 'plank' || p.anchorType === 'stack') {
+            if (planks.length > 0) {
+                const plank = planks[Math.min(p.anchorShelfIdx ?? 0, planks.length - 1)];
+                const pRect = plank.getBoundingClientRect();
+                return Math.round((pRect.top - bcRect.top) + 6 + offset - size);
+            }
+        }
+
+        if (p.anchorType === 'free' && typeof p.anchorRatioY === 'number') {
+            return Math.round(p.anchorRatioY * bcRect.height);
+        }
+
+        return Math.round(p.yPx || 0);
     }
 
     function initPlantGreenhouseTray() {
@@ -2397,6 +2489,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         state.placedPlants.forEach((p) => {
             const size = p.size || 80;
+            p.yPx = resolvePlantTopPx(bookcaseEl, p);
             const wrap = document.createElement('div');
             wrap.className = `placed-plant ${state.activePlantId === p.id ? 'is-active' : ''}`;
             wrap.dataset.plantId = p.id;
@@ -2475,9 +2568,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 e.stopPropagation();
                 const oldSize = p.size || 80;
                 const nextSize = oldSize === 64 ? 80 : (oldSize === 80 ? 96 : 64);
-                // Keep bottom edge anchored at the same surface
-                p.yPx = (p.yPx + oldSize) - nextSize;
                 p.size = nextSize;
+                p.yPx = resolvePlantTopPx(bookcaseEl, p);
                 state.activePlantId = p.id;
                 wrap.classList.add('is-active');
 
@@ -2545,7 +2637,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                     window.removeEventListener('pointermove', onPointerMove);
                     window.removeEventListener('pointerup', onPointerUp);
                     wrap.classList.remove('is-dragging');
-                    if (hasMoved) savePlacedPlants();
+                    if (hasMoved) {
+                        Object.assign(p, computePlantAnchor(bookcaseEl, p.xPercent, p.yPx, curSize));
+                        savePlacedPlants();
+                    }
                 };
 
                 window.addEventListener('pointermove', onPointerMove);
