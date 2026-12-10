@@ -960,13 +960,21 @@ body {
 }
 
 .bella-top-cat {
-  width: 76px;
-  height: 76px;
+  width: 112px;
+  height: 112px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   filter: drop-shadow(2px 3px 0px rgba(44, 34, 30, 0.32));
-  margin-bottom: -10px;
+  margin-bottom: -14px;
   display: block;
+}
+
+@media (max-width: 639px) {
+  .bella-top-cat {
+    width: 88px;
+    height: 88px;
+    margin-bottom: -10px;
+  }
 }
 
 /* Sleeping Cat Poses & Animations */
