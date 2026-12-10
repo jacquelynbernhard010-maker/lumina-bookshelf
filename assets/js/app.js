@@ -1373,21 +1373,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // If any stack group naturally has only 1 or 2 bottom books and no topSpines yet,
-        // automatically place up to 3 standing spine-facing books on top of those 1-2 bottom stacked books!
+        // Remaining books stay in the upright pool unless explicitly set to 'top-spine' (On Stack)
         const uprightPool = [...topSpineQueue, ...otherUprightBooks];
-        stackGroups.forEach(group => {
-            if ((group.bottomBooks.length === 1 || group.bottomBooks.length === 2) && group.topSpines.length < 3) {
-                while (group.topSpines.length < 3) {
-                    const spineCandidateIdx = uprightPool.findIndex(b => (b.spine_style || 'spine') === 'spine' || b.spine_style === 'top-spine');
-                    if (spineCandidateIdx !== -1) {
-                        group.topSpines.push(uprightPool.splice(spineCandidateIdx, 1)[0]);
-                    } else {
-                        break;
-                    }
-                }
-            }
-        });
 
         const shelves = [];
         let gPtr = 0;
@@ -3030,7 +3017,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (style === 'front') {
             // Front-Facing Cover
             item.innerHTML = `
-                <div class="hover-tooltip">Take out</div>
+                <div class="hover-tooltip">${escapeHtml(displayTitle)}</div>
                 <div class="book-front-cover">
                     <div class="${ribbonClass}" style="background-color: ${palette.ribbon};"></div>
                     <span class="text-xs font-bold uppercase tracking-wide bg-black/60 px-2 py-0.5 rounded text-white self-start backdrop-blur-sm shadow-sm z-10">${escapeHtml(book.file_type || 'epub')}</span>
@@ -3065,7 +3052,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const spineAuthor = formatSpineAuthor(book.author);
                 const titleStyle = getSmartSpineTitleStyle(spineTitle, spineWidth, height, true);
                 item.innerHTML = `
-                    <div class="hover-tooltip">Take out</div>
+                    <div class="hover-tooltip">${escapeHtml(displayTitle)}</div>
                     <div class="book-body is-illustrated select-none" style="
                         width: ${spineWidth}px;
                         height: ${height}px;
@@ -3094,7 +3081,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     : (palette.subText || palette.text);
 
                 item.innerHTML = `
-                    <div class="hover-tooltip">Take out</div>
+                    <div class="hover-tooltip">${escapeHtml(displayTitle)}</div>
                     <div class="book-body select-none" style="
                         width: ${spineWidth}px;
                         height: ${height}px;
@@ -3171,7 +3158,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const stackTitle = formatSpineTitle(b.title);
                 const stackAuthor = formatSpineAuthor(b.author);
                 layer.innerHTML = `
-                    <div class="hover-tooltip">Take out</div>
+                    <div class="hover-tooltip">${escapeHtml(displayTitle)}</div>
                     <div class="stack-layer is-illustrated select-none" style="color: ${palette.text}; transform: translateX(${offsetX}px);">
                         <img src="${stackImg}" alt="" class="illustrated-stack-img" draggable="false">
                         <div class="illustrated-stack-label">
@@ -3183,7 +3170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else {
                 const endcaps = getHorizontalStackEndcapSvg(slotIdx, palette);
                 layer.innerHTML = `
-                    <div class="hover-tooltip">Take out</div>
+                    <div class="hover-tooltip">${escapeHtml(displayTitle)}</div>
                     <div class="stack-layer select-none" style="background-color: ${color}; color: ${palette.text}; transform: translateX(${offsetX}px);">
                         <div class="stack-vector-endcap">${endcaps.leftSvg}</div>
                         <div class="flex-1 px-1.5 text-center overflow-hidden">

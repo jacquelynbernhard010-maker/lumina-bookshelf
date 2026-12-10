@@ -854,17 +854,21 @@ body {
 /* Hover Tooltip: Hand-drawn Speech Bubble */
 .hover-tooltip {
   position: absolute;
-  top: -38px;
+  bottom: calc(100% + 4px);
   left: 50%;
   transform: translate(-50%, 0);
-  background: #fff;
+  background: #fffdf7;
   border: 2px solid var(--ink);
   box-shadow: 2px 2px 0px var(--ink);
   border-radius: 8px;
-  padding: 2px 8px;
-  font-size: 13px;
+  padding: 3px 9px;
+  font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.18;
+  width: max-content;
+  max-width: 210px;
+  white-space: normal;
+  text-align: center;
   pointer-events: none;
   opacity: 0;
   transition: all 0.2s ease;
