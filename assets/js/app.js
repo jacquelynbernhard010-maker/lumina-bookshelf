@@ -20,7 +20,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         { name: 'Nautical Compass', spineImage: 'assets/images/spines/spine_09.png', labelTop: '50%', bg: '#2C5C70', text: '#1D333C', subText: '#3A5B68', ribbon: '#C8A355', accent: '#C8A355', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#C8A355', plaqueInnerStroke: '#2C5C70' },
         { name: 'Amber Art Deco', spineImage: 'assets/images/spines/spine_10.png', labelTop: '50%', bg: '#C69244', text: '#2F210D', subText: '#61461E', ribbon: '#773037', accent: '#6B4817', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#6B4817', plaqueInnerStroke: '#C69244' },
         { name: 'Emerald Filigree', spineImage: 'assets/images/spines/spine_11.png', labelTop: '50%', bg: '#2B5944', text: '#1E3329', subText: '#446354', ribbon: '#D5B263', accent: '#D5B263', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#D5B263', plaqueInnerStroke: '#2B5944' },
-        { name: 'Skyline Clouds', spineImage: 'assets/images/spines/spine_12.png', labelTop: '50%', bg: '#95B5CE', text: '#243542', subText: '#4B6375', ribbon: '#D5B263', accent: '#5E85A3', plaqueBg: 'rgba(247, 245, 240, 0.95)', plaqueSolid: '#F7F5F0', plaqueStroke: '#5E85A3', plaqueInnerStroke: '#95B5CE' }
+        { name: 'Skyline Clouds', spineImage: 'assets/images/spines/spine_12.png', labelTop: '50%', bg: '#95B5CE', text: '#243542', subText: '#4B6375', ribbon: '#D5B263', accent: '#5E85A3', plaqueBg: 'rgba(247, 245, 240, 0.95)', plaqueSolid: '#F7F5F0', plaqueStroke: '#5E85A3', plaqueInnerStroke: '#95B5CE' },
+        { name: 'Forest Mushroom', spineImage: 'assets/images/spines/spine_13.png', labelTop: '50%', bg: '#2C5C54', text: '#22332D', subText: '#466158', ribbon: '#D5B263', accent: '#D5B263', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#D5B263', plaqueInnerStroke: '#2C5C54' },
+        { name: 'Solar Eclipse', spineImage: 'assets/images/spines/spine_14.png', labelTop: '50%', bg: '#2D3A73', text: '#222845', subText: '#4B557D', ribbon: '#E5A93C', accent: '#E5A93C', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#E5A93C', plaqueInnerStroke: '#2D3A73' },
+        { name: 'Cozy Teatime', spineImage: 'assets/images/spines/spine_15.png', labelTop: '50%', bg: '#6E4B35', text: '#2C221E', subText: '#5C4233', ribbon: '#D5B263', accent: '#C8A355', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#C8A355', plaqueInnerStroke: '#6E4B35' },
+        { name: 'Winter Pine', spineImage: 'assets/images/spines/spine_16.png', labelTop: '50%', bg: '#84A0B5', text: '#243542', subText: '#4B6375', ribbon: '#E5EBF0', accent: '#5E7C94', plaqueBg: 'rgba(247, 248, 250, 0.95)', plaqueSolid: '#F7F8FA', plaqueStroke: '#5E7C94', plaqueInnerStroke: '#84A0B5' },
+        { name: 'Starlight Phases', spineImage: 'assets/images/spines/spine_17.png', labelTop: '50%', bg: '#45356B', text: '#281F3D', subText: '#4F426E', ribbon: '#D5B263', accent: '#D5B263', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#D5B263', plaqueInnerStroke: '#45356B' },
+        { name: 'Golden Honeycomb', spineImage: 'assets/images/spines/spine_18.png', labelTop: '50%', bg: '#D6A449', text: '#2F210D', subText: '#61461E', ribbon: '#5E4938', accent: '#8F6326', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#8F6326', plaqueInnerStroke: '#D6A449' },
+        { name: 'Autumn Maple', spineImage: 'assets/images/spines/spine_19.png', labelTop: '50%', bg: '#B55B34', text: '#2C221E', subText: '#5C3829', ribbon: '#D5B263', accent: '#753317', plaqueBg: 'rgba(246, 237, 212, 0.95)', plaqueSolid: '#F6EDD4', plaqueStroke: '#753317', plaqueInnerStroke: '#B55B34' },
+        { name: 'Rose Damask', spineImage: 'assets/images/spines/spine_20.png', labelTop: '50%', bg: '#C97B84', text: '#3B2326', subText: '#6E454A', ribbon: '#D5B263', accent: '#8C4D54', plaqueBg: 'rgba(247, 239, 238, 0.95)', plaqueSolid: '#F7EFEE', plaqueStroke: '#8C4D54', plaqueInnerStroke: '#C97B84' }
     ];
 
     const coverThemes = bookPalette;
@@ -3070,7 +3078,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             wrap.appendChild(topRow);
         }
 
-        // Render the horizontal stacked books at the bottom (with matching Vector Colors & Ornament End-Caps)
+        // Render the horizontal stacked books at the bottom (with matching illustrated spines or vector colors)
         bottomBooks.forEach((b, i) => {
             const slotIdx = baseThemeIdx + i;
             const palette = getBookStyle(slotIdx, b);
@@ -3078,21 +3086,35 @@ document.addEventListener('DOMContentLoaded', async () => {
             const displayTitle = cleanTitle(b.title);
             const displayAuthor = cleanAuthor(b.author);
             const offsetX = offsets[i % offsets.length];
-            const endcaps = getHorizontalStackEndcapSvg(slotIdx, palette);
 
             const layer = document.createElement('div');
             layer.className = 'doodle-book';
-            layer.innerHTML = `
-                <div class="hover-tooltip">Take out</div>
-                <div class="stack-layer select-none" style="background-color: ${color}; color: ${palette.text}; transform: translateX(${offsetX}px);">
-                    <div class="stack-vector-endcap">${endcaps.leftSvg}</div>
-                    <div class="flex-1 px-1.5 text-center overflow-hidden">
-                        <div class="font-lora font-bold text-[10px] sm:text-[10.5px] leading-tight truncate" style="color: ${palette.text};">${escapeHtml(displayTitle)}</div>
-                        <div class="font-lora italic text-[8px] sm:text-[8.5px] leading-tight truncate" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</div>
+            if (palette.spineImage) {
+                const stackImg = palette.stackImage || palette.spineImage.replace('.png', '_h.png');
+                layer.innerHTML = `
+                    <div class="hover-tooltip">Take out</div>
+                    <div class="stack-layer is-illustrated select-none" style="color: ${palette.text}; transform: translateX(${offsetX}px);">
+                        <img src="${stackImg}" alt="" class="illustrated-stack-img" draggable="false">
+                        <div class="illustrated-stack-label">
+                            <div class="font-lora font-bold text-[9px] sm:text-[9.5px] leading-tight truncate" style="color: ${palette.text};">${escapeHtml(displayTitle)}</div>
+                            <div class="font-lora italic text-[7.5px] sm:text-[8px] leading-tight truncate" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</div>
+                        </div>
                     </div>
-                    <div class="stack-vector-endcap">${endcaps.rightSvg}</div>
-                </div>
-            `;
+                `;
+            } else {
+                const endcaps = getHorizontalStackEndcapSvg(slotIdx, palette);
+                layer.innerHTML = `
+                    <div class="hover-tooltip">Take out</div>
+                    <div class="stack-layer select-none" style="background-color: ${color}; color: ${palette.text}; transform: translateX(${offsetX}px);">
+                        <div class="stack-vector-endcap">${endcaps.leftSvg}</div>
+                        <div class="flex-1 px-1.5 text-center overflow-hidden">
+                            <div class="font-lora font-bold text-[10px] sm:text-[10.5px] leading-tight truncate" style="color: ${palette.text};">${escapeHtml(displayTitle)}</div>
+                            <div class="font-lora italic text-[8px] sm:text-[8.5px] leading-tight truncate" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</div>
+                        </div>
+                        <div class="stack-vector-endcap">${endcaps.rightSvg}</div>
+                    </div>
+                `;
+            }
             layer.addEventListener('click', () => openBookModal(b, palette));
             wrap.appendChild(layer);
         });
