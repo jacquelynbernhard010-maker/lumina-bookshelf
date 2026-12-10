@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         extractedDominantColor: '',
         extractedDescription: '',
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
-        catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
+        catPose: localStorage.getItem('cozy_cat_pose') || 'bella-sleep',
         placedPlants: loadInitialPlants(),
         activeDecorCategory: 'all'
     };
@@ -237,14 +237,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         { label: 'Vintage Globe', image: 'assets/images/bookends/bookend_04.png' }
     ];
 
-    // Authentic Pixel Cat Sprite Poses (from Free Pack)
+    // Bella & Marmi Top-of-Bookcase Poses (128x128 crisp sprite sheets)
     const CAT_POSES = [
-        { id: 'pose-curled', label: 'Mochi is fast asleep... zZz', zzz: true },
-        { id: 'pose-stretched', label: 'Mochi is stretched out napping... zZz', zzz: true },
-        { id: 'pose-loaf', label: 'Mochi is curled in a cozy loaf... zZz', zzz: true },
-        { id: 'pose-sitting', label: 'Mochi is watching you read!', zzz: false },
-        { id: 'pose-calico', label: 'Patches the Calico is asleep... zZz', zzz: true },
-        { id: 'pose-midnight', label: 'Shadow the Midnight cat is asleep... zZz', zzz: true }
+        { id: 'bella-sleep', label: 'Bella is fast asleep... zZz', zzz: true, sheet: 'bella_sheet.png', row: 4 },
+        { id: 'bella-sit', label: 'Bella is watching you read!', zzz: false, sheet: 'bella_sheet.png', row: 0 },
+        { id: 'bella-basket', label: 'Bella is curled in her basket... zZz', zzz: true, sheet: 'bella_marmi_cozy_sheet.png', row: 4 },
+        { id: 'bella-box', label: 'Bella is peeking out of her box!', zzz: false, sheet: 'bella_marmi_cozy_sheet.png', row: 0 },
+        { id: 'marmi-sleep', label: 'Marmi is fast asleep... zZz', zzz: true, sheet: 'marmi_sheet.png', row: 4 },
+        { id: 'marmi-sit', label: 'Marmi is watching you read!', zzz: false, sheet: 'marmi_sheet.png', row: 0 }
     ];
 
     // 8 horizontal books (8 * 33px + 7 * 2px = 278px) reach right up to the top border of the 292px shelf bay
@@ -1483,7 +1483,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <span class="cat-z cat-z2">Z</span>
                     <span class="cat-z cat-z3">Z</span>
                 </div>
-                <div id="catSprite" class="pixel-cat-sprite ${currentCat.id}"></div>
+                <canvas id="catSprite" width="128" height="128" class="bella-top-cat"></canvas>
             </div>
             <div class="flex items-center gap-2 pb-1.5">
                 <div class="text-[11px] font-bold text-[#8c735b] select-none hidden sm:block">
@@ -1493,6 +1493,36 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
 
         const cozyCat = topHeader.querySelector('#cozyCat');
+        const catCanvas = topHeader.querySelector('#catSprite');
+        let topCatStop = null;
+        const startTopCatPose = (poseObj) => {
+            if (typeof topCatStop === 'function') topCatStop();
+            if (!catCanvas || !poseObj) return;
+            let active = true;
+            let frame = 0;
+            let timerId = null;
+            topCatStop = () => {
+                active = false;
+                if (timerId) clearTimeout(timerId);
+            };
+            getCatSheetImage(poseObj.sheet, (img) => {
+                if (!active) return;
+                const ctx = catCanvas.getContext('2d');
+                const cellW = Math.floor(img.width / 6);
+                const cellH = Math.floor(img.height / 8);
+                const step = () => {
+                    if (!active || !document.body.contains(catCanvas)) return;
+                    ctx.clearRect(0, 0, 128, 128);
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(img, frame * cellW, poseObj.row * cellH, cellW, cellH, 0, 0, 128, 128);
+                    frame = (frame + 1) % 6;
+                    timerId = setTimeout(step, poseObj.zzz ? 280 : 220);
+                };
+                step();
+            });
+        };
+        startTopCatPose(currentCat);
+
         if (cozyCat) {
             cozyCat.addEventListener('click', () => {
                 if (window.SoundFx) window.SoundFx.play('meow');
@@ -1502,10 +1532,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 try { localStorage.setItem('cozy_cat_pose', state.catPose); } catch (e) {}
 
                 const nextCat = CAT_POSES[nextIdx];
-                const spriteEl = cozyCat.querySelector('#catSprite');
                 const bubbleEl = cozyCat.querySelector('#catPurrBubble');
                 const zzzEl = cozyCat.querySelector('#catZzz');
-                if (spriteEl) spriteEl.className = `pixel-cat-sprite ${nextCat.id}`;
+                startTopCatPose(nextCat);
                 if (bubbleEl) bubbleEl.textContent = nextCat.label;
                 if (zzzEl) zzzEl.style.display = nextCat.zzz ? 'block' : 'none';
                 cozyCat.title = `${nextCat.label} (click to switch cat/pose)`;

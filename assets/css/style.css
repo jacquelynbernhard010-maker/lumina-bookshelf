@@ -959,6 +959,16 @@ body {
   filter: drop-shadow(2px 3px 0px rgba(44, 34, 30, 0.28));
 }
 
+.bella-top-cat {
+  width: 76px;
+  height: 76px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(2px 3px 0px rgba(44, 34, 30, 0.32));
+  margin-bottom: -10px;
+  display: block;
+}
+
 /* Sleeping Cat Poses & Animations */
 .pose-curled {
   background-image: url('../images/cat_curled.png');
