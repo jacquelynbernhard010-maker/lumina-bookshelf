@@ -4,6 +4,13 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const capUpdater = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater;
+        if (capUpdater && typeof capUpdater.notifyAppReady === 'function') {
+            capUpdater.notifyAppReady();
+        }
+    } catch (e) {}
+
     const _catSheetCache = {};
 
     // Expanded Book Spine & Stack Color Palette (12 Illustrated Cozy Spines)

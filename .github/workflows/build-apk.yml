@@ -30,6 +30,8 @@ jobs:
         run: npm ci || npm install
 
       - name: Build Web Assets (www)
+        env:
+          SKIP_OTA_BUNDLE: "1"
         run: npm run build
 
       - name: Set up Java JDK 17
