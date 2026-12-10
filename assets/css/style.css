@@ -645,12 +645,7 @@ body {
   margin-left: 2px;
   margin-right: 4px;
   user-select: none;
-  cursor: pointer;
-  transition: transform 0.14s ease;
-}
-
-.shelf-bookend:hover {
-  transform: scale(1.04);
+  pointer-events: none;
 }
 
 .shelf-bookend.is-illustrated {

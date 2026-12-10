@@ -55,7 +55,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     function getDecorImgSrc(p) {
         if (!p || !p.file) return '';
         if (p.folder === 'plants') return `assets/images/plants/${p.file}`;
-        if (p.folder === 'bookends') return `assets/images/bookends/${p.file}`;
         if (p.folder === 'decorations') return `assets/images/decorations/${p.file}`;
         // Fallback detection for legacy items saved before folder distinction
         if (/^[0-3][0-9]_/.test(p.file)) {
@@ -99,10 +98,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'knick-books', file: 'books.png', name: 'Book Stack', category: 'knick-knacks', folder: 'decorations', defaultSize: 72 },
         { id: 'knick-book-1', file: 'book_1.png', name: 'Journal', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
         { id: 'knick-book-2', file: 'book_2.png', name: 'Pencil & Pad', category: 'knick-knacks', folder: 'decorations', defaultSize: 64 },
-        { id: 'bookend-cat', file: 'bookend_01.png', name: 'Sleeping Cat Bookend', category: 'knick-knacks', folder: 'bookends', defaultSize: 68 },
-        { id: 'bookend-owl', file: 'bookend_02.png', name: 'Wooden Owl Bookend', category: 'knick-knacks', folder: 'bookends', defaultSize: 68 },
-        { id: 'bookend-geode', file: 'bookend_03.png', name: 'Amethyst Geode Bookend', category: 'knick-knacks', folder: 'bookends', defaultSize: 68 },
-        { id: 'bookend-globe', file: 'bookend_04.png', name: 'Vintage Globe Bookend', category: 'knick-knacks', folder: 'bookends', defaultSize: 68 },
 
         // --- 3. Cat Beds & Toys (5 items) ---
         { id: 'toy-cushion-teal', file: 'cat_cushion.png', name: 'Teal Cat Bed', category: 'toys', folder: 'decorations', defaultSize: 80 },
@@ -224,68 +219,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         extractedDescription: '',
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'pose-curled',
-        bookendSkin: localStorage.getItem('lumina_bookend_skin') || 'auto',
         placedPlants: loadInitialPlants(),
         activeDecorCategory: 'all'
     };
 
-    const BOOKEND_SKINS = [
-        { id: 'auto', label: 'Auto (Varied)' },
-        { id: 'cat', label: 'Sleeping Cat', image: 'assets/images/bookends/bookend_01.png' },
-        { id: 'owl', label: 'Wooden Owl', image: 'assets/images/bookends/bookend_02.png' },
-        { id: 'geode', label: 'Amethyst Geode', image: 'assets/images/bookends/bookend_03.png' },
-        { id: 'globe', label: 'Vintage Globe', image: 'assets/images/bookends/bookend_04.png' },
-        { id: 'brass', label: 'Brass Arch' },
-        { id: 'none', label: 'Off (Manual Only)' }
+    const AUTO_BOOKENDS = [
+        { label: 'Sleeping Cat', image: 'assets/images/bookends/bookend_01.png' },
+        { label: 'Wooden Owl', image: 'assets/images/bookends/bookend_02.png' },
+        { label: 'Amethyst Geode', image: 'assets/images/bookends/bookend_03.png' },
+        { label: 'Vintage Globe', image: 'assets/images/bookends/bookend_04.png' }
     ];
-
-    function createShelfBookendElement(sIdx, isInline = false) {
-        const autoCycle = ['cat', 'owl', 'geode', 'globe'];
-        let resolvedId = state.bookendSkin === 'auto'
-            ? autoCycle[sIdx % autoCycle.length]
-            : state.bookendSkin;
-        if (isInline && resolvedId === 'none') resolvedId = autoCycle[sIdx % autoCycle.length];
-        const skin = BOOKEND_SKINS.find(s => s.id === resolvedId) || BOOKEND_SKINS[1];
-
-        const bookend = document.createElement('div');
-        bookend.className = skin.image ? 'shelf-bookend is-illustrated' : 'shelf-bookend';
-        bookend.title = `${skin.label} Bookend (Click to switch style)`;
-        if (skin.image) {
-            bookend.innerHTML = `<img src="${skin.image}" alt="${escapeHtml(skin.label)}" class="shelf-bookend-img" draggable="false">`;
-        } else {
-            bookend.innerHTML = `
-                <div class="brass-arch"></div>
-                <div class="brass-base"></div>
-            `;
-        }
-        bookend.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const curIdx = BOOKEND_SKINS.findIndex(s => s.id === state.bookendSkin);
-            const nextSkin = BOOKEND_SKINS[(curIdx + 1) % BOOKEND_SKINS.length];
-            setBookendSkin(nextSkin.id, true);
-        });
-        return bookend;
-    }
-
-    function syncBookendPickerUI() {
-        const picker = document.getElementById('bookendSkinSelector');
-        if (!picker) return;
-        picker.querySelectorAll('[data-bookend]').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.bookend === state.bookendSkin);
-        });
-    }
-
-    function setBookendSkin(skinId, announce = true) {
-        const valid = BOOKEND_SKINS.find(s => s.id === skinId) || BOOKEND_SKINS[0];
-        state.bookendSkin = valid.id;
-        localStorage.setItem('lumina_bookend_skin', valid.id);
-        syncBookendPickerUI();
-        renderShelves();
-        if (announce) {
-            if (window.SoundFx) window.SoundFx.play('pop');
-            showToast(`Bookend set to ${valid.label}`, 'success');
-        }
-    }
 
     // Authentic Pixel Cat Sprite Poses (from Free Pack)
     const CAT_POSES = [
@@ -1484,11 +1427,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const pairW = getUprightBookWidth(candidate, nextCandidate);
                 const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0) ? GAP : 0;
 
-                const inlineBeW = candidate.bookend_after ? (vm.mode === 'mobile' ? 48 : 58) : 0;
                 const nextFitsToo = nextCandidate && (
-                    shelf.usedWidth + gapNeeded + pairW + inlineBeW + GAP + getUprightBookWidth(nextCandidate, null) <= bayInnerWidth
+                    shelf.usedWidth + gapNeeded + pairW + GAP + getUprightBookWidth(nextCandidate, null) <= bayInnerWidth
                 );
-                const effectiveW = (nextFitsToo && !candidate.bookend_after ? pairW : worstCaseW) + inlineBeW;
+                const effectiveW = nextFitsToo ? pairW : worstCaseW;
 
                 if (shelf.usedWidth + gapNeeded + effectiveW <= bayInnerWidth || (shelf.stacks.length === 0 && shelf.upright.length === 0)) {
                     shelf.upright.push(candidate);
@@ -1585,21 +1527,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
 
             // Render all upright spines / front / leaning books snugly across to the right border
-            shelfData.upright.forEach((book, uIdx) => {
+            shelfData.upright.forEach((book) => {
                 const slotIdx = globalThemeCounter;
                 const theme = getBookStyle(slotIdx, book);
                 globalThemeCounter++;
                 bay.appendChild(createDoodleBook(book, theme, null, slotIdx));
-                if (book.bookend_after) {
-                    bay.appendChild(createShelfBookendElement(sIdx + uIdx, true));
-                }
             });
 
             const remainingSpace = bayInnerWidth - shelfData.usedWidth;
 
-            // Cozy Bookend holding up the row of books when there is open room left on the shelf
-            if (state.bookendSkin !== 'none' && (shelfData.stacks.length > 0 || shelfData.upright.length > 0) && remainingSpace >= 52) {
-                bay.appendChild(createShelfBookendElement(sIdx, false));
+            // Cozy Illustrated Bookend holding up the row of books when there is open room left on the shelf
+            if ((shelfData.stacks.length > 0 || shelfData.upright.length > 0) && remainingSpace >= 52) {
+                const skin = AUTO_BOOKENDS[sIdx % AUTO_BOOKENDS.length];
+                const bookend = document.createElement('div');
+                bookend.className = 'shelf-bookend is-illustrated';
+                bookend.title = `${skin.label} Bookend`;
+                bookend.innerHTML = `<img src="${skin.image}" alt="${escapeHtml(skin.label)}" class="shelf-bookend-img" draggable="false">`;
+                bay.appendChild(bookend);
             }
 
             // Only show a slim "+ Slip in" slot on the last shelf if there is open space before the right border
@@ -1970,15 +1914,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.querySelectorAll('.decor-cat-pill').forEach(b => {
                     b.classList.toggle('active', b === btn);
                 });
-                const bookendPicker = document.getElementById('bookendSkinSelector');
-        if (bookendPicker) {
-            syncBookendPickerUI();
-            bookendPicker.querySelectorAll('[data-bookend]').forEach(btn => {
-                btn.addEventListener('click', () => setBookendSkin(btn.dataset.bookend, true));
-            });
-        }
-
-        renderCatalogGrid();
+                renderCatalogGrid();
             });
         });
 
@@ -2228,14 +2164,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
 
                 catalogGrid.appendChild(card);
-            });
-        }
-
-        const bookendPicker = document.getElementById('bookendSkinSelector');
-        if (bookendPicker) {
-            syncBookendPickerUI();
-            bookendPicker.querySelectorAll('[data-bookend]').forEach(btn => {
-                btn.addEventListener('click', () => setBookendSkin(btn.dataset.bookend, true));
             });
         }
 
@@ -3221,25 +3149,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const swatchContainer = document.getElementById('spineColorSwatches');
         const labelEl = document.getElementById('selectedPaletteLabel');
         if (!swatchContainer) return;
-
-        const btnBookendAfter = document.getElementById('btnToggleBookendAfter');
-        if (btnBookendAfter) {
-            const syncBtn = () => {
-                const active = Boolean(book.bookend_after);
-                btnBookendAfter.textContent = active ? 'On (Inserted)' : 'Off';
-                btnBookendAfter.classList.toggle('bg-[#e2f0cb]', active);
-                btnBookendAfter.classList.toggle('bg-[#fffdf7]', !active);
-            };
-            syncBtn();
-            btnBookendAfter.onclick = async () => {
-                book.bookend_after = !book.bookend_after;
-                await window.storageEngine.updateBook(book.id, { bookend_after: book.bookend_after });
-                syncBtn();
-                renderShelves();
-                if (window.SoundFx) window.SoundFx.play('pop');
-                showToast(book.bookend_after ? 'Bookend inserted after this book!' : 'Bookend removed after this book', 'success');
-            };
-        }
 
         swatchContainer.innerHTML = '';
         const activePaletteName = book.palette_name || '';
