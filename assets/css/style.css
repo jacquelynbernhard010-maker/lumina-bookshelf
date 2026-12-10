@@ -170,6 +170,50 @@ body {
   z-index: 5;
 }
 
+/* Illustrated Honey Oak Texture Theme */
+.wooden-bookcase.wood-oak {
+  background-color: #9b6b43;
+  background-image:
+    url('../images/shelves/oak/side_left.png'),
+    url('../images/shelves/oak/side_right.png');
+  background-position: left top, right top;
+  background-repeat: repeat-y, repeat-y;
+  background-size: 20px auto, 20px auto;
+}
+.wooden-bookcase.wood-oak .bookcase-crown {
+  height: 36px;
+  background: url('../images/shelves/oak/crown.png') center top / 100% 100% no-repeat;
+  border-bottom: none;
+  box-shadow: none;
+}
+.wooden-bookcase.wood-oak .bookcase-bay {
+  background-color: #f4ead7;
+  background-image: url('../images/shelves/oak/back_tile.png');
+  background-repeat: repeat;
+  background-size: 240px 240px;
+}
+.wooden-bookcase.wood-oak .sketch-shelf {
+  height: 30px;
+  background: url('../images/shelves/oak/plank.png') center top / 100% 46px no-repeat;
+  border: none;
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  .wooden-bookcase.wood-oak {
+    background-size: 13px auto, 13px auto;
+  }
+  .wooden-bookcase.wood-oak .bookcase-crown {
+    height: 24px;
+  }
+  .wooden-bookcase.wood-oak .bookcase-bay {
+    background-size: 170px 170px;
+  }
+  .wooden-bookcase.wood-oak .sketch-shelf {
+    height: 24px;
+    background-size: 100% 34px;
+  }
+}
+
 /* Wood Stain Finish 2: Deep Library Walnut */
 .wooden-bookcase.wood-walnut {
   background: linear-gradient(180deg, #5c3d28 0%, #482e1d 100%);
