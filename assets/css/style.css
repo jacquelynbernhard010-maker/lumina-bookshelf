@@ -182,7 +182,14 @@ body {
 }
 .wooden-bookcase.wood-oak .bookcase-crown {
   height: 36px;
-  background: url('../images/shelves/oak/crown.png') center top / 100% 100% no-repeat;
+  background-color: transparent;
+  background-image:
+    url('../images/shelves/oak/crown_left.png'),
+    url('../images/shelves/oak/crown_right.png'),
+    url('../images/shelves/oak/crown_mid.png');
+  background-position: left top, right top, center top;
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-size: auto 100%, auto 100%, auto 100%;
   border-bottom: none;
   box-shadow: none;
 }
@@ -193,8 +200,16 @@ body {
   background-size: 240px 240px;
 }
 .wooden-bookcase.wood-oak .sketch-shelf {
-  height: 30px;
-  background: url('../images/shelves/oak/plank.png') center top / 100% 46px no-repeat;
+  height: 36px;
+  margin-bottom: -8px;
+  background-color: transparent;
+  background-image:
+    url('../images/shelves/oak/plank_left.png'),
+    url('../images/shelves/oak/plank_right.png'),
+    url('../images/shelves/oak/plank_mid.png');
+  background-position: left top, right top, center top;
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-size: auto 100%, auto 100%, auto 100%;
   border: none;
   box-shadow: none;
 }
@@ -209,8 +224,8 @@ body {
     background-size: 170px 170px;
   }
   .wooden-bookcase.wood-oak .sketch-shelf {
-    height: 24px;
-    background-size: 100% 34px;
+    height: 26px;
+    margin-bottom: -5px;
   }
 }
 
