@@ -1478,11 +1478,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         topHeader.innerHTML = `
             <div class="cozy-cat-container" id="cozyCat" title="${currentCat.label} (click to switch cat/pose)">
                 <div class="cat-purr-bubble" id="catPurrBubble">${currentCat.label}</div>
-                <div class="zzz-cluster" id="catZzz" style="display: ${currentCat.zzz ? 'block' : 'none'};">
-                    <span class="cat-z cat-z1">z</span>
-                    <span class="cat-z cat-z2">Z</span>
-                    <span class="cat-z cat-z3">Z</span>
-                </div>
                 <canvas id="catSprite" width="128" height="128" class="bella-top-cat"></canvas>
             </div>
             <div class="flex items-center gap-2 pb-1.5">
@@ -1533,10 +1528,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const nextCat = CAT_POSES[nextIdx];
                 const bubbleEl = cozyCat.querySelector('#catPurrBubble');
-                const zzzEl = cozyCat.querySelector('#catZzz');
                 startTopCatPose(nextCat);
                 if (bubbleEl) bubbleEl.textContent = nextCat.label;
-                if (zzzEl) zzzEl.style.display = nextCat.zzz ? 'block' : 'none';
                 cozyCat.title = `${nextCat.label} (click to switch cat/pose)`;
             });
         }

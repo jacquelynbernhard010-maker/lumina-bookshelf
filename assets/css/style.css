@@ -917,7 +917,7 @@ body {
 
 .cat-purr-bubble {
   position: absolute;
-  top: 24px;
+  top: -24px;
   left: 50%;
   transform: translateX(-50%) translateY(4px);
   background: #fffdf7;
