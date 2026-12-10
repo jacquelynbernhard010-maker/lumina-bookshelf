@@ -2565,10 +2565,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Refinement #1: Smart Title Wrapping & Automatic Font Scaling for Long Book Titles (Desktop, Tablet & Phone)
-    function getSmartSpineTitleStyle(title, spineWidth, spineHeight) {
+    function formatSpineTitle(raw) {
+        const base = cleanTitle(raw);
+        const stripped = base.split(':')[0].split('(')[0].trim();
+        return stripped || base;
+    }
+
+    function formatSpineAuthor(raw) {
+        const base = cleanAuthor(raw);
+        const lower = base.toLowerCase();
+        if (!base || lower === 'unknown' || lower === 'unknown author') return '';
+        const parts = base.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+            const firstInitial = parts[0].replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase();
+            const lastName = parts[parts.length - 1];
+            return firstInitial ? `${firstInitial}. ${lastName}` : lastName;
+        }
+        return base;
+    }
+
+    function getSmartSpineTitleStyle(title, spineWidth, spineHeight, isVertical = false) {
         const len = (title || '').length;
         const isCompact = spineHeight < 210;
         const isMobileSpine = spineWidth < 52;
+
+        if (isVertical) {
+            let fontSize = isCompact ? '8.5px' : '9.5px';
+            let lineClamp = 2;
+            let letterSpacing = '0.03em';
+            if (len <= 14) {
+                fontSize = isCompact ? '9px' : '10px';
+                lineClamp = 1;
+                letterSpacing = '0.04em';
+            } else if (len <= 24) {
+                fontSize = isCompact ? '8px' : '9px';
+                lineClamp = 2;
+                letterSpacing = '0.025em';
+            } else {
+                fontSize = isCompact ? '7.2px' : '8px';
+                lineClamp = 2;
+                letterSpacing = '0.01em';
+            }
+            return `font-size: ${fontSize}; -webkit-line-clamp: ${lineClamp}; letter-spacing: ${letterSpacing};`;
+        }
+
         let fontSize = isMobileSpine ? '8.8px' : '10.2px';
         let lineClamp = isCompact ? 3 : 4;
         let letterSpacing = isMobileSpine ? '0.015em' : '0.025em';
@@ -2997,9 +3037,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             const spineWidth = customDimensions ? customDimensions.width : metrics.width;
             const height = customDimensions ? customDimensions.height : metrics.height;
             const isCompact = height < 218;
-            const titleStyle = getSmartSpineTitleStyle(displayTitle, spineWidth, height);
 
             if (palette.spineImage) {
+                const spineTitle = formatSpineTitle(book.title);
+                const spineAuthor = formatSpineAuthor(book.author);
+                const titleStyle = getSmartSpineTitleStyle(spineTitle, spineWidth, height, true);
                 item.innerHTML = `
                     <div class="hover-tooltip">Take out</div>
                     <div class="book-body is-illustrated select-none" style="
@@ -3008,13 +3050,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                         color: ${palette.text};
                     ">
                         <img src="${palette.spineImage}" alt="" class="illustrated-spine-img" draggable="false">
-                        <div class="illustrated-spine-label" style="top: ${palette.labelTop || '45%'};">
-                            <span class="spine-title-text" style="${titleStyle}; color: ${palette.text};">${escapeHtml(displayTitle)}</span>
-                            <span class="spine-author-text" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</span>
+                        <div class="illustrated-spine-label" style="top: ${palette.labelTop || '50%'};">
+                            <span class="spine-title-text" style="${titleStyle}; color: ${palette.text};">${escapeHtml(spineTitle)}</span>
+                            ${spineAuthor ? `<span class="spine-author-text" style="color: ${palette.subText || palette.text};">${escapeHtml(spineAuthor)}</span>` : ''}
                         </div>
                     </div>
                 `;
             } else {
+                const titleStyle = getSmartSpineTitleStyle(displayTitle, spineWidth, height, false);
                 // Mix-and-match motif index so adjacent books never duplicate color OR ornament archetype
                 const seed = computeBookSeed(book);
                 const motifIdx = (slotIdx * 3 + (seed % 3)) % 10;
@@ -3103,13 +3146,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             layer.className = 'doodle-book';
             if (palette.spineImage) {
                 const stackImg = palette.stackImage || palette.spineImage.replace('.png', '_h.png');
+                const stackTitle = formatSpineTitle(b.title);
+                const stackAuthor = formatSpineAuthor(b.author);
                 layer.innerHTML = `
                     <div class="hover-tooltip">Take out</div>
                     <div class="stack-layer is-illustrated select-none" style="color: ${palette.text}; transform: translateX(${offsetX}px);">
                         <img src="${stackImg}" alt="" class="illustrated-stack-img" draggable="false">
                         <div class="illustrated-stack-label">
-                            <div class="font-lora font-bold text-[9px] sm:text-[9.5px] leading-tight truncate" style="color: ${palette.text};">${escapeHtml(displayTitle)}</div>
-                            <div class="font-lora italic text-[7.5px] sm:text-[8px] leading-tight truncate" style="color: ${palette.subText || palette.text};">${escapeHtml(displayAuthor)}</div>
+                            <div class="font-lora font-bold text-[9px] sm:text-[9.5px] leading-tight truncate" style="color: ${palette.text};">${escapeHtml(stackTitle)}</div>
+                            ${stackAuthor ? `<div class="font-lora italic text-[7.5px] sm:text-[8px] leading-tight truncate" style="color: ${palette.subText || palette.text};">${escapeHtml(stackAuthor)}</div>` : ''}
                         </div>
                     </div>
                 `;

@@ -313,27 +313,44 @@ body {
   text-align: center;
   pointer-events: none;
   z-index: 2;
-  padding: 4px 3px;
+  padding: 5px 2px;
   overflow: hidden;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  gap: 3px;
 }
 
 .illustrated-spine-label .spine-title-text {
-  line-height: 1.12;
-  max-height: 4.5em;
-  overflow: hidden;
+  font-family: 'Cinzel', 'Lora', Georgia, serif;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: normal;
+  max-height: 100%;
+  width: auto;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .illustrated-spine-label .spine-author-text {
+  font-family: 'Lora', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
   font-size: 7.5px;
-  line-height: 1.08;
-  margin-top: 3px;
-  max-width: 100%;
+  line-height: 1.05;
+  opacity: 0.88;
+  word-break: normal;
+  overflow-wrap: break-word;
+  max-height: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  display: block;
 }
 
 /* Fixed-aspect Top & Bottom SVG Ornament Caps (never stretch or squish) */
