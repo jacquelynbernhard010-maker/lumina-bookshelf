@@ -1992,8 +1992,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const cellW = Math.floor(img.width / 6);
                         const cellH = Math.floor(img.height / 8);
                         ctx.clearRect(0, 0, 64, 64);
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'medium';
+                        ctx.imageSmoothingEnabled = false;
                         ctx.drawImage(img, colIdx * cellW, rowIdx * cellH, cellW, cellH, 0, 0, 64, 64);
                     });
                 } else if (typeof decorItem.growingRow === 'number') {
@@ -2007,8 +2006,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const cellW = Math.floor(img.width / 6);
                         const cellH = Math.floor(img.height / 8);
                         ctx.clearRect(0, 0, 64, 64);
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'medium';
+                        ctx.imageSmoothingEnabled = false;
                         ctx.drawImage(img, 4 * cellW, decorItem.growingRow * cellH, cellW, cellH, 0, 0, 64, 64);
                     });
                 } else if (typeof decorItem.garlandRow === 'number') {
@@ -2022,8 +2020,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const cellW = Math.floor(img.width / 6);
                         const cellH = Math.floor(img.height / 7);
                         ctx.clearRect(0, 0, 64, 64);
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'medium';
+                        ctx.imageSmoothingEnabled = false;
                         ctx.drawImage(img, 0, decorItem.garlandRow * cellH, cellW, cellH, 0, 12, 64, 48);
                     });
                 } else {
@@ -2254,8 +2251,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 canvas.style.marginBottom = st >= 3 ? '-10px' : '0px';
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'medium';
+                ctx.imageSmoothingEnabled = false;
                 ctx.drawImage(img, st * cellW, rowIdx * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
             };
             draw();
@@ -2291,8 +2287,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             const draw = () => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'medium';
+                ctx.imageSmoothingEnabled = false;
                 if (tileAcross) {
                     const segW = 110;
                     const count = Math.ceil(canvas.width / segW);
@@ -2346,8 +2341,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const draw = () => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'medium';
+                ctx.imageSmoothingEnabled = false;
                 const yOffset = (!hasCustomRow && poseKey === 'sleep') ? 8 : 0;
                 ctx.drawImage(img, frame * cellW, activeRow * cellH, cellW, cellH, 0, yOffset, canvas.width, canvas.height - yOffset);
             };
