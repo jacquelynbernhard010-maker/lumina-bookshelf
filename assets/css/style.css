@@ -163,7 +163,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 8;
+  z-index: 3;
 }
 
 .crown-brass-line {
@@ -210,6 +210,10 @@ body {
   gap: 4px;
   overflow: visible;
   z-index: 6;
+}
+
+.bookcase-bay:hover {
+  z-index: 15;
 }
 
 /* Solid Wooden Shelf Plank spanning between the bookcase walls (seated 6px under items) */
