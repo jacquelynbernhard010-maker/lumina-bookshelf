@@ -1557,6 +1557,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // Android Hardware / Gesture Back Button: close open reader panels or return to bookshelf
+    try {
+        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && typeof capApp.addListener === 'function') {
+            capApp.addListener('backButton', () => {
+                const openPanel = document.querySelector('.reader-drawer.active, .modal-backdrop.active, #tocDrawer.open, #settingsDrawer.open');
+                if (openPanel) {
+                    openPanel.classList.remove('active', 'open');
+                    return;
+                }
+                window.location.href = 'index.html';
+            });
+        }
+    } catch (e) {}
+
     function escapeHtml(str) {
         if (!str) return '';
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

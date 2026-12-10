@@ -749,6 +749,48 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
+        // Android Hardware / Gesture Back Button support via Capacitor App plugin
+        try {
+            const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+            if (capApp && typeof capApp.addListener === 'function') {
+                capApp.addListener('backButton', () => {
+                    if (readModal && readModal.classList.contains('active')) {
+                        readModal.classList.remove('active');
+                        return;
+                    }
+                    if (uploadModal && uploadModal.classList.contains('active')) {
+                        uploadModal.classList.remove('active');
+                        return;
+                    }
+                    if (bulkImportModal && bulkImportModal.classList.contains('active')) {
+                        if (!(bulkImportProgress && !bulkImportProgress.classList.contains('hidden'))) {
+                            bulkImportModal.classList.remove('active');
+                        }
+                        return;
+                    }
+                    if (creditsModal && creditsModal.classList.contains('active')) {
+                        creditsModal.classList.remove('active');
+                        return;
+                    }
+                    if (cloudModal && cloudModal.classList.contains('active')) {
+                        cloudModal.classList.remove('active');
+                        return;
+                    }
+                    const trayDrawer = document.getElementById('plantTrayDrawer');
+                    if (trayDrawer && !trayDrawer.classList.contains('hidden')) {
+                        trayDrawer.classList.add('hidden');
+                        return;
+                    }
+                    const navPanel = document.getElementById('mainNavPanel');
+                    if (navPanel && navPanel.classList.contains('is-open')) {
+                        setMobileSidebarOpen(false);
+                        return;
+                    }
+                    capApp.exitApp();
+                });
+            }
+        } catch (e) {}
+
         // Artist & Creator Credits Modal Handlers
         const btnOpenCredits = document.getElementById('btnOpenCredits');
         const creditsModal = document.getElementById('creditsModal');

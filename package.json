@@ -8,6 +8,7 @@
     "build": "npm run build:css && node scripts/prepare_app.js"
   },
   "dependencies": {
+    "@capacitor/app": "^6.0.3",
     "@capacitor/core": "^6.1.2",
     "@capgo/capacitor-updater": "^6.53.0"
   },

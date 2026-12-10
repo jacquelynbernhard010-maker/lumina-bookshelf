@@ -3,7 +3,7 @@
  * Provides offline shell caching and instant load times.
  */
 
-const CACHE_NAME = 'lumina-bookshelf-v1.5';
+const CACHE_NAME = 'lumina-bookshelf-v1.6';
 
 const PRECACHE_ASSETS = [
     './',
@@ -40,7 +40,24 @@ const PRECACHE_ASSETS = [
     './assets/sounds/confirm_01.wav',
     './assets/sounds/pop_03.wav',
     './assets/sounds/meow_hello_02.wav',
-    './assets/sounds/toggle_on_01.wav'
+    './assets/sounds/toggle_on_01.wav',
+    './assets/images/shelves/oak_back.png',
+    './assets/images/shelves/walnut_back.png',
+    './assets/images/shelves/sage_back.png',
+    './assets/images/shelves/sakura_back.png',
+    './assets/images/bookends/bookend_01.png',
+    './assets/images/bookends/bookend_02.png',
+    './assets/images/bookends/bookend_03.png',
+    './assets/images/bookends/bookend_04.png',
+    './assets/images/decorations/bella_sheet.png',
+    './assets/images/decorations/marmi_sheet.png',
+    './assets/images/decorations/bella_marmi_cozy_sheet.png',
+    './assets/images/decorations/growing_plants_sheet.png',
+    './assets/images/decorations/fairy_lights_sheet.png',
+    ...Array.from({ length: 20 }, (_, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        return [`./assets/images/spines/spine_${n}.png`, `./assets/images/spines/spine_${n}_h.png`];
+    }).flat()
 ];
 
 // Install: precache app shell
@@ -74,8 +91,8 @@ self.addEventListener('fetch', (event) => {
     const req = event.request;
     if (req.method !== 'GET') return;
 
-    // Ignore non-http requests and Vercel analytics endpoints
-    if (!req.url.startsWith('http') || req.url.includes('/_vercel/')) return;
+    // Ignore non-http requests, Vercel analytics, and OTA bundle endpoints
+    if (!req.url.startsWith('http') || req.url.includes('/_vercel/') || req.url.includes('/ota/')) return;
 
     // HTML, app JS, and app CSS: network-first so updates apply immediately, fallback to offline cache
     const isHtml = req.headers.get('accept') && req.headers.get('accept').includes('text/html');
