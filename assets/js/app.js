@@ -72,15 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 51-Item Cozy Shelf Decor Catalog (Mini Animated Cats, Knick-Knacks, Toys & Houseplants)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Illustrated & Mini Cats ---
-        { id: 'cat-hr-tuxedo', file: 'cat_hr_01.png', name: 'Tuxedo Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 78 },
-        { id: 'cat-hr-ginger', file: 'cat_hr_02.png', name: 'Ginger Tabby (Napping)', category: 'cats', folder: 'decorations', defaultSize: 78 },
-        { id: 'cat-hr-calico', file: 'cat_hr_03.png', name: 'Calico Cat (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 80 },
-        { id: 'cat-hr-white-basket', file: 'cat_hr_04.png', name: 'White Cat (Basket)', category: 'cats', folder: 'decorations', defaultSize: 82 },
-        { id: 'cat-hr-grey-knit', file: 'cat_hr_05.png', name: 'Grey Tabby (Knit Basket)', category: 'cats', folder: 'decorations', defaultSize: 80 },
-        { id: 'cat-hr-cream-box', file: 'cat_hr_06.png', name: 'Cream Cat (Box)', category: 'cats', folder: 'decorations', defaultSize: 80 },
-        { id: 'cat-hr-tortie', file: 'cat_hr_07.png', name: 'Tortoiseshell (Cushion)', category: 'cats', folder: 'decorations', defaultSize: 82 },
-        { id: 'cat-hr-black', file: 'cat_hr_08.png', name: 'Midnight Cat (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 80 },
+        // --- 1. Mini Animated Cats (17 items) ---
         { id: 'cat-mochi-idle', file: 'cat_mochi_idle.gif', name: 'Mochi (Idle)', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-mochi-box', file: 'cat_mochi_box.gif', name: 'Mochi in Box', category: 'cats', folder: 'decorations', defaultSize: 72 },
         { id: 'cat-sleeping-curled', file: 'cat_sleeping_curled.gif', name: 'Ginger Cat (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 72 },
