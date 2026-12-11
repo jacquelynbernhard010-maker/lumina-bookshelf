@@ -423,7 +423,6 @@ body {
   box-shadow: none;
   background: transparent !important;
   padding: 0;
-  filter: drop-shadow(2px 3px 0px rgba(35, 24, 21, 0.85));
 }
 
 .illustrated-spine-img {
@@ -432,6 +431,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: fill;
+  filter: drop-shadow(2px 3px 0px rgba(35, 24, 21, 0.85));
   pointer-events: none;
   user-select: none;
 }
@@ -459,8 +459,8 @@ body {
 
 .illustrated-spine-label .spine-title-text {
   font-family: 'Cinzel', 'Lora', Georgia, serif;
-  font-weight: 700;
-  line-height: 1.1;
+  font-weight: 800;
+  line-height: 1.12;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   word-break: normal;
@@ -472,6 +472,7 @@ body {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 .illustrated-spine-label .spine-author-text {

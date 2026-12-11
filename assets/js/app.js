@@ -2736,19 +2736,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isMobileSpine = spineWidth < 52;
 
         if (isVertical) {
-            let fontSize = isCompact ? '8.5px' : '9.5px';
+            let fontSize = isCompact ? '9.5px' : '10.5px';
             let lineClamp = 2;
             let letterSpacing = '0.03em';
             if (len <= 14) {
-                fontSize = isCompact ? '8.2px' : '9.2px';
+                fontSize = isCompact ? '9.5px' : '10.8px';
                 lineClamp = 2;
-                letterSpacing = '0.025em';
+                letterSpacing = '0.03em';
             } else if (len <= 24) {
-                fontSize = isCompact ? '8px' : '9px';
+                fontSize = isCompact ? '8.8px' : '9.8px';
                 lineClamp = 2;
-                letterSpacing = '0.025em';
+                letterSpacing = '0.02em';
             } else {
-                fontSize = isCompact ? '7.2px' : '8px';
+                fontSize = isCompact ? '8px' : '8.8px';
                 lineClamp = 2;
                 letterSpacing = '0.01em';
             }
