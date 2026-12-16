@@ -142,7 +142,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'weighted-monstera-5', file: 'monstera_w_05.png', name: 'Monstera (Teal Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
         { id: 'weighted-monstera-6', file: 'monstera_w_06.png', name: 'Monstera (Checkered)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
         { id: 'weighted-monstera-7', file: 'monstera_w_07.png', name: 'Monstera (Blush Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-8', file: 'monstera_w_08.png', name: 'Monstera (Cobalt Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true }
+        { id: 'weighted-monstera-8', file: 'monstera_w_08.png', name: 'Monstera (Cobalt Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-moss', file: 'monstera_moss_pole.png', name: 'Monstera (Moss Pole)', category: 'plants', folder: 'decorations', defaultSize: 185, weighted: true, tall: true, aspectRatio: 0.52 }
     ];
 
     // Alias for backward compatibility
@@ -1709,8 +1710,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function getWeightedDecorWidth(d, vm) {
-        const size = d.size || 96;
-        return Math.round(size * (vm && vm.mode === 'mobile' ? 0.62 : 0.78));
+        const size = d.size || (d.tall ? 185 : 96);
+        const ratio = d.aspectRatio || 0.78;
+        const scale = (vm && vm.mode === 'mobile') ? 0.78 : 1;
+        return Math.round(size * ratio * scale);
     }
 
     function clearWeightedDropIndicator() {
@@ -1776,9 +1779,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function createWeightedDecorElement(d, sIdx) {
         const vm = getViewportShelfMetrics();
-        const rawSize = d.size || 96;
+        const rawSize = d.size || (d.tall ? 185 : 96);
         const displayH = vm.mode === 'mobile' ? Math.round(rawSize * 0.78) : rawSize;
-        const sizeLabel = rawSize <= 72 ? 'S' : (rawSize >= 116 ? 'L' : 'M');
+        const sizes = d.tall ? [150, 185, 220] : [72, 96, 116];
+        const sizeLabel = rawSize <= sizes[0] ? 'S' : (rawSize >= sizes[2] ? 'L' : 'M');
 
         const wrap = document.createElement('div');
         wrap.className = 'shelf-weighted-decor';
@@ -1916,7 +1920,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btnSize) {
             btnSize.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const sizes = [72, 96, 116];
                 const nextIdx = (sizes.indexOf(rawSize) + 1) % sizes.length;
                 d.size = sizes[nextIdx];
                 saveWeightedDecor();
@@ -2454,6 +2457,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                             folder: decorItem.folder || 'decorations',
                             shelfIdx: targetShelfIdx,
                             size: decorItem.defaultSize || 96,
+                            tall: Boolean(decorItem.tall),
+                            aspectRatio: decorItem.aspectRatio || null,
                             flipped: false
                         });
                         saveWeightedDecor();
@@ -2583,6 +2588,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                                             shelfIdx: dropTarget.shelfIdx,
                                             slotIndex: dropTarget.slotIndex,
                                             size: decorItem.defaultSize || 96,
+                                            tall: Boolean(decorItem.tall),
+                                            aspectRatio: decorItem.aspectRatio || null,
                                             flipped: false
                                         });
                                         saveWeightedDecor();
