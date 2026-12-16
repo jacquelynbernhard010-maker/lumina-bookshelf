@@ -135,14 +135,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'plant-28', file: '28_string_of_pearls.png', name: 'String of Pearls', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-29', file: '29_hanging_fern.png', name: 'Hanging Fern', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-30', file: '30_variegated_patterned_pot.png', name: 'Variegated Pot', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'weighted-monstera-1', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-2', file: 'monstera_w_02.png', name: 'Monstera (Porcelain)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-3', file: 'monstera_w_03.png', name: 'Monstera (Sage Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-4', file: 'monstera_w_04.png', name: 'Thai Constellation', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-5', file: 'monstera_w_05.png', name: 'Monstera (Teal Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-6', file: 'monstera_w_06.png', name: 'Monstera (Checkered)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-7', file: 'monstera_w_07.png', name: 'Monstera (Blush Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
-        { id: 'weighted-monstera-8', file: 'monstera_w_08.png', name: 'Monstera (Cobalt Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-1', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-2', file: 'monstera_w_02.png', name: 'Monstera (Porcelain)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-3', file: 'monstera_w_03.png', name: 'Monstera (Sage Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-4', file: 'monstera_w_04.png', name: 'Thai Constellation', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-5', file: 'monstera_w_05.png', name: 'Monstera (Teal Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-6', file: 'monstera_w_06.png', name: 'Monstera (Checkered)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-7', file: 'monstera_w_07.png', name: 'Monstera (Blush Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'weighted-monstera-8', file: 'monstera_w_08.png', name: 'Monstera (Cobalt Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-moss', file: 'monstera_moss_pole.png', name: 'Monstera (Moss Pole)', category: 'plants', folder: 'decorations', defaultSize: 185, weighted: true, tall: true, aspectRatio: 0.52 }
     ];
 
