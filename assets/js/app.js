@@ -1714,7 +1714,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function createWeightedDecorElement(d, sIdx) {
-        const vm = getViewportMetrics();
+        const vm = getViewportShelfMetrics();
         const rawSize = d.size || 96;
         const displayH = vm.mode === 'mobile' ? Math.round(rawSize * 0.78) : rawSize;
         const sizeLabel = rawSize <= 72 ? 'S' : (rawSize >= 116 ? 'L' : 'M');
