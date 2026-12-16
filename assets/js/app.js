@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `assets/images/decorations/${p.file}`;
     }
 
-    // Cozy Shelf Decor Catalog (Bella & Marmi Cats, Candles & Lamps, Plants)
+    // Cozy Shelf Decor Catalog (Bella & Marmi Cats, Clocks, Plants)
     const COZY_DECOR_CATALOG = [
         // --- 1. Mini Animated Cats (14 items) ---
         { id: 'cat-bella-idle', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
@@ -88,43 +88,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'cat-marmi-bed', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 5, previewCol: 0, name: 'Marmi (Plaid Bed)', category: 'cats', folder: 'decorations', defaultSize: 96 },
         { id: 'cat-marmi-quilt', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 7, previewCol: 0, name: 'Marmi (On Quilt)', category: 'cats', folder: 'decorations', defaultSize: 96 },
 
-        // --- 2. Candles, Clocks & Lamps (36 items) ---
-        { id: 'light-candle-lemon', file: 'candle_lemon.png', name: 'Lemon Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-amber', file: 'candle_amber.png', name: 'Amber Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-scented', file: 'candle_scented.png', name: 'Scented Tin', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-glass', file: 'candle_glass.png', name: 'Glass Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-floral', file: 'candle_floral.png', name: 'Floral Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-mug', file: 'candle_mug.png', name: 'Mug Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-three', file: 'candle_three_wick.png', name: '3-Wick Tin', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-tea', file: 'candle_tealights.png', name: 'Tealights', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-pillar', file: 'candle_pillar.png', name: 'Pillar Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-brass', file: 'candle_brass.png', name: 'Candlestick', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-candle-votive', file: 'candle_votive.png', name: 'Votive Candle', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-candle-cloche', file: 'candle_cloche.png', name: 'Cloche Candle', category: 'lights', folder: 'decorations', defaultSize: 72 },
+        // --- 2. Clocks (6 items) ---
         { id: 'light-clock-mantel', file: 'clock_mantel.png', name: 'Mantel Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-clock-alarm', file: 'clock_alarm.png', name: 'Twin-Bell Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-clock-brass', file: 'clock_brass.png', name: 'Brass Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-clock-pocket', file: 'clock_pocket.png', name: 'Pocket Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
         { id: 'light-clock-grand', file: 'clock_grandfather.png', name: 'Grandfather Clock', category: 'lights', folder: 'decorations', defaultSize: 80 },
         { id: 'light-clock-retro', file: 'clock_retro.png', name: 'Retro Clock', category: 'lights', folder: 'decorations', defaultSize: 64 },
-        { id: 'light-lamp-banker', file: 'lamp_banker.png', name: 'Banker Lamp', category: 'lights', folder: 'decorations', defaultSize: 80 },
-        { id: 'light-lamp-mushroom', file: 'lamp_mushroom.png', name: 'Mushroom Lamp', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-lamp-tiffany', file: 'lamp_tiffany.png', name: 'Tiffany Lamp', category: 'lights', folder: 'decorations', defaultSize: 80 },
-        { id: 'light-lamp-pleated', file: 'lamp_pleated.png', name: 'Pleated Lamp', category: 'lights', folder: 'decorations', defaultSize: 80 },
-        { id: 'light-lamp-moon', file: 'lamp_moon.png', name: 'Moon Lamp', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-lamp-brass', file: 'lamp_brass.png', name: 'Brass Lamp', category: 'lights', folder: 'decorations', defaultSize: 80 },
-        { id: 'light-lantern-box', file: 'lantern_box.png', name: 'Glass Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-lantern-hurr', file: 'lantern_hurricane.png', name: 'Hurricane Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-lantern-oil', file: 'lantern_oil.png', name: 'Oil Lamp', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-lantern-moro', file: 'lantern_moroccan.png', name: 'Moroccan Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-lantern-vint', file: 'lantern_vintage.png', name: 'Vintage Lantern', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-garland-bulbs', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 0, name: 'Warm Bulbs', category: 'lights', folder: 'decorations', defaultSize: 88 },
-        { id: 'light-garland-stars', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 1, name: 'Twinkling Stars', category: 'lights', folder: 'decorations', defaultSize: 88 },
-        { id: 'light-garland-paper', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 2, name: 'Paper Lanterns', category: 'lights', folder: 'decorations', defaultSize: 88 },
-        { id: 'light-garland-ivy', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 3, name: 'Ivy Lights', category: 'lights', folder: 'decorations', defaultSize: 88 },
-        { id: 'light-garland-blossom', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 4, name: 'Blossom Lights', category: 'lights', folder: 'decorations', defaultSize: 88 },
-        { id: 'light-garland-jars', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 5, name: 'Firefly Jars', category: 'lights', folder: 'decorations', defaultSize: 88 },
-        { id: 'light-garland-pastel', file: 'fairy_lights_sheet.png', spriteSheet: 'fairy_lights_sheet.png', garlandRow: 6, name: 'Pastel Globes', category: 'lights', folder: 'decorations', defaultSize: 88 },
 
         // --- 5. Real-Time Growing Plants (8 items, 6 stages) + Static Houseplants (30 items) ---
         { id: 'grow-pothos', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 0, name: 'Green Pothos (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
@@ -184,7 +154,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             'cat_mochi_idle.gif', 'cat_mochi_box.gif', 'cat_sleeping_curled.gif',
             'coffee_cup.png', 'tea_cup_1.png', 'tea_cup_2.png', 'croissant.png', 'candy_jar.png', 'jam_jar.png',
             'camera.png', 'photo_frame.png', 'vase.png', 'lamp.png', 'books.png', 'book_1.png', 'book_2.png',
-            'cat_cushion.png', 'cat_cushion_pink.png', 'toy_mouse.png', 'toy_bell.png', 'fish_snack.png'
+            'cat_cushion.png', 'cat_cushion_pink.png', 'toy_mouse.png', 'toy_bell.png', 'fish_snack.png',
+            'candle_lemon.png', 'candle_amber.png', 'candle_scented.png', 'candle_glass.png', 'candle_floral.png',
+            'candle_mug.png', 'candle_three_wick.png', 'candle_tealights.png', 'candle_pillar.png', 'candle_brass.png',
+            'candle_votive.png', 'candle_cloche.png',
+            'lamp_banker.png', 'lamp_mushroom.png', 'lamp_tiffany.png', 'lamp_pleated.png', 'lamp_moon.png', 'lamp_brass.png',
+            'lantern_box.png', 'lantern_hurricane.png', 'lantern_oil.png', 'lantern_moroccan.png', 'lantern_vintage.png',
+            'fairy_lights_sheet.png'
         ]);
         try {
             const raw = localStorage.getItem('cozy_shelf_plants');
