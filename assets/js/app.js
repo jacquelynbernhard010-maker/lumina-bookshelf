@@ -1712,8 +1712,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     function getWeightedDecorWidth(d, vm) {
         const size = d.size || (d.tall ? 185 : 96);
         const ratio = d.aspectRatio || 0.78;
-        const scale = (vm && vm.mode === 'mobile') ? 0.78 : 1;
-        return Math.round(size * ratio * scale);
+        const isMobile = vm && vm.mode === 'mobile';
+        const scale = isMobile ? 0.78 : 1;
+        const rawW = Math.round(size * ratio * scale);
+        if (d.tall) {
+            // Subtract leaf-overhang margin so books hug the pot while leaves drape in front of spines
+            const overlap = isMobile ? 20 : 32;
+            return Math.max(36, rawW - overlap);
+        }
+        return rawW;
     }
 
     function clearWeightedDropIndicator() {
@@ -1785,7 +1792,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const sizeLabel = rawSize <= sizes[0] ? 'S' : (rawSize >= sizes[2] ? 'L' : 'M');
 
         const wrap = document.createElement('div');
-        wrap.className = 'shelf-weighted-decor';
+        wrap.className = `shelf-weighted-decor${d.tall ? ' is-tall-plant' : ''}`;
         wrap.dataset.weightedId = d.id;
         wrap.title = `${d.name} (Drag between books, or click for controls)`;
 

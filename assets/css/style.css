@@ -1613,7 +1613,22 @@ body {
   user-select: none;
   cursor: grab;
   touch-action: none;
-  z-index: 8;
+  z-index: 9;
+}
+
+.shelf-weighted-decor.is-tall-plant {
+  margin: 0 -16px;
+}
+
+@media (max-width: 639px) {
+  .shelf-weighted-decor.is-tall-plant {
+    margin: 0 -10px;
+  }
+}
+
+.shelf-weighted-decor:hover,
+.shelf-weighted-decor.is-active {
+  z-index: 20;
 }
 
 .shelf-weighted-decor.is-dragging {
