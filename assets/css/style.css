@@ -1558,6 +1558,56 @@ body {
   white-space: nowrap;
 }
 
+/* Weighted (Shelf-Occupying) Decor inside .bookcase-bay */
+.shelf-weighted-decor {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  user-select: none;
+  cursor: pointer;
+  z-index: 8;
+}
+
+.shelf-weighted-img {
+  width: auto;
+  object-fit: contain;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(2px 3px 0px rgba(44, 34, 30, 0.32));
+  transition: transform 0.14s ease;
+  pointer-events: none;
+}
+
+.shelf-weighted-img.is-flipped {
+  transform: scaleX(-1);
+}
+
+.shelf-weighted-decor:hover .plant-action-bar,
+.shelf-weighted-decor.is-active .plant-action-bar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.weighted-tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  background: #e2f0cb;
+  color: #2d4222;
+  border: 1px solid #2c221e;
+  border-radius: 999px;
+  padding: 0 4px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
 .plant-ctrl-btn {
   font-size: 11px;
   font-weight: 800;

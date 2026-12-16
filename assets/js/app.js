@@ -164,7 +164,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'plant-27', file: '27_pothos_trellis.png', name: 'Pothos Trellis', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-28', file: '28_string_of_pearls.png', name: 'String of Pearls', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'plant-29', file: '29_hanging_fern.png', name: 'Hanging Fern', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-30', file: '30_variegated_patterned_pot.png', name: 'Variegated Pot', category: 'plants', folder: 'plants', defaultSize: 80 }
+        { id: 'plant-30', file: '30_variegated_patterned_pot.png', name: 'Variegated Pot', category: 'plants', folder: 'plants', defaultSize: 80 },
+        { id: 'weighted-monstera-1', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-2', file: 'monstera_w_02.png', name: 'Monstera (Porcelain)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-3', file: 'monstera_w_03.png', name: 'Monstera (Sage Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-4', file: 'monstera_w_04.png', name: 'Thai Constellation', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-5', file: 'monstera_w_05.png', name: 'Monstera (Teal Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-6', file: 'monstera_w_06.png', name: 'Monstera (Checkered)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-7', file: 'monstera_w_07.png', name: 'Monstera (Blush Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true },
+        { id: 'weighted-monstera-8', file: 'monstera_w_08.png', name: 'Monstera (Cobalt Pot)', category: 'plants', folder: 'decorations', defaultSize: 96, weighted: true }
     ];
 
     // Alias for backward compatibility
@@ -195,6 +203,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         ];
     }
 
+    function loadWeightedDecor() {
+        try {
+            const raw = localStorage.getItem('cozy_weighted_decor');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            }
+        } catch (e) {}
+        return [];
+    }
+
     // State
     const state = {
         activeShelf: 'all',
@@ -208,6 +227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
         catPose: localStorage.getItem('cozy_cat_pose') || 'bella-sleep',
         placedPlants: loadInitialPlants(),
+        weightedDecor: loadWeightedDecor(),
         activeDecorCategory: 'all'
     };
 
@@ -1418,17 +1438,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Remaining books stay in the upright pool unless explicitly set to 'top-spine' (On Stack)
         const uprightPool = [...topSpineQueue, ...otherUprightBooks];
 
+        const weightedByShelf = new Map();
+        let maxWeightedShelfIdx = -1;
+        (state.weightedDecor || []).forEach((wd) => {
+            const targetIdx = Math.max(0, Number(wd.shelfIdx) || 0);
+            if (!weightedByShelf.has(targetIdx)) weightedByShelf.set(targetIdx, []);
+            weightedByShelf.get(targetIdx).push(wd);
+            if (targetIdx > maxWeightedShelfIdx) maxWeightedShelfIdx = targetIdx;
+        });
+
         const shelves = [];
         let gPtr = 0;
         let uPtr = 0;
 
-        while (gPtr < stackGroups.length || uPtr < uprightPool.length) {
-            const shelf = { stacks: [], upright: [], usedWidth: 0 };
+        while (gPtr < stackGroups.length || uPtr < uprightPool.length || shelves.length <= maxWeightedShelfIdx) {
+            const sIndex = shelves.length;
+            const shelfWeighted = weightedByShelf.get(sIndex) || [];
+            const shelf = { stacks: [], upright: [], weighted: shelfWeighted, usedWidth: 0 };
+
+            // Reserve space for weighted shelf decor first so books flow around it
+            shelfWeighted.forEach((wd, idx) => {
+                const w = getWeightedDecorWidth(wd, vm);
+                const gapNeeded = idx > 0 ? GAP : 0;
+                shelf.usedWidth += gapNeeded + w;
+            });
 
             // 1. Place as many stack columns on this shelf as fit up to the right border
             while (gPtr < stackGroups.length) {
-                const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0) ? GAP : 0;
-                if (shelf.usedWidth + gapNeeded + STACK_WIDTH <= bayInnerWidth || (shelf.stacks.length === 0 && shelf.upright.length === 0)) {
+                const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0 || shelf.weighted.length > 0) ? GAP : 0;
+                if (shelf.usedWidth + gapNeeded + STACK_WIDTH <= bayInnerWidth || (shelf.stacks.length === 0 && shelf.upright.length === 0 && shelf.weighted.length === 0)) {
                     shelf.stacks.push(stackGroups[gPtr]);
                     shelf.usedWidth += gapNeeded + STACK_WIDTH;
                     gPtr++;
@@ -1443,14 +1481,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const nextCandidate = uprightPool[uPtr + 1] || null;
                 const worstCaseW = getUprightBookWidth(candidate, null);
                 const pairW = getUprightBookWidth(candidate, nextCandidate);
-                const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0) ? GAP : 0;
+                const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0 || shelf.weighted.length > 0) ? GAP : 0;
 
                 const nextFitsToo = nextCandidate && (
                     shelf.usedWidth + gapNeeded + pairW + GAP + getUprightBookWidth(nextCandidate, null) <= bayInnerWidth
                 );
                 const effectiveW = nextFitsToo ? pairW : worstCaseW;
 
-                if (shelf.usedWidth + gapNeeded + effectiveW <= bayInnerWidth || (shelf.stacks.length === 0 && shelf.upright.length === 0)) {
+                if (shelf.usedWidth + gapNeeded + effectiveW <= bayInnerWidth || (shelf.stacks.length === 0 && shelf.upright.length === 0 && shelf.weighted.length === 0)) {
                     shelf.upright.push(candidate);
                     shelf.usedWidth += gapNeeded + effectiveW;
                     uPtr++;
@@ -1463,7 +1501,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (shelves.length === 0) {
-            shelves.push({ stacks: [], upright: [], usedWidth: 0 });
+            shelves.push({ stacks: [], upright: [], weighted: [], usedWidth: 0 });
         }
 
         return shelves;
@@ -1585,6 +1623,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 bay.appendChild(createDoodleBook(book, theme, null, slotIdx));
             });
 
+            // Render weighted shelf-occupying decor items seated on the plank
+            if (shelfData.weighted && shelfData.weighted.length > 0) {
+                shelfData.weighted.forEach((wd) => {
+                    bay.appendChild(createWeightedDecorElement(wd, sIdx, packedShelves.length));
+                });
+            }
+
             const remainingSpace = bayInnerWidth - shelfData.usedWidth;
 
             // Cozy Illustrated Bookend holding up the row of books when there is open room left on the shelf
@@ -1656,9 +1701,122 @@ document.addEventListener('DOMContentLoaded', async () => {
         updatePlantButtonUI();
     }
 
+    function saveWeightedDecor() {
+        try {
+            localStorage.setItem('cozy_weighted_decor', JSON.stringify(state.weightedDecor));
+        } catch (e) {}
+        updatePlantButtonUI();
+    }
+
+    function getWeightedDecorWidth(d, vm) {
+        const size = d.size || 96;
+        return Math.round(size * (vm && vm.mode === 'mobile' ? 0.62 : 0.78));
+    }
+
+    function createWeightedDecorElement(d, sIdx) {
+        const vm = getViewportMetrics();
+        const rawSize = d.size || 96;
+        const displayH = vm.mode === 'mobile' ? Math.round(rawSize * 0.78) : rawSize;
+        const sizeLabel = rawSize <= 72 ? 'S' : (rawSize >= 116 ? 'L' : 'M');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'shelf-weighted-decor';
+        wrap.dataset.weightedId = d.id;
+        wrap.title = `${d.name} (Shelf item — reserves space)`;
+
+        wrap.innerHTML = `
+            <div class="plant-action-bar">
+                ${sIdx > 0 ? `<button type="button" class="plant-ctrl-btn btn-move-prev" title="Move to Shelf ${sIdx}">←</button>` : ''}
+                <button type="button" class="plant-ctrl-btn btn-move-next" title="Move to Shelf ${sIdx + 2}">→</button>
+                <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
+                    <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
+                </button>
+                <button type="button" class="plant-ctrl-btn btn-size" title="Change size (S / M / L)">${sizeLabel}</button>
+                <button type="button" class="plant-ctrl-btn btn-del" title="Remove decoration">
+                    <img src="assets/images/icons/close.png" alt="Remove" class="w-3 h-3 pixel-art-img">
+                </button>
+            </div>
+            <img src="assets/images/${d.folder || 'decorations'}/${d.file}" alt="${escapeHtml(d.name)}" class="shelf-weighted-img ${d.flipped ? 'is-flipped' : ''}" style="height: ${displayH}px;">
+        `;
+
+        let hoverTimer = null;
+        wrap.addEventListener('mouseenter', () => {
+            if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
+            wrap.classList.add('is-active');
+        });
+        wrap.addEventListener('mouseleave', () => {
+            hoverTimer = setTimeout(() => {
+                wrap.classList.remove('is-active');
+            }, 450);
+        });
+        wrap.addEventListener('click', (e) => {
+            if (e.target.closest('.plant-action-bar')) return;
+            e.stopPropagation();
+            wrap.classList.toggle('is-active');
+        });
+
+        const btnPrev = wrap.querySelector('.btn-move-prev');
+        if (btnPrev) {
+            btnPrev.addEventListener('click', (e) => {
+                e.stopPropagation();
+                d.shelfIdx = Math.max(0, sIdx - 1);
+                saveWeightedDecor();
+                if (window.SoundFx) window.SoundFx.play('pop');
+                renderShelves();
+            });
+        }
+
+        const btnNext = wrap.querySelector('.btn-move-next');
+        if (btnNext) {
+            btnNext.addEventListener('click', (e) => {
+                e.stopPropagation();
+                d.shelfIdx = sIdx + 1;
+                saveWeightedDecor();
+                if (window.SoundFx) window.SoundFx.play('pop');
+                renderShelves();
+            });
+        }
+
+        const btnFlip = wrap.querySelector('.btn-flip');
+        if (btnFlip) {
+            btnFlip.addEventListener('click', (e) => {
+                e.stopPropagation();
+                d.flipped = !d.flipped;
+                const img = wrap.querySelector('.shelf-weighted-img');
+                if (img) img.classList.toggle('is-flipped', d.flipped);
+                saveWeightedDecor();
+            });
+        }
+
+        const btnSize = wrap.querySelector('.btn-size');
+        if (btnSize) {
+            btnSize.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sizes = [72, 96, 116];
+                const nextIdx = (sizes.indexOf(rawSize) + 1) % sizes.length;
+                d.size = sizes[nextIdx];
+                saveWeightedDecor();
+                renderShelves();
+            });
+        }
+
+        const btnDel = wrap.querySelector('.btn-del');
+        if (btnDel) {
+            btnDel.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.weightedDecor = state.weightedDecor.filter(item => item.id !== d.id);
+                saveWeightedDecor();
+                if (window.SoundFx) window.SoundFx.play('bonk');
+                renderShelves();
+            });
+        }
+
+        return wrap;
+    }
+
     function updatePlantButtonUI() {
         if (!plantLabel) return;
-        const count = state.placedPlants.length;
+        const count = state.placedPlants.length + (state.weightedDecor ? state.weightedDecor.length : 0);
         plantLabel.innerText = count > 0 ? `Cozy Decor (${count})` : 'Cozy Decor';
     }
 
@@ -2057,7 +2215,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             btnClearPlants.addEventListener('click', () => {
                 if (window.SoundFx) window.SoundFx.play('bonk');
                 state.placedPlants = [];
+                state.weightedDecor = [];
                 savePlacedPlants();
+                saveWeightedDecor();
+                renderShelves();
                 refreshMarkers();
                 showToast('Cleared all decorations from the shelf', 'success');
             });
@@ -2149,6 +2310,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     });
                 } else {
                     card.innerHTML = `
+                        ${decorItem.weighted ? '<span class="weighted-tag">Shelf</span>' : ''}
                         <img src="${itemImgSrc}" alt="${escapeHtml(decorItem.name)}">
                         <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
                     `;
@@ -2158,6 +2320,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // Mobile/Touch: Native fluid scrolling; only intentional taps place items (scrolling gestures never generate decor).
                 // Desktop/Mouse: Click to place, or drag-and-drop directly onto bookcase.
                 const placeInOrganizedSpot = () => {
+                    if (decorItem.weighted) {
+                        const targetShelfIdx = 0;
+                        state.weightedDecor.push({
+                            id: 'weighted-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                            file: decorItem.file,
+                            name: decorItem.name,
+                            category: decorItem.category,
+                            folder: decorItem.folder || 'decorations',
+                            shelfIdx: targetShelfIdx,
+                            size: decorItem.defaultSize || 96,
+                            flipped: false
+                        });
+                        saveWeightedDecor();
+                        if (window.SoundFx) window.SoundFx.play('pop');
+                        renderShelves();
+                        showToast(`Placed ${decorItem.name} on Shelf ${targetShelfIdx + 1}! Books will flow around it.`, 'success');
+                        return;
+                    }
                     const bookcaseEl = document.querySelector('.wooden-bookcase');
                     if (!bookcaseEl) return;
                     const bestSpot = pickBestOrganizedSpot(bookcaseEl, activeSpotFilter);
