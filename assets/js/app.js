@@ -1632,8 +1632,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const remainingSpace = bayInnerWidth - shelfData.usedWidth;
 
-            // Cozy Illustrated Bookend holding up the row of books when there is open room left on the shelf
-            if ((shelfData.stacks.length > 0 || shelfData.upright.length > 0) && remainingSpace >= 52) {
+            // Cozy Illustrated Bookend holding up the row of books when there is open room left on the shelf (hidden if weighted decor acts as the stopper)
+            if ((shelfData.stacks.length > 0 || shelfData.upright.length > 0) && (!shelfData.weighted || shelfData.weighted.length === 0) && remainingSpace >= 52) {
                 const skin = AUTO_BOOKENDS[sIdx % AUTO_BOOKENDS.length];
                 const bookend = document.createElement('div');
                 bookend.className = 'shelf-bookend is-illustrated';
