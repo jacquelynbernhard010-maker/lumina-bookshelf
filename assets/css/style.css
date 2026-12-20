@@ -1019,8 +1019,7 @@ body {
 .bella-top-cat {
   width: 112px;
   height: 112px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
   filter: drop-shadow(2px 3px 0px rgba(44, 34, 30, 0.32));
   margin-bottom: -14px;
   display: block;

@@ -1695,6 +1695,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 active = false;
                 if (timerId) clearTimeout(timerId);
             };
+            catCanvas.width = 224;
+            catCanvas.height = 224;
             catCanvas.style.marginBottom = poseObj.lounge ? '-28px' : '';
             getCatSheetImage(poseObj.sheet, (img) => {
                 if (!active) return;
@@ -1704,9 +1706,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const cellH = Math.floor(img.height / (poseObj.rows || 8));
                 const step = () => {
                     if (!active || !document.body.contains(catCanvas)) return;
-                    ctx.clearRect(0, 0, 128, 128);
-                    ctx.imageSmoothingEnabled = false;
-                    ctx.drawImage(img, frame * cellW, (poseObj.row || 0) * cellH, cellW, cellH, 0, 0, 128, 128);
+                    ctx.clearRect(0, 0, catCanvas.width, catCanvas.height);
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, frame * cellW, (poseObj.row || 0) * cellH, cellW, cellH, 0, 0, catCanvas.width, catCanvas.height);
                     frame = (frame + 1) % totalFrames;
                     timerId = setTimeout(step, poseObj.fpsMs || (poseObj.zzz ? 280 : 220));
                 };
