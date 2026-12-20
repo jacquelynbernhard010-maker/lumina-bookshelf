@@ -391,12 +391,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const CAT_POSES = [
         { id: 'bella-sleep', label: 'Bella is fast asleep... zZz', zzz: true, sheet: 'topcat_bella.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
         { id: 'marmi-sleep', label: 'Marmi is fast asleep... zZz', zzz: true, sheet: 'topcat_marmi.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
-        { id: 'silver-sleep', label: 'Silver Tabby is fast asleep... zZz', zzz: true, sheet: 'topcat_silver.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
-        { id: 'ginger-sploot-sleep', label: 'Ginger is stretched out napping... zZz', zzz: true, sheet: 'topcat_ginger_sploot.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
-        { id: 'ragdoll-sleep', label: 'Ragdoll is fast asleep... zZz', zzz: true, sheet: 'topcat_ragdoll.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
-        { id: 'brown-tabby-sleep', label: 'Brown Tabby is fast asleep... zZz', zzz: true, sheet: 'topcat_brown_tabby.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
-        { id: 'calico-sleep', label: 'Calico is fast asleep... zZz', zzz: true, sheet: 'topcat_calico.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
-        { id: 'siamese-sleep', label: 'Siamese is fast asleep... zZz', zzz: true, sheet: 'topcat_siamese.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'misty-sleep', label: 'Misty is fast asleep... zZz', zzz: true, sheet: 'topcat_silver.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'biscuit-sleep', label: 'Biscuit is stretched out napping... zZz', zzz: true, sheet: 'topcat_ginger_sploot.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'cloud-sleep', label: 'Cloud is fast asleep... zZz', zzz: true, sheet: 'topcat_ragdoll.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'chestnut-sleep', label: 'Chestnut is fast asleep... zZz', zzz: true, sheet: 'topcat_brown_tabby.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'peaches-sleep', label: 'Peaches is fast asleep... zZz', zzz: true, sheet: 'topcat_calico.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'chai-sleep', label: 'Chai is fast asleep... zZz', zzz: true, sheet: 'topcat_siamese.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
         { id: 'salem-sleep', label: 'Salem is fast asleep... zZz', zzz: true, sheet: 'topcat_salem.png', row: 0, rows: 1, frames: 8, fpsMs: 260 }
     ];
 
