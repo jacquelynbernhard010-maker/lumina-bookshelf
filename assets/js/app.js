@@ -2519,9 +2519,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const sgRect = sg.getBoundingClientRect();
                 return Math.round(((sgRect.top - bcRect.top) / scale) + 4 + offset - size);
             }
+            // Keep existing yPx instead of dropping the item onto the plank if a resized weighted item shifts the stack
+            return Math.round(p.yPx || 0);
         }
 
-        if (p.anchorType === 'plank' || p.anchorType === 'stack') {
+        if (p.anchorType === 'plank') {
             if (planks.length > 0) {
                 const plank = planks[Math.min(p.anchorShelfIdx ?? 0, planks.length - 1)];
                 const pRect = plank.getBoundingClientRect();
