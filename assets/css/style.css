@@ -114,6 +114,73 @@ body {
   border-radius: 4px;
 }
 
+/* Fixed-Ratio Responsive Bookcase Stage (Option A: keeps exact layout across desktop, tablet, zoom & mobile) */
+.bookcase-stage-viewport {
+  width: 100%;
+  position: relative;
+  overflow: visible;
+}
+
+.bookcase-stage {
+  width: 980px;
+  transform-origin: top left;
+  position: relative;
+}
+
+/* Lock canonical desktop metrics inside .bookcase-stage across all viewport sizes */
+.bookcase-stage .wooden-bookcase {
+  padding: 0 20px 0 20px !important;
+  border-width: 3px !important;
+  box-shadow:
+    inset 4px 0 0 rgba(255, 255, 255, 0.16),
+    inset -4px 0 0 rgba(45, 34, 24, 0.18),
+    7px 7px 0px #2d2218 !important;
+}
+
+.bookcase-stage .bookcase-crown {
+  height: 24px !important;
+  margin: 0 -20px !important;
+}
+
+.bookcase-stage .bookcase-bay {
+  height: 318px !important;
+  max-height: 318px !important;
+  padding: 8px 10px 20px 10px !important;
+  gap: 4px !important;
+}
+
+.bookcase-stage .bookcase-bay::after {
+  height: 38px !important;
+}
+
+.bookcase-stage .sketch-shelf {
+  height: 24px !important;
+}
+
+.bookcase-stage .stack-top-spines,
+.bookcase-stage .stack-layer {
+  width: 168px !important;
+}
+
+.bookcase-stage .stack-layer {
+  height: 33px !important;
+}
+
+.bookcase-stage .bella-top-cat {
+  width: 112px !important;
+  height: 112px !important;
+  margin-bottom: -14px !important;
+}
+
+.bookcase-stage .cozy-cat-container {
+  margin-top: -44px !important;
+  margin-bottom: -12px !important;
+}
+
+.bookcase-stage .shelf-weighted-decor.is-tall-plant {
+  margin: 0 -16px !important;
+}
+
 /* Handcrafted SVG/CSS Wooden Bookcase Frame & Shelves */
 .wooden-bookcase {
   position: relative;

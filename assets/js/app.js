@@ -550,14 +550,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         let resizeTimer = null;
         let lastContainerWidth = shelvesContainer ? shelvesContainer.clientWidth : window.innerWidth;
         window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => {
-                const curW = shelvesContainer ? shelvesContainer.clientWidth : window.innerWidth;
-                if (Math.abs(curW - lastContainerWidth) >= 8 && state.books.length > 0) {
-                    lastContainerWidth = curW;
-                    renderShelves();
-                }
-            }, 150);
+            updateBookcaseStageScale();
         });
 
         // Search
@@ -1464,45 +1457,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Returns proportional layout metrics for Phone (<640px), Tablet (640-1023px), and Desktop (>=1024px)
+    const STAGE_WIDTH = 980;
+
+    function getBookcaseScale(el) {
+        const bc = el || document.querySelector('.wooden-bookcase');
+        if (!bc || !bc.offsetWidth) return 1;
+        const r = bc.getBoundingClientRect();
+        return r.width > 0 ? (r.width / bc.offsetWidth) : 1;
+    }
+
+    function updateBookcaseStageScale() {
+        const vp = document.querySelector('.bookcase-stage-viewport');
+        const stage = document.querySelector('.bookcase-stage');
+        if (!vp || !stage) return;
+        const availW = vp.clientWidth || window.innerWidth || STAGE_WIDTH;
+        const scale = Math.min(1, availW / STAGE_WIDTH);
+        stage.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : 'none';
+        stage.style.marginLeft = availW > STAGE_WIDTH ? `${Math.round((availW - STAGE_WIDTH) / 2)}px` : '0px';
+        vp.style.height = `${Math.ceil(stage.offsetHeight * scale)}px`;
+    }
+
     function getViewportShelfMetrics() {
-        const vw = window.innerWidth || 1024;
-        if (vw < 640) {
-            return {
-                mode: 'mobile',
-                gap: 3,
-                stackWidth: 136, // 132px stack layer + 4px margin
-                maxStackToBorder: 7,
-                frontWidth: 112,
-                leaningExtra: 18,
-                wallPadding: 34, // 2*11px bookcase walls + 2*6px bay padding
-                minWidthBase: 44,
-                widthRange: 11,  // 44px to 54px spine width on phones
-                minHeightBase: 178,
-                heightRange: 26, // 178px to 203px spine height on phones (bay is 236px)
-                maxTopSpineBaseH: 222,
-                stackLayerPitch: 29,
-                topSpineMinW: 38,
-                topSpineMaxW: 42
-            };
-        } else if (vw < 1024) {
-            return {
-                mode: 'tablet',
-                gap: 4,
-                stackWidth: 156, // 152px stack layer + 4px margin
-                maxStackToBorder: 8,
-                frontWidth: 128,
-                leaningExtra: 22,
-                wallPadding: 52,
-                minWidthBase: 50,
-                widthRange: 13,  // 50px to 62px spine width on tablets
-                minHeightBase: 204,
-                heightRange: 29, // 204px to 232px spine height on tablets (bay is 268px)
-                maxTopSpineBaseH: 252,
-                stackLayerPitch: 32,
-                topSpineMinW: 44,
-                topSpineMaxW: 48
-            };
-        }
+        // Option A: Always use canonical stage metrics so books & decor stay 100% locked across all screens and zoom levels
         return {
             mode: 'desktop',
             gap: 4,
@@ -1510,7 +1486,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             maxStackToBorder: MAX_STACK_TO_BORDER,
             frontWidth: 140,
             leaningExtra: 26,
-            wallPadding: 56,
+            wallPadding: 66,
             minWidthBase: 56,
             widthRange: 15,  // 56px to 70px natural spine width
             minHeightBase: 222,
@@ -1662,10 +1638,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderShelves() {
         shelvesContainer.innerHTML = '';
 
-        // Measure the real interior width of the wooden bookcase bay
+        // Canonical fixed-width stage so books & decor never reflow or shift across screens/zoom
         const vm = getViewportShelfMetrics();
-        const containerWidth = shelvesContainer.clientWidth || window.innerWidth || 1024;
-        const bayInnerWidth = Math.max(250, containerWidth - vm.wallPadding);
+        const bayInnerWidth = STAGE_WIDTH - vm.wallPadding;
+
+        const viewport = document.createElement('div');
+        viewport.className = 'bookcase-stage-viewport';
+        const stage = document.createElement('div');
+        stage.className = 'bookcase-stage';
+        viewport.appendChild(stage);
+        shelvesContainer.appendChild(viewport);
 
         const packedShelves = packBooksIntoShelves(state.books, bayInnerWidth);
         // Always show one extra empty wooden shelf below the books for breathing room & decor
@@ -1737,7 +1719,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 cozyCat.title = `${nextCat.label} (click to switch cat/pose)`;
             });
         }
-        shelvesContainer.appendChild(topHeader);
+        stage.appendChild(topHeader);
         startTopCatPose(currentCat);
 
         // Outer Wooden Bookcase Frame with selected wood stain
@@ -1862,10 +1844,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         plinth.className = 'bookcase-plinth';
         bookcase.appendChild(plinth);
 
-        shelvesContainer.appendChild(bookcase);
+        stage.appendChild(bookcase);
         if (ENABLE_COZY_PLANTS) {
             renderPlacedPlants(bookcase);
         }
+        updateBookcaseStageScale();
+        requestAnimationFrame(updateBookcaseStageScale);
     }
 
     // --- Cozy Houseplants Greenhouse & Drag-and-Drop Shelf Decorator ---
@@ -1931,6 +1915,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const shelfIdx = Number(targetBay.dataset.shelfIdx) || 0;
         const bayRect = targetBay.getBoundingClientRect();
+        const scale = getBookcaseScale(bookcaseEl);
         const bookEls = Array.from(targetBay.querySelectorAll('[data-book-slot-idx]'));
 
         let slotIndex = 0;
@@ -1942,10 +1927,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const center = r.left + r.width / 2;
                 if (clientX > center) {
                     slotIndex = i + 1;
-                    indicatorX = (r.right - bayRect.left) + 2;
+                    indicatorX = ((r.right - bayRect.left) / scale) + 2;
                 } else {
                     if (i === 0) {
-                        indicatorX = Math.max(8, (r.left - bayRect.left) - 2);
+                        indicatorX = Math.max(8, ((r.left - bayRect.left) / scale) - 2);
                     }
                     break;
                 }
@@ -2219,12 +2204,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             stackGroups.forEach((sg, gIdx) => {
                 if (sg.querySelector('.stack-top-spines')) return;
+                const scale = getBookcaseScale(bookcaseEl);
                 const sgRect = sg.getBoundingClientRect();
-                const headroom = sgRect.top - bayRect.top;
+                const headroom = (sgRect.top - bayRect.top) / scale;
                 if (headroom >= 66) {
-                    const centerPx = (sgRect.left + sgRect.width / 2) - bcRect.left - 32;
+                    const centerPx = (sgRect.left + sgRect.width / 2) - bcRect.left - (32 * scale);
                     const xPercent = Math.max(2, Math.min(90, (centerPx / bcRect.width) * 100));
-                    const surfaceY = Math.round((sgRect.top - bcRect.top) + 4);
+                    const surfaceY = Math.round(((sgRect.top - bcRect.top) / scale) + 4);
                     spots.push({
                         spotId: `stack-${sIdx}-${gIdx}`,
                         category: 'stack',
@@ -2239,8 +2225,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             // 3. Open Shelf Nook on each shelf plank (right after the last book/bookend)
             const plank = planks[sIdx];
             if (plank) {
+                const scale = getBookcaseScale(bookcaseEl);
                 const pRect = plank.getBoundingClientRect();
-                const plankSurfaceY = Math.round((pRect.top - bcRect.top) + 6);
+                const plankSurfaceY = Math.round(((pRect.top - bcRect.top) / scale) + 6);
 
                 let maxBookRightPx = 24;
                 Array.from(bay.children).forEach((child) => {
@@ -2420,11 +2407,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             return 10 - size;
         }
 
+        const scale = getBookcaseScale(bookcaseEl);
         // 2. Any wooden shelf plank (.sketch-shelf)
         const planks = bookcaseEl.querySelectorAll('.sketch-shelf');
         for (const plank of planks) {
             const pRect = plank.getBoundingClientRect();
-            const plankSurfaceY = (pRect.top - bookcaseRect.top) + 6;
+            const plankSurfaceY = ((pRect.top - bookcaseRect.top) / scale) + 6;
             if (Math.abs(plantBottomY - plankSurfaceY) <= SNAP_THRESHOLD) {
                 return Math.round(plankSurfaceY - size);
             }
@@ -2435,7 +2423,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         for (const sg of stackGroups) {
             const sgRect = sg.getBoundingClientRect();
             if (plantCenterX >= sgRect.left - 12 && plantCenterX <= sgRect.right + 12) {
-                const stackTopY = (sgRect.top - bookcaseRect.top) + 4;
+                const stackTopY = ((sgRect.top - bookcaseRect.top) / scale) + 4;
                 if (Math.abs(plantBottomY - stackTopY) <= SNAP_THRESHOLD) {
                     return Math.round(stackTopY - size);
                 }
@@ -2504,6 +2492,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             Object.assign(p, computePlantAnchor(bookcaseEl, p.xPercent || 0, p.yPx || 0, size));
         }
 
+        const scale = getBookcaseScale(bookcaseEl);
         const offset = p.anchorOffsetY || 0;
         if (p.anchorType === 'shelftop') {
             return Math.round(10 + offset - size);
@@ -2518,7 +2507,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const sg = sgs[p.anchorStackIdx ?? 0];
             if (sg) {
                 const sgRect = sg.getBoundingClientRect();
-                return Math.round((sgRect.top - bcRect.top) + 4 + offset - size);
+                return Math.round(((sgRect.top - bcRect.top) / scale) + 4 + offset - size);
             }
         }
 
@@ -2526,12 +2515,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (planks.length > 0) {
                 const plank = planks[Math.min(p.anchorShelfIdx ?? 0, planks.length - 1)];
                 const pRect = plank.getBoundingClientRect();
-                return Math.round((pRect.top - bcRect.top) + 6 + offset - size);
+                return Math.round(((pRect.top - bcRect.top) / scale) + 6 + offset - size);
             }
         }
 
         if (p.anchorType === 'free' && typeof p.anchorRatioY === 'number') {
-            return Math.round(p.anchorRatioY * bcRect.height);
+            return Math.round(p.anchorRatioY * (bcRect.height / scale));
         }
 
         return Math.round(p.yPx || 0);
@@ -3301,9 +3290,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (!hasMoved) return;
 
                     const freshBcRect = bookcaseEl.getBoundingClientRect();
+                    const scale = getBookcaseScale(bookcaseEl);
                     const rawX = moveEv.clientX - freshBcRect.left - offsetX;
                     const xPercent = Math.max(-2, Math.min(94, (rawX / freshBcRect.width) * 100));
-                    const rawYPx = moveEv.clientY - freshBcRect.top - offsetY;
+                    const rawYPx = (moveEv.clientY - freshBcRect.top - offsetY) / scale;
                     const snappedY = snapPlantPosition(bookcaseEl, xPercent, rawYPx, curSize);
 
                     p.xPercent = Number(xPercent.toFixed(2));
