@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=4.1">
+    <link rel="stylesheet" href="assets/css/style.css?v=4.2">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -123,6 +123,9 @@
                     </span>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <button id="btnLockDecor" type="button" class="hand-btn hand-btn-sm bg-[#fffdf7] text-xs font-bold px-3 py-1" title="Lock decor so pop-ups and dragging stay off while browsing">
+                        Lock Decor
+                    </button>
                     <button id="btnClearPlants" class="hand-btn hand-btn-sm bg-[#fffdf7] text-xs font-bold px-3 py-1" title="Remove all decorations from the shelf">
                         Clear All
                     </button>
@@ -612,7 +615,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=4.5"></script>
+    <script src="assets/js/app.js?v=4.6"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

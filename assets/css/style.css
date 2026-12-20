@@ -1747,6 +1747,27 @@ body {
   pointer-events: none !important;
 }
 
+/* Decor Lock mode: hide all decor pop-up bars and stop accidental drags */
+body.decor-locked .placed-plant {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
+body.decor-locked .shelf-weighted-decor {
+  cursor: default !important;
+}
+
+body.decor-locked .placed-plant .plant-action-bar,
+body.decor-locked .shelf-weighted-decor .plant-action-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+body.decor-locked .placed-plant.is-active {
+  filter: none !important;
+}
+
 .plant-growth-badge {
   font-size: 10px;
   font-weight: 800;

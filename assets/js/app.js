@@ -407,6 +407,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         catPose: localStorage.getItem('cozy_cat_pose') || 'marmi-sleep',
         placedPlants: loadInitialPlants(),
         weightedDecor: loadWeightedDecor(),
+        decorLocked: localStorage.getItem('cozy_decor_locked') === '1',
         activeDecorCategory: 'all'
     };
 
@@ -2107,12 +2108,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             }, 450);
         });
         wrap.addEventListener('click', (e) => {
-            if (justDragged || e.target.closest('.plant-action-bar')) return;
+            if (state.decorLocked || justDragged || e.target.closest('.plant-action-bar')) return;
             e.stopPropagation();
             wrap.classList.toggle('is-active');
         });
 
         wrap.addEventListener('pointerdown', (e) => {
+            if (state.decorLocked) return;
             if (e.target.closest('.plant-action-bar')) return;
             if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -2633,9 +2635,45 @@ document.addEventListener('DOMContentLoaded', async () => {
         const trayDrawer = document.getElementById('plantTrayDrawer');
         const catalogGrid = document.getElementById('plantCatalogGrid');
         const btnCloseTray = document.getElementById('btnClosePlantTray');
+        const btnLockDecor = document.getElementById('btnLockDecor');
         const btnClearPlants = document.getElementById('btnClearPlants');
 
+        const applyDecorLockUI = () => {
+            document.body.classList.toggle('decor-locked', Boolean(state.decorLocked));
+            if (btnLockDecor) {
+                btnLockDecor.textContent = state.decorLocked ? 'Decor Locked' : 'Lock Decor';
+                btnLockDecor.style.backgroundColor = state.decorLocked ? '#f2cc8f' : '#fffdf7';
+                btnLockDecor.title = state.decorLocked
+                    ? 'Unlock decor to edit, drag, or show pop-up controls again'
+                    : 'Lock decor so pop-ups and dragging stay off while browsing';
+            }
+        };
+
+        applyDecorLockUI();
         updatePlantButtonUI();
+
+        if (btnLockDecor) {
+            btnLockDecor.addEventListener('click', () => {
+                state.decorLocked = !state.decorLocked;
+                try {
+                    localStorage.setItem('cozy_decor_locked', state.decorLocked ? '1' : '0');
+                } catch (e) {}
+                if (state.decorLocked) {
+                    state.activePlantId = null;
+                    document.querySelectorAll('.placed-plant.is-active, .shelf-weighted-decor.is-active').forEach(el => {
+                        el.classList.remove('is-active');
+                    });
+                }
+                applyDecorLockUI();
+                if (window.SoundFx) window.SoundFx.play(state.decorLocked ? 'toggle' : 'pop');
+                showToast(
+                    state.decorLocked
+                        ? 'Decor locked — pop-ups and dragging are off while browsing.'
+                        : 'Decor unlocked — you can move and edit items again.',
+                    'success'
+                );
+            });
+        }
 
         const refreshMarkers = () => {
             const bc = document.querySelector('.wooden-bookcase');
@@ -3432,6 +3470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // Dragging placed plant around the bookcase (or click to pin toolbar open)
             wrap.addEventListener('pointerdown', (e) => {
+                if (state.decorLocked) return;
                 if (e.target.closest('.plant-ctrl-btn')) return;
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
                 e.preventDefault();
