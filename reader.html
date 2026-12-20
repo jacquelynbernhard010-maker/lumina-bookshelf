@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/index.css">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/700.css">
-    <link rel="stylesheet" href="assets/css/reader.css?v=3.0">
+    <link rel="stylesheet" href="assets/css/reader.css?v=3.1">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -89,62 +89,71 @@
                         <span id="sidebarBookmarkIcon"><img src="assets/images/icons/star.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
                         <span id="sidebarBookmarkText">Bookmark Current Page</span>
                     </button>
-                    <button class="sidebar-action-btn col-span-2 flex items-center justify-center gap-2" id="btnSidebarDownload">
-                        <img src="assets/images/icons/inventory_bag.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
-                        <span>Download EPUB File</span>
-                    </button>
                 </div>
 
-                <!-- Theme, Typography & Brightness (inside paw drawer) -->
-                <details class="sidebar-appearance-details mt-3">
-                    <summary class="sidebar-section-title cursor-pointer select-none py-1">
+                <!-- Theme, Font, Spacing & Paragraph (always visible in left panel) -->
+                <div class="sidebar-appearance-panel mt-3 space-y-3">
+                    <div class="sidebar-section-title">
                         <span>Aa APPEARANCE &amp; FONT</span>
-                        <span class="text-[11px] text-[#8c7b6f] font-normal">Theme, size &amp; warmth</span>
-                    </summary>
-                    <div class="pt-2 space-y-3">
-                        <div class="menu-section">
-                            <label>READING THEME</label>
-                            <div class="theme-picker">
-                                <button class="theme-choice btn-theme-light" data-theme="theme-light">Light</button>
-                                <button class="theme-choice btn-theme-sepia active" data-theme="theme-sepia">Paper</button>
-                                <button class="theme-choice btn-theme-dark" data-theme="theme-dark">Dusk</button>
-                                <button class="theme-choice btn-theme-black" data-theme="theme-black">Night</button>
-                            </div>
+                    </div>
+                    <div class="menu-section">
+                        <label>READING THEME</label>
+                        <div class="theme-picker">
+                            <button class="theme-choice btn-theme-light" data-theme="theme-light">Light</button>
+                            <button class="theme-choice btn-theme-sepia active" data-theme="theme-sepia">Paper</button>
+                            <button class="theme-choice btn-theme-dark" data-theme="theme-dark">Dusk</button>
+                            <button class="theme-choice btn-theme-black" data-theme="theme-black">Night</button>
                         </div>
-                        <div class="menu-section">
-                            <label>TEXT SIZE</label>
-                            <div class="font-size-controls">
-                                <button class="btn-size" id="btnFontDec">-</button>
-                                <span id="fontSizeDisplay">105%</span>
-                                <button class="btn-size" id="btnFontInc">+</button>
-                            </div>
+                    </div>
+                    <div class="menu-section">
+                        <label>TEXT SIZE</label>
+                        <div class="font-size-controls">
+                            <button class="btn-size" id="btnFontDec">-</button>
+                            <span id="fontSizeDisplay">105%</span>
+                            <button class="btn-size" id="btnFontInc">+</button>
                         </div>
-                        <div class="menu-section">
-                            <label>BRIGHTNESS &amp; WARMTH</label>
-                            <div class="space-y-2 text-xs">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-semibold opacity-80">Bright</span>
-                                    <input type="range" id="brightnessSlider" min="45" max="100" value="100" class="w-32 accent-[#e07a5f]">
-                                    <span id="brightnessDisplay" class="w-9 text-right font-bold">100%</span>
-                                </div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-semibold opacity-80">Warm</span>
-                                    <input type="range" id="warmthSlider" min="0" max="60" value="0" class="w-32 accent-[#e07a5f]">
-                                    <span id="warmthDisplay" class="w-9 text-right font-bold">0%</span>
-                                </div>
-                            </div>
+                    </div>
+                    <div class="menu-section">
+                        <label>LINE SPACING</label>
+                        <div class="sidebar-chip-row">
+                            <button type="button" class="sidebar-chip-btn spacing-btn" data-spacing="1.45">Compact</button>
+                            <button type="button" class="sidebar-chip-btn spacing-btn active" data-spacing="1.65">Normal</button>
+                            <button type="button" class="sidebar-chip-btn spacing-btn" data-spacing="1.95">Relaxed</button>
                         </div>
-                        <div class="menu-section">
-                            <label>TYPOGRAPHY</label>
-                            <div class="font-family-controls">
-                                <button class="font-btn active" data-font="'Lora', Georgia, serif" style="font-family: 'Lora', Georgia, serif;">Lora</button>
-                                <button class="font-btn" data-font="'Merriweather', serif" style="font-family: 'Merriweather', serif;">Classic</button>
-                                <button class="font-btn" data-font="'Patrick Hand', cursive" style="font-family: 'Patrick Hand', cursive;">Handwritten</button>
-                                <button class="font-btn" data-font="'OpenDyslexic', sans-serif" style="font-family: 'OpenDyslexic', sans-serif;">Dyslexic</button>
+                    </div>
+                    <div class="menu-section">
+                        <label>PARAGRAPH ALIGN</label>
+                        <div class="sidebar-chip-row">
+                            <button type="button" class="sidebar-chip-btn align-btn active" data-align="left">Left</button>
+                            <button type="button" class="sidebar-chip-btn align-btn" data-align="justify">Justify</button>
+                            <button type="button" class="sidebar-chip-btn align-btn" data-align="center">Center</button>
+                        </div>
+                    </div>
+                    <div class="menu-section">
+                        <label>BRIGHTNESS &amp; WARMTH</label>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-semibold opacity-80">Bright</span>
+                                <input type="range" id="brightnessSlider" min="45" max="100" value="100" class="w-32 accent-[#e07a5f]">
+                                <span id="brightnessDisplay" class="w-9 text-right font-bold">100%</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-semibold opacity-80">Warm</span>
+                                <input type="range" id="warmthSlider" min="0" max="60" value="0" class="w-32 accent-[#e07a5f]">
+                                <span id="warmthDisplay" class="w-9 text-right font-bold">0%</span>
                             </div>
                         </div>
                     </div>
-                </details>
+                    <div class="menu-section">
+                        <label>TYPOGRAPHY</label>
+                        <div class="font-family-controls">
+                            <button class="font-btn active" data-font="'Lora', Georgia, serif" style="font-family: 'Lora', Georgia, serif;">Lora</button>
+                            <button class="font-btn" data-font="'Merriweather', serif" style="font-family: 'Merriweather', serif;">Classic</button>
+                            <button class="font-btn" data-font="'Patrick Hand', cursive" style="font-family: 'Patrick Hand', cursive;">Handwritten</button>
+                            <button class="font-btn" data-font="'OpenDyslexic', sans-serif" style="font-family: 'OpenDyslexic', sans-serif;">Dyslexic</button>
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <!-- Navigation Tabs (Chapters, Bookmarks, Notes, Search) -->
@@ -216,7 +225,7 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- First-Time Tap-Zone Hint -->
-    <div id="tapZoneHint" class="tap-zone-hint hidden">‹ Prev &nbsp;|&nbsp; Tap center: Zen &nbsp;|&nbsp; Next ›</div>
+    <div id="tapZoneHint" class="tap-zone-hint hidden">‹ Prev &nbsp;|&nbsp; Tap paw: Menu &nbsp;|&nbsp; Next ›</div>
 
     <!-- Floating Text Selection Popover (Highlights & Notes) -->
     <div id="selectionPopover" class="selection-popover hidden">
@@ -239,7 +248,7 @@
     <script src="assets/js/mobi_parser.js?v=2.4"></script>
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/reader.js?v=2.7"></script>
+    <script src="assets/js/reader.js?v=2.8"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

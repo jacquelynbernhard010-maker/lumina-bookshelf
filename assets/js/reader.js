@@ -55,6 +55,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fontSizeDisplay = document.getElementById('fontSizeDisplay');
     const themeChoices = document.querySelectorAll('.theme-choice');
     const fontButtons = document.querySelectorAll('.font-btn');
+    const spacingButtons = document.querySelectorAll('.spacing-btn');
+    const alignButtons = document.querySelectorAll('.align-btn');
 
     // Fullscreen & Zen View Elements
     const btnFullscreen = document.getElementById('btnFullscreen');
@@ -88,6 +90,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let currentFontSize = parseInt(localStorage.getItem('cozy_reader_font_size') || '105', 10);
     let currentTheme = localStorage.getItem('cozy_reader_theme') || 'theme-sepia';
     let currentFontFamily = localStorage.getItem('cozy_reader_font') || "'Lora', Georgia, serif";
+    let currentLineHeight = localStorage.getItem('cozy_reader_line_height') || '1.65';
+    let currentTextAlign = localStorage.getItem('cozy_reader_align') || 'left';
 
     document.body.className = currentTheme;
     document.documentElement.style.setProperty('--reader-font', currentFontFamily);
@@ -99,6 +103,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     fontButtons.forEach(b => {
         b.classList.toggle('active', b.dataset.font === currentFontFamily);
+    });
+    spacingButtons.forEach(b => {
+        b.classList.toggle('active', b.dataset.spacing === currentLineHeight);
+    });
+    alignButtons.forEach(b => {
+        b.classList.toggle('active', b.dataset.align === currentTextAlign);
     });
 
     // Wire drawer open/close immediately so Menu & paw tab always respond right away
@@ -252,7 +262,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 color: ${theme.text} !important;
                 font-family: ${fontFamily} !important;
                 font-size: 1rem !important;
-                line-height: ${isDyslexic ? '1.85' : '1.65'} !important;
+                line-height: ${isDyslexic ? Math.max(1.85, parseFloat(currentLineHeight)) : currentLineHeight} !important;
+                text-align: ${currentTextAlign} !important;
                 ${isDyslexic ? 'letter-spacing: 0.04em !important; word-spacing: 0.08em !important;' : ''}
                 -webkit-font-smoothing: antialiased !important;
                 -moz-osx-font-smoothing: grayscale !important;
@@ -287,7 +298,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             p {
-                line-height: ${isDyslexic ? '1.85' : '1.65'} !important;
+                line-height: ${isDyslexic ? Math.max(1.85, parseFloat(currentLineHeight)) : currentLineHeight} !important;
+                text-align: ${currentTextAlign} !important;
                 margin-bottom: 0.9em !important;
             }
 
@@ -1481,6 +1493,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
+    spacingButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentLineHeight = btn.dataset.spacing || '1.65';
+            localStorage.setItem('cozy_reader_line_height', currentLineHeight);
+            spacingButtons.forEach(b => b.classList.toggle('active', b === btn));
+            applyCurrentTheme();
+        });
+    });
+
+    alignButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentTextAlign = btn.dataset.align || 'left';
+            localStorage.setItem('cozy_reader_align', currentTextAlign);
+            alignButtons.forEach(b => b.classList.toggle('active', b === btn));
+            applyCurrentTheme();
+        });
+    });
+
     if (btnFontInc) {
         btnFontInc.addEventListener('click', () => {
             if (currentFontSize < 180) {
@@ -1657,12 +1687,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         pendingSelection = null;
     };
 
+    const HIGHLIGHT_STYLES = {
+        yellow: { fill: '#fde047', 'fill-opacity': '0.42', 'mix-blend-mode': 'multiply' },
+        mint:   { fill: '#6ee7b7', 'fill-opacity': '0.45', 'mix-blend-mode': 'multiply' },
+        rose:   { fill: '#fda4af', 'fill-opacity': '0.48', 'mix-blend-mode': 'multiply' }
+    };
+
     window.__applySavedEpubHighlights = function () {
         if (!rendition || !book || !Array.isArray(book.highlights)) return;
         for (const h of book.highlights) {
             if (h.cfi) {
+                const c = HIGHLIGHT_STYLES[h.color] ? h.color : 'yellow';
                 try {
-                    rendition.annotations.add('highlight', h.cfi, { id: h.id }, null, `hl-${h.color || 'yellow'}`);
+                    rendition.annotations.add('highlight', h.cfi, { id: h.id }, null, `hl-${c}`, HIGHLIGHT_STYLES[c]);
                 } catch (e) {}
             }
         }
@@ -1701,8 +1738,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             book.highlights = book.highlights || [];
             book.highlights.push(saved);
             if (rendition) {
+                const c = HIGHLIGHT_STYLES[color] ? color : 'yellow';
                 try {
-                    rendition.annotations.add('highlight', cfi, { id: saved.id }, null, `hl-${color}`);
+                    rendition.annotations.add('highlight', cfi, { id: saved.id }, null, `hl-${c}`, HIGHLIGHT_STYLES[c]);
                 } catch (e) {}
             }
             renderHighlightsList();
