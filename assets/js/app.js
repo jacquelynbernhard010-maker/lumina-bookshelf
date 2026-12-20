@@ -1358,9 +1358,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function fetchBooks() {
         state.books = await window.storageEngine.getBooks(state.activeShelf, state.searchQuery);
-        totalBooksCount.innerText = (await window.storageEngine.getBooks('all')).length;
+        const allBooks = await window.storageEngine.getBooks('all');
+        totalBooksCount.innerText = allBooks.length;
+        const hasAnyDecor = (state.placedPlants && state.placedPlants.length > 0) || (state.weightedDecor && state.weightedDecor.length > 0);
 
-        if (state.books.length === 0) {
+        if (state.books.length === 0 && allBooks.length === 0 && !hasAnyDecor) {
             shelvesContainer.innerHTML = '';
             emptyState.classList.remove('hidden');
             const cr = document.getElementById('continueReadingBar');
@@ -1867,6 +1869,41 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (ENABLE_COZY_PLANTS) {
             renderPlacedPlants(bookcase);
         }
+
+        // Portal book title tooltip rendered directly on .wooden-bookcase (z-index: 120) so it always floats in front of decor without raising .bookcase-bay's opaque background
+        const floatingTooltip = document.createElement('div');
+        floatingTooltip.className = 'floating-book-tooltip';
+        bookcase.appendChild(floatingTooltip);
+
+        let activeBookHoverEl = null;
+        bookcase.addEventListener('pointerover', (e) => {
+            const bookEl = e.target.closest('.stack-layer, .doodle-book');
+            if (!bookEl || !bookcase.contains(bookEl)) return;
+            if (activeBookHoverEl === bookEl) return;
+            const tipSource = bookEl.querySelector(':scope > .hover-tooltip') || bookEl.querySelector('.hover-tooltip');
+            const label = tipSource ? tipSource.textContent.trim() : '';
+            if (!label) return;
+            activeBookHoverEl = bookEl;
+            const scale = getBookcaseScale(bookcase);
+            const bcRect = bookcase.getBoundingClientRect();
+            const bRect = bookEl.getBoundingClientRect();
+            const x = ((bRect.left + bRect.width / 2) - bcRect.left) / scale;
+            const liftOffset = bookEl.classList.contains('doodle-book') ? 24 : 8;
+            const y = ((bRect.top - bcRect.top) / scale) - liftOffset;
+            floatingTooltip.textContent = label;
+            floatingTooltip.style.left = `${Math.round(x)}px`;
+            floatingTooltip.style.top = `${Math.round(y)}px`;
+            floatingTooltip.classList.add('is-visible');
+        });
+
+        bookcase.addEventListener('pointerout', (e) => {
+            if (!activeBookHoverEl) return;
+            const related = e.relatedTarget;
+            if (related && activeBookHoverEl.contains(related)) return;
+            activeBookHoverEl = null;
+            floatingTooltip.classList.remove('is-visible');
+        });
+
         updateBookcaseStageScale();
         requestAnimationFrame(updateBookcaseStageScale);
     }
