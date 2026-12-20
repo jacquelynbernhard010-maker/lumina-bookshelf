@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/index.css">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/700.css">
-    <link rel="stylesheet" href="assets/css/reader.css?v=2.9">
+    <link rel="stylesheet" href="assets/css/reader.css?v=3.0">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -23,137 +23,35 @@
 </head>
 <body class="theme-sepia" id="readerBody">
     
-    <!-- Reader Top Navigation -->
-    <header class="reader-header" id="readerHeader">
-        <div class="nav-left">
-            <a href="index.html" class="hand-nav-btn flex items-center gap-1.5" title="Return to Wooden Shelves">
-                <img src="assets/images/ui/arrow_wood_left.png" alt="" class="w-3.5 h-2 pixel-art-img">
-                <span>Shelf</span>
-            </a>
-            <button class="hand-nav-btn inline-flex items-center gap-1.5" id="btnToggleDrawer" title="Reading Menu, Modes & Contents">
-                <img src="assets/images/ui/cat_paw.png" alt="" class="w-4 h-4 pixel-art-img">
-                <span>Menu</span>
-                <span id="headerBookmarkBadge" class="hidden text-xs bg-[#e07a5f] text-white px-1.5 py-0.2 rounded-full font-bold">0</span>
-            </button>
-            <div class="book-meta hidden lg:block">
-                <h1 class="book-title" id="bookTitle">Loading Book...</h1>
-                <span class="book-author" id="bookAuthor">...</span>
-            </div>
-        </div>
-
-        <!-- Center: Chapter Title on Mobile/Tablet -->
-        <div class="nav-center">
-            <div class="mobile-center-title lg:hidden" id="mobileCenterTitle">
-                ...
-            </div>
-        </div>
-
-        <div class="nav-right">
-            <!-- Bookmark Button -->
-            <button class="hand-nav-btn flex items-center gap-1.5" id="btnAddBookmark" title="Bookmark current page">
-                <span id="bookmarkIcon"><img src="assets/images/icons/star.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
-                <span id="bookmarkText">Bookmark</span>
-            </button>
-
-            <!-- Appearance Settings Menu -->
-            <div class="dropdown-wrapper">
-                <button class="hand-nav-btn" id="btnAppearance" title="Appearance Settings">
-                    Aa Font
-                </button>
-                <div class="appearance-menu" id="appearanceMenu">
-                    <div class="menu-section">
-                        <label>READING THEME</label>
-                        <div class="theme-picker">
-                            <button class="theme-choice btn-theme-light" data-theme="theme-light">Light</button>
-                            <button class="theme-choice btn-theme-sepia active" data-theme="theme-sepia">Paper</button>
-                            <button class="theme-choice btn-theme-dark" data-theme="theme-dark">Dusk</button>
-                            <button class="theme-choice btn-theme-black" data-theme="theme-black">Night</button>
-                        </div>
-                    </div>
-
-                    <div class="menu-section">
-                        <label>TEXT SIZE</label>
-                        <div class="font-size-controls">
-                            <button class="btn-size" id="btnFontDec">-</button>
-                            <span id="fontSizeDisplay">105%</span>
-                            <button class="btn-size" id="btnFontInc">+</button>
-                        </div>
-                    </div>
-
-                    <div class="menu-section">
-                        <label>BRIGHTNESS &amp; WARMTH</label>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-semibold opacity-80">Bright</span>
-                                <input type="range" id="brightnessSlider" min="45" max="100" value="100" class="w-32 accent-[#e07a5f]">
-                                <span id="brightnessDisplay" class="w-9 text-right font-bold">100%</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-semibold opacity-80">Warm</span>
-                                <input type="range" id="warmthSlider" min="0" max="60" value="0" class="w-32 accent-[#e07a5f]">
-                                <span id="warmthDisplay" class="w-9 text-right font-bold">0%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="menu-section">
-                        <label>TYPOGRAPHY</label>
-                        <div class="font-family-controls">
-                            <button class="font-btn active" data-font="'Lora', Georgia, serif" style="font-family: 'Lora', Georgia, serif;">Lora</button>
-                            <button class="font-btn" data-font="'Merriweather', serif" style="font-family: 'Merriweather', serif;">Classic</button>
-                            <button class="font-btn" data-font="'Patrick Hand', cursive" style="font-family: 'Patrick Hand', cursive;">Handwritten</button>
-                            <button class="font-btn" data-font="'OpenDyslexic', sans-serif" style="font-family: 'OpenDyslexic', sans-serif;">Dyslexic</button>
-                        </div>
-                    </div>
-
-                    <div class="menu-section pt-1 border-t border-[var(--border-chrome)]">
-                        <label>VIEW CONTROLS</label>
-                        <div class="flex flex-col gap-1.5">
-                            <button type="button" class="hand-nav-btn w-full justify-center text-center flex items-center gap-2" id="btnMenuFullscreen">
-                                <img src="assets/images/icons/settings.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
-                                <span>Toggle Full Screen (F)</span>
-                            </button>
-                            <button type="button" class="hand-nav-btn w-full justify-center text-center flex items-center gap-2" id="btnMenuZen">
-                                <img src="assets/images/icons/moon.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
-                                <span>Distraction-Free (Z)</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </header>
-
-    <!-- Reader Main Stage -->
+    <!-- Reader Main Stage (Full-screen by default — just the paw tab on the side) -->
     <div class="reader-stage" id="readerStage">
-        <!-- Tactile Pull Tab for Mobile/Tablet Side Panel -->
-        <button class="reader-pull-tab lg:hidden flex items-center justify-center" id="btnReaderPullTab" title="Open Reading Panel">
+        <!-- Tactile Paw Pull Tab (Always visible on desktop, tablet & mobile) -->
+        <button class="reader-pull-tab flex items-center justify-center" id="btnReaderPullTab" title="Open Reading Menu">
             <span id="readerPullTabIcon" class="flex items-center justify-center">
-                <img src="assets/images/ui/cat_paw.png" alt="" class="w-4 h-4 pixel-art-img select-none">
+                <img src="assets/images/ui/cat_paw.png" alt="Menu" class="w-4 h-4 pixel-art-img select-none">
             </span>
         </button>
 
         <!-- Backdrop overlay for slide-out drawer -->
         <div class="reader-drawer-backdrop" id="readerDrawerBackdrop"></div>
 
-        <!-- Floating Zen / Distraction-Free Toggle Pill -->
-        <button id="btnFloatingZen" class="floating-zen-btn flex items-center gap-1.5" title="Toggle distraction-free view (Z)">
-            <span id="zenIcon"><img src="assets/images/icons/moon.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
-            <span id="zenText">Zen View</span>
-        </button>
-
         <!-- Visual Bookmark Ribbon on Page Corner -->
         <div id="pageBookmarkRibbon" class="page-corner-ribbon" title="Click to bookmark this page"></div>
         
-        <!-- Slide-out Reader Side Panel (Modes, Quick Actions, Chapters & Bookmarks) -->
+        <!-- Slide-out Reader Side Panel (Shelf, Book Info, Modes, Appearance, Chapters & Bookmarks) -->
         <aside class="toc-sidebar" id="tocSidebar">
             <div class="toc-header">
-                <div class="flex items-center gap-2">
-                    <img src="assets/images/icons/book_open.png" alt="" class="w-4 h-4 pixel-art-img">
-                    <span class="font-bold text-base text-[#2c221e]">Reading Panel</span>
+                <div class="flex items-center gap-2 min-w-0">
+                    <a href="index.html" class="hand-nav-btn flex items-center gap-1.5 flex-shrink-0 text-xs py-1 px-2.5" title="Return to Wooden Shelves">
+                        <img src="assets/images/ui/arrow_wood_left.png" alt="" class="w-3.5 h-2 pixel-art-img">
+                        <span>Shelf</span>
+                    </a>
+                    <div class="min-w-0">
+                        <h1 class="book-title text-sm truncate" id="bookTitle">Loading Book...</h1>
+                        <span class="book-author text-[11px] truncate block" id="bookAuthor">...</span>
+                    </div>
                 </div>
-                <button class="btn-icon flex items-center justify-center" id="btnCloseDrawer" title="Close Panel">
+                <button class="btn-icon flex items-center justify-center flex-shrink-0" id="btnCloseDrawer" title="Close Panel">
                     <img src="assets/images/icons/close.png" alt="Close" class="w-3.5 h-3.5 pixel-art-img">
                 </button>
             </div>
@@ -183,13 +81,9 @@
                     <span>DISPLAY & QUICK ACTIONS</span>
                 </div>
                 <div class="sidebar-action-grid">
-                    <button class="sidebar-action-btn flex items-center justify-center gap-1.5" id="btnSidebarFullscreen">
+                    <button class="sidebar-action-btn col-span-2 flex items-center justify-center gap-2" id="btnSidebarFullscreen">
                         <span id="sidebarFullscreenIcon"><img src="assets/images/icons/settings.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
                         <span id="sidebarFullscreenText">Full Screen</span>
-                    </button>
-                    <button class="sidebar-action-btn flex items-center justify-center gap-1.5" id="btnSidebarZen">
-                        <span><img src="assets/images/icons/moon.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
-                        <span>Zen View</span>
                     </button>
                     <button class="sidebar-action-btn col-span-2 flex items-center justify-center gap-2" id="btnSidebarBookmark">
                         <span id="sidebarBookmarkIcon"><img src="assets/images/icons/star.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
@@ -200,6 +94,57 @@
                         <span>Download EPUB File</span>
                     </button>
                 </div>
+
+                <!-- Theme, Typography & Brightness (inside paw drawer) -->
+                <details class="sidebar-appearance-details mt-3">
+                    <summary class="sidebar-section-title cursor-pointer select-none py-1">
+                        <span>Aa APPEARANCE &amp; FONT</span>
+                        <span class="text-[11px] text-[#8c7b6f] font-normal">Theme, size &amp; warmth</span>
+                    </summary>
+                    <div class="pt-2 space-y-3">
+                        <div class="menu-section">
+                            <label>READING THEME</label>
+                            <div class="theme-picker">
+                                <button class="theme-choice btn-theme-light" data-theme="theme-light">Light</button>
+                                <button class="theme-choice btn-theme-sepia active" data-theme="theme-sepia">Paper</button>
+                                <button class="theme-choice btn-theme-dark" data-theme="theme-dark">Dusk</button>
+                                <button class="theme-choice btn-theme-black" data-theme="theme-black">Night</button>
+                            </div>
+                        </div>
+                        <div class="menu-section">
+                            <label>TEXT SIZE</label>
+                            <div class="font-size-controls">
+                                <button class="btn-size" id="btnFontDec">-</button>
+                                <span id="fontSizeDisplay">105%</span>
+                                <button class="btn-size" id="btnFontInc">+</button>
+                            </div>
+                        </div>
+                        <div class="menu-section">
+                            <label>BRIGHTNESS &amp; WARMTH</label>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold opacity-80">Bright</span>
+                                    <input type="range" id="brightnessSlider" min="45" max="100" value="100" class="w-32 accent-[#e07a5f]">
+                                    <span id="brightnessDisplay" class="w-9 text-right font-bold">100%</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold opacity-80">Warm</span>
+                                    <input type="range" id="warmthSlider" min="0" max="60" value="0" class="w-32 accent-[#e07a5f]">
+                                    <span id="warmthDisplay" class="w-9 text-right font-bold">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="menu-section">
+                            <label>TYPOGRAPHY</label>
+                            <div class="font-family-controls">
+                                <button class="font-btn active" data-font="'Lora', Georgia, serif" style="font-family: 'Lora', Georgia, serif;">Lora</button>
+                                <button class="font-btn" data-font="'Merriweather', serif" style="font-family: 'Merriweather', serif;">Classic</button>
+                                <button class="font-btn" data-font="'Patrick Hand', cursive" style="font-family: 'Patrick Hand', cursive;">Handwritten</button>
+                                <button class="font-btn" data-font="'OpenDyslexic', sans-serif" style="font-family: 'OpenDyslexic', sans-serif;">Dyslexic</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
             </div>
             
             <!-- Navigation Tabs (Chapters, Bookmarks, Notes, Search) -->
@@ -294,7 +239,7 @@
     <script src="assets/js/mobi_parser.js?v=2.4"></script>
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/reader.js?v=2.6"></script>
+    <script src="assets/js/reader.js?v=2.7"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

@@ -1166,20 +1166,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let isZenMode = false;
     function toggleZenMode() {
-        isZenMode = !isZenMode;
-        document.body.classList.toggle('zen-mode', isZenMode);
-        if (zenIcon) {
-            zenIcon.innerHTML = `<img src="assets/images/icons/${isZenMode ? 'book_open.png' : 'moon.png'}" alt="" class="w-3.5 h-3.5 pixel-art-img">`;
-        }
-        if (zenText) zenText.innerText = isZenMode ? 'Show Menu' : 'Zen View';
-        if (btnMenuZen) {
-            btnMenuZen.innerHTML = `<img src="assets/images/icons/${isZenMode ? 'book_open.png' : 'moon.png'}" alt="" class="w-3.5 h-3.5 pixel-art-img mr-2"> <span>${isZenMode ? 'Show Menu Bars (Z)' : 'Distraction-Free (Z)'}</span>`;
-        }
-        showToast(isZenMode ? 'Distraction-free mode enabled' : 'Menu bars restored', 'info');
-        setTimeout(() => {
-            if (rendition) rendition.resize();
-            if (bookFormat === 'pdf' && currentReadingMode !== 'scroll') renderPdfPaginatedMode();
-        }, 280);
+        // Zen View has been removed — full-screen reader with the paw side tab is now the default.
     }
 
     if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
@@ -1200,17 +1187,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Global keyboard shortcuts
+    // Keyboard shortcuts (F for fullscreen, arrow/space for page turns)
     document.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         if (e.key === 'f' || e.key === 'F') {
             e.preventDefault();
             toggleFullscreen();
-            return;
-        }
-        if (e.key === 'z' || e.key === 'Z') {
-            e.preventDefault();
-            toggleZenMode();
             return;
         }
         if (currentReadingMode === 'scroll') return;
