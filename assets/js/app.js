@@ -374,7 +374,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         extractedDominantColor: '',
         extractedDescription: '',
         woodTheme: localStorage.getItem('cozy_wood_theme') || 'oak',
-        catPose: localStorage.getItem('cozy_cat_pose') || 'bella-sleep',
+        catPose: localStorage.getItem('cozy_cat_pose') || 'marmi-sleep',
         placedPlants: loadInitialPlants(),
         weightedDecor: loadWeightedDecor(),
         activeDecorCategory: 'all'
@@ -387,14 +387,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         { label: 'Vintage Globe', image: 'assets/images/bookends/bookend_04.png' }
     ];
 
-    // Bella & Marmi Top-of-Bookcase Poses (128x128 crisp sprite sheets)
+    // Marmi Top-of-Bookcase Poses (160x160 crisp 6-frame sprite sheets)
     const CAT_POSES = [
-        { id: 'bella-sleep', label: 'Bella is fast asleep... zZz', zzz: true, sheet: 'bella_sheet.png', row: 4 },
-        { id: 'bella-sit', label: 'Bella is watching you read!', zzz: false, sheet: 'bella_sheet.png', row: 0 },
-        { id: 'bella-basket', label: 'Bella is curled in her basket... zZz', zzz: true, sheet: 'bella_marmi_cozy_sheet.png', row: 4 },
-        { id: 'bella-box', label: 'Bella is peeking out of her box!', zzz: false, sheet: 'bella_marmi_cozy_sheet.png', row: 0 },
-        { id: 'marmi-sleep', label: 'Marmi is fast asleep... zZz', zzz: true, sheet: 'marmi_sheet.png', row: 4 },
-        { id: 'marmi-sit', label: 'Marmi is watching you read!', zzz: false, sheet: 'marmi_sheet.png', row: 0 }
+        { id: 'marmi-sleep', label: 'Marmi is fast asleep... zZz', zzz: true, sheet: 'marmi_new_sleep.png', row: 0, rows: 1, fpsMs: 280 },
+        { id: 'marmi-sit', label: 'Marmi is watching you read!', zzz: false, sheet: 'marmi_new_sit.png', row: 0, rows: 1, fpsMs: 260 },
+        { id: 'marmi-lounge', label: 'Marmi is lounging on the shelf...', zzz: false, sheet: 'marmi_new_lounge.png', row: 0, rows: 1, fpsMs: 280, lounge: true },
+        { id: 'marmi-box', label: 'Marmi is peeking out of his box!', zzz: false, sheet: 'marmi_new_box.png', row: 0, rows: 1, fpsMs: 320 }
     ];
 
     // 8 horizontal books (8 * 33px + 7 * 2px = 278px) reach right up to the top border of the 292px shelf bay
@@ -1697,18 +1695,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 active = false;
                 if (timerId) clearTimeout(timerId);
             };
+            catCanvas.style.marginBottom = poseObj.lounge ? '-28px' : '';
             getCatSheetImage(poseObj.sheet, (img) => {
                 if (!active) return;
                 const ctx = catCanvas.getContext('2d');
                 const cellW = Math.floor(img.width / 6);
-                const cellH = Math.floor(img.height / 8);
+                const cellH = Math.floor(img.height / (poseObj.rows || 8));
                 const step = () => {
                     if (!active || !document.body.contains(catCanvas)) return;
                     ctx.clearRect(0, 0, 128, 128);
                     ctx.imageSmoothingEnabled = false;
-                    ctx.drawImage(img, frame * cellW, poseObj.row * cellH, cellW, cellH, 0, 0, 128, 128);
+                    ctx.drawImage(img, frame * cellW, (poseObj.row || 0) * cellH, cellW, cellH, 0, 0, 128, 128);
                     frame = (frame + 1) % 6;
-                    timerId = setTimeout(step, poseObj.zzz ? 280 : 220);
+                    timerId = setTimeout(step, poseObj.fpsMs || (poseObj.zzz ? 280 : 220));
                 };
                 step();
             });
