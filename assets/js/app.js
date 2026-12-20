@@ -13,6 +13,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const _catSheetCache = {};
     const STAGE_WIDTH = 980;
+    const isMobileViewport = () => (window.innerWidth || 1024) < 640;
+    const getPlantsStorageKey = () => isMobileViewport() ? 'cozy_shelf_plants_mobile' : 'cozy_shelf_plants';
+    const getWeightedStorageKey = () => isMobileViewport() ? 'cozy_weighted_decor_mobile' : 'cozy_weighted_decor';
+    let lastLayoutIsMobile = isMobileViewport();
     const PLANT_PRESET_ORDER = ['balanced', 'jungle', 'zen', 'cottage'];
     let currentPresetIdx = -1;
     let activeSpotFilter = 'auto';
@@ -352,7 +356,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             'bella_preview.png', 'marmi_preview.png', 'bella_marmi_cozy_sheet.png'
         ]);
         try {
-            const raw = localStorage.getItem('cozy_shelf_plants');
+            const raw = localStorage.getItem(getPlantsStorageKey());
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed)) {
@@ -360,15 +364,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
         } catch (e) {}
-        // Default starter cozy decor: Monstera plant on shelf top
+        // Default starter cozy decor: Monstera plant on shelf top (mobile-scaled on phones)
         return [
-            { id: 'decor-starter-2', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', folder: 'decorations', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 }
+            { id: 'decor-starter-2', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', folder: 'decorations', category: 'plants', xPercent: 68, yPx: isMobileViewport() ? -52 : -70, size: isMobileViewport() ? 56 : 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 }
         ];
     }
 
     function loadWeightedDecor() {
         try {
-            const raw = localStorage.getItem('cozy_weighted_decor');
+            const raw = localStorage.getItem(getWeightedStorageKey());
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed)) return parsed;
@@ -564,7 +568,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         let resizeTimer = null;
         let lastContainerWidth = shelvesContainer ? shelvesContainer.clientWidth : window.innerWidth;
         window.addEventListener('resize', () => {
-            updateBookcaseStageScale();
+            const nowMobile = isMobileViewport();
+            if (nowMobile !== lastLayoutIsMobile) {
+                lastLayoutIsMobile = nowMobile;
+                state.placedPlants = loadInitialPlants();
+                state.weightedDecor = loadWeightedDecor();
+                updatePlantButtonUI();
+                renderShelves();
+                return;
+            }
+            if (nowMobile) {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    const curW = shelvesContainer ? shelvesContainer.clientWidth : window.innerWidth;
+                    if (Math.abs(curW - lastContainerWidth) >= 8 && state.books.length > 0) {
+                        lastContainerWidth = curW;
+                        renderShelves();
+                    }
+                }, 150);
+            } else {
+                updateBookcaseStageScale();
+            }
         });
 
         // Search
@@ -1485,6 +1509,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const vp = document.querySelector('.bookcase-stage-viewport');
         const stage = document.querySelector('.bookcase-stage');
         if (!vp || !stage) return;
+        if (isMobileViewport()) {
+            stage.style.width = '100%';
+            stage.style.transform = 'none';
+            stage.style.marginLeft = '0px';
+            vp.style.height = 'auto';
+            return;
+        }
+        stage.style.width = `${STAGE_WIDTH}px`;
         const availW = vp.clientWidth || window.innerWidth || STAGE_WIDTH;
         const scale = Math.min(1, availW / STAGE_WIDTH);
         stage.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : 'none';
@@ -1493,7 +1525,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function getViewportShelfMetrics() {
-        // Option A: Always use canonical stage metrics so books & decor stay 100% locked across all screens and zoom levels
+        // Option 3: Phones (<640px) get a dedicated, readable mobile shelf; Tablet & Desktop (>=640px) use the locked 980px stage
+        if (isMobileViewport()) {
+            return {
+                mode: 'mobile',
+                gap: 3,
+                stackWidth: 136, // 132px stack layer + 4px margin
+                maxStackToBorder: 7,
+                frontWidth: 112,
+                leaningExtra: 18,
+                wallPadding: 34, // 2*11px bookcase walls + 2*6px bay padding
+                minWidthBase: 44,
+                widthRange: 11,  // 44px to 54px spine width on phones
+                minHeightBase: 178,
+                heightRange: 26, // 178px to 203px spine height on phones (bay is 256px)
+                maxTopSpineBaseH: 222,
+                stackLayerPitch: 29,
+                topSpineMinW: 38,
+                topSpineMaxW: 42
+            };
+        }
         return {
             mode: 'desktop',
             gap: 4,
@@ -1653,9 +1704,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderShelves() {
         shelvesContainer.innerHTML = '';
 
-        // Canonical fixed-width stage so books & decor never reflow or shift across screens/zoom
+        // Phones (<640px) use real container width for a readable mobile shelf; tablet & desktop use the locked 980px stage
         const vm = getViewportShelfMetrics();
-        const bayInnerWidth = STAGE_WIDTH - vm.wallPadding;
+        const containerW = shelvesContainer.clientWidth || window.innerWidth || STAGE_WIDTH;
+        const bayInnerWidth = vm.mode === 'mobile'
+            ? Math.max(250, containerW - vm.wallPadding)
+            : (STAGE_WIDTH - vm.wallPadding);
 
         const viewport = document.createElement('div');
         viewport.className = 'bookcase-stage-viewport';
@@ -1912,14 +1966,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function savePlacedPlants() {
         try {
-            localStorage.setItem('cozy_shelf_plants', JSON.stringify(state.placedPlants));
+            localStorage.setItem(getPlantsStorageKey(), JSON.stringify(state.placedPlants));
         } catch (e) {}
         updatePlantButtonUI();
     }
 
     function saveWeightedDecor() {
         try {
-            localStorage.setItem('cozy_weighted_decor', JSON.stringify(state.weightedDecor));
+            localStorage.setItem(getWeightedStorageKey(), JSON.stringify(state.weightedDecor));
         } catch (e) {}
         updatePlantButtonUI();
     }
@@ -1928,12 +1982,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const size = d.size || (d.tall ? 185 : 96);
         const ratio = d.aspectRatio || 0.78;
         const isMobile = vm && vm.mode === 'mobile';
-        const scale = isMobile ? 0.78 : 1;
+        const scale = isMobile ? 0.68 : 1;
         const rawW = Math.round(size * ratio * scale);
         if (d.tall) {
             // Subtract leaf-overhang margin so books hug the pot while leaves drape in front of spines
-            const overlap = isMobile ? 20 : 32;
-            return Math.max(36, rawW - overlap);
+            const overlap = isMobile ? 16 : 32;
+            return Math.max(34, rawW - overlap);
         }
         return rawW;
     }
@@ -2003,7 +2057,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function createWeightedDecorElement(d, sIdx) {
         const vm = getViewportShelfMetrics();
         const rawSize = d.size || (d.tall ? 185 : 96);
-        const displayH = vm.mode === 'mobile' ? Math.round(rawSize * 0.78) : rawSize;
+        const displayH = vm.mode === 'mobile' ? Math.round(rawSize * 0.68) : rawSize;
         const sizes = d.tall ? [150, 185, 220] : (d.category === 'woodland' ? [96, 120, 148] : [115, 145, 175]);
         const sizeLabel = rawSize <= sizes[0] ? 'S' : (rawSize >= sizes[2] ? 'L' : 'M');
 
@@ -2761,9 +2815,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const buildPlacedDecorRecord = (xPct, yVal, customSize) => {
                     const isWeightedType = Boolean(decorItem.weighted);
                     const isHanging = isHangingDecorItem(decorItem);
-                    const sz = customSize || (isWeightedType
-                        ? Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78)))
-                        : (decorItem.defaultSize || 80));
+                    const mob = isMobileViewport();
+                    const defaultEdgeSz = isHanging
+                        ? (mob ? 88 : 124)
+                        : (isWeightedType
+                            ? (mob ? 72 : Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78))))
+                            : (mob ? 56 : (decorItem.defaultSize || 80)));
+                    const sz = customSize || defaultEdgeSz;
                     return {
                         id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                         file: decorItem.file,
@@ -2800,11 +2858,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                     if (isHanging) {
                         // Hang from the underside of the crown molding or a shelf plank with a hook!
+                        const secondShelfY = isMobileViewport() ? 292 : 370;
+                        const firstShelfY = isMobileViewport() ? 18 : 28;
                         const hangCandidates = [
-                            { x: 84, y: 28, label: 'Shelf 1 Hook' },
-                            { x: 14, y: 28, label: 'Shelf 1 Left Hook' },
-                            { x: 84, y: 370, label: 'Shelf 2 Hook' },
-                            { x: 50, y: 28, label: 'Shelf 1 Center Hook' }
+                            { x: isMobileViewport() ? 78 : 84, y: firstShelfY, label: 'Shelf 1 Hook' },
+                            { x: isMobileViewport() ? 10 : 14, y: firstShelfY, label: 'Shelf 1 Left Hook' },
+                            { x: isMobileViewport() ? 78 : 84, y: secondShelfY, label: 'Shelf 2 Hook' },
+                            { x: 46, y: firstShelfY, label: 'Shelf 1 Center Hook' }
                         ];
                         const openHang = hangCandidates.find(c => !state.placedPlants.some(p => Math.abs(p.xPercent - c.x) < 9 && Math.abs((p.yPx || 0) - c.y) < 35))
                             || hangCandidates[state.placedPlants.length % hangCandidates.length];
@@ -2813,9 +2873,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         spotLabel = openHang.label;
                     } else {
                         const bestSpot = pickBestOrganizedSpot(bookcaseEl, activeSpotFilter);
+                        const mob = isMobileViewport();
                         const sz = isWeightedType
-                            ? Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78)))
-                            : (decorItem.defaultSize || bestSpot.defaultSize || 80);
+                            ? (mob ? 72 : Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78))))
+                            : (mob ? 56 : (decorItem.defaultSize || bestSpot.defaultSize || 80));
                         targetX = bestSpot.xPercent;
                         targetY = bestSpot.surfaceY - sz;
                         spotLabel = bestSpot.label;
@@ -3211,7 +3272,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const isHanging = isHangingDecorItem(p);
             const canToggleWeighted = Boolean(p.canBeWeighted) || (p.file && (p.file.startsWith('w_') || p.file === 'monstera_moss_pole.png'));
-            const sizeCycle = isHanging ? [104, 124, 148] : (canToggleWeighted ? [88, 112, 138] : [64, 80, 96]);
+            const mob = isMobileViewport();
+            const sizeCycle = isHanging
+                ? (mob ? [72, 88, 108] : [104, 124, 148])
+                : (canToggleWeighted
+                    ? (mob ? [58, 72, 92] : [88, 112, 138])
+                    : (mob ? [46, 56, 68] : [64, 80, 96]));
             const sizeLabel = size <= sizeCycle[0] ? 'S' : (size >= sizeCycle[2] ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
             const isGrowingPlant = typeof p.growingRow === 'number' || p.file === 'growing_plants_sheet.png';
