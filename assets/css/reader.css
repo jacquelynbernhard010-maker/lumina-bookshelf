@@ -592,6 +592,14 @@ body.zen-mode .reader-pull-tab {
   top: 18px;
 }
 
+/* Full Screen mode: hide paw menu tab and bookmark ribbon until double-tapping center */
+body.is-fullscreen .reader-pull-tab,
+body.is-fullscreen .page-corner-ribbon {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
 .toc-header {
   position: sticky;
   top: 0;

@@ -1017,19 +1017,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                 window.__hideSelectionPopover();
             }
 
+            const iframe = epubViewer ? epubViewer.querySelector('iframe') : null;
+            const frameLeft = iframe ? iframe.getBoundingClientRect().left : 0;
+            const screenX = frameLeft + e.clientX;
             const width = window.innerWidth;
             if (mode !== 'scroll') {
-                if (e.clientX < width * 0.25) {
+                if (screenX < width * 0.25) {
                     rendition.prev();
                     return;
                 }
-                if (e.clientX > width * 0.75) {
+                if (screenX > width * 0.75) {
                     rendition.next();
                     return;
                 }
             }
-            if (e.clientX >= width * 0.25 && e.clientX <= width * 0.75) {
-                if (typeof toggleZenMode === 'function') toggleZenMode();
+            if (screenX >= width * 0.25 && screenX <= width * 0.75) {
+                registerCenterDoubleTap();
             }
         });
     }
@@ -1165,11 +1168,37 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             if (sidebarFullscreenText) sidebarFullscreenText.innerText = active ? 'Exit Full' : 'Full Screen';
         }
-        showToast(active ? 'Entered Full Screen' : 'Exited Full Screen', 'info');
+        showToast(active ? 'Entered Full Screen — double-tap center for menu' : 'Exited Full Screen', 'info');
         setTimeout(() => {
             if (rendition) rendition.resize();
             if (bookFormat === 'pdf' && currentReadingMode !== 'scroll') renderPdfPaginatedMode();
         }, 150);
+    }
+
+    let lastCenterTapAt = 0;
+    function registerCenterDoubleTap() {
+        if (!document.body.classList.contains('is-fullscreen')) return;
+        const now = Date.now();
+        if (now - lastCenterTapAt <= 360) {
+            lastCenterTapAt = 0;
+            const willOpen = !tocSidebar.classList.contains('open');
+            setDrawerOpen(willOpen);
+            if (window.SoundFx) window.SoundFx.play(willOpen ? 'toggle' : 'cancel');
+        } else {
+            lastCenterTapAt = now;
+        }
+    }
+
+    const readerStageEl = document.getElementById('readerStage');
+    if (readerStageEl) {
+        readerStageEl.addEventListener('click', (e) => {
+            if (!document.body.classList.contains('is-fullscreen')) return;
+            if (e.target.closest('aside, button, a, input, .selection-popover, .reader-pull-tab')) return;
+            const width = window.innerWidth;
+            if (e.clientX >= width * 0.25 && e.clientX <= width * 0.75) {
+                registerCenterDoubleTap();
+            }
+        });
     }
 
     ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
