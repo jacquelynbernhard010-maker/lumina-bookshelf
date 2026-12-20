@@ -1529,11 +1529,19 @@ body {
 }
 
 .placed-plant-sprite {
+  object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
   filter: drop-shadow(2px 3px 0px rgba(44, 34, 30, 0.32));
   transition: width 0.15s ease, height 0.15s ease, transform 0.15s ease;
+}
+
+.plant-ctrl-btn.is-pill {
+  width: auto !important;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 800;
 }
 
 .placed-plant-sprite.is-flipped {

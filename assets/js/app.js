@@ -1996,6 +1996,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="plant-action-bar">
                 ${sIdx > 0 ? `<button type="button" class="plant-ctrl-btn btn-move-prev" title="Move to Shelf ${sIdx}">←</button>` : ''}
                 <button type="button" class="plant-ctrl-btn btn-move-next" title="Move to Shelf ${sIdx + 2}">→</button>
+                <button type="button" class="plant-ctrl-btn is-pill btn-to-edge" title="Bring to front edge (books sit behind)">Front</button>
                 <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
                     <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
                 </button>
@@ -2105,6 +2106,47 @@ document.addEventListener('DOMContentLoaded', async () => {
                 saveWeightedDecor();
                 if (window.SoundFx) window.SoundFx.play('pop');
                 renderShelves();
+            });
+        }
+
+        const btnToEdge = wrap.querySelector('.btn-to-edge');
+        if (btnToEdge) {
+            btnToEdge.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const bcEl = document.querySelector('.wooden-bookcase');
+                let xPct = 50;
+                if (bcEl) {
+                    const bcRect = bcEl.getBoundingClientRect();
+                    const wRect = wrap.getBoundingClientRect();
+                    if (bcRect.width > 0) {
+                        xPct = Math.max(2, Math.min(88, Number((((wRect.left - bcRect.left) / bcRect.width) * 100).toFixed(2))));
+                    }
+                }
+                const edgeSize = Math.min(128, Math.max(80, Math.round(rawSize * 0.8)));
+                state.weightedDecor = state.weightedDecor.filter(item => item.id !== d.id);
+                state.placedPlants.push({
+                    id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    file: d.file,
+                    name: d.name,
+                    category: d.category,
+                    folder: d.folder || 'decorations',
+                    xPercent: xPct,
+                    yPx: 0,
+                    size: edgeSize,
+                    flipped: Boolean(d.flipped),
+                    anchorType: 'plank',
+                    anchorShelfIdx: sIdx,
+                    anchorOffsetY: 0,
+                    canBeWeighted: true,
+                    tall: Boolean(d.tall),
+                    aspectRatio: d.aspectRatio || null,
+                    weightedSize: rawSize
+                });
+                saveWeightedDecor();
+                savePlacedPlants();
+                if (window.SoundFx) window.SoundFx.play('pop');
+                renderShelves();
+                showToast(`${d.name} moved to front edge!`, 'success');
             });
         }
 
@@ -3088,9 +3130,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             const isGarlandItem = !isGrowingPlant && (typeof p.garlandRow === 'number' || p.file === 'fairy_lights_sheet.png');
             if (isGrowingPlant) wrap.classList.add('is-growing-plant');
 
+            const canToggleWeighted = Boolean(p.canBeWeighted) || (p.file && (p.file.startsWith('w_') || p.file === 'monstera_moss_pole.png'));
+
             wrap.innerHTML = `
                 <div class="plant-action-bar">
                     ${isGrowingPlant ? `<span class="plant-growth-badge" title="Grows automatically in real-world days">Growing daily</span>` : ''}
+                    ${canToggleWeighted ? `<button type="button" class="plant-ctrl-btn is-pill btn-to-weighted" title="Put inside shelf between books">Shelf</button>` : ''}
                     <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
                         <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
                     </button>
@@ -3103,7 +3148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
                     : ((isGarlandItem || isGrowingPlant)
                         ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
-                        : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;">`)
+                        : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${p.aspectRatio ? Math.round(size * p.aspectRatio) : size}px; height: ${size}px;">`)
                 }
             `;
 
@@ -3135,8 +3180,74 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const spriteImg = wrap.querySelector('.placed-plant-sprite');
 
+            const btnToWeighted = wrap.querySelector('.btn-to-weighted');
+            if (btnToWeighted) {
+                btnToWeighted.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.placedPlants = state.placedPlants.filter(item => item.id !== p.id);
+                    state.weightedDecor.push({
+                        id: 'weighted-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                        file: p.file,
+                        name: p.name,
+                        category: p.category,
+                        folder: p.folder || 'decorations',
+                        shelfIdx: typeof p.anchorShelfIdx === 'number' ? p.anchorShelfIdx : 0,
+                        size: p.weightedSize || (p.tall ? 180 : 145),
+                        tall: Boolean(p.tall),
+                        aspectRatio: p.aspectRatio || null,
+                        flipped: Boolean(p.flipped)
+                    });
+                    savePlacedPlants();
+                    saveWeightedDecor();
+                    if (window.SoundFx) window.SoundFx.play('pop');
+                    renderShelves();
+                    showToast(`${p.name} moved inside shelf!`, 'success');
+                });
+            }
+
             // Flip button (updates in-place so bubble stays open right under cursor)
-            const btnFlip = wrap.querySelector('.btn-flip');
+            const btnToEdge = wrap.querySelector('.btn-to-edge');
+        if (btnToEdge) {
+            btnToEdge.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const bcEl = document.querySelector('.wooden-bookcase');
+                let xPct = 50;
+                if (bcEl) {
+                    const bcRect = bcEl.getBoundingClientRect();
+                    const wRect = wrap.getBoundingClientRect();
+                    if (bcRect.width > 0) {
+                        xPct = Math.max(2, Math.min(88, Number((((wRect.left - bcRect.left) / bcRect.width) * 100).toFixed(2))));
+                    }
+                }
+                const edgeSize = Math.min(128, Math.max(80, Math.round(rawSize * 0.8)));
+                state.weightedDecor = state.weightedDecor.filter(item => item.id !== d.id);
+                state.placedPlants.push({
+                    id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    file: d.file,
+                    name: d.name,
+                    category: d.category,
+                    folder: d.folder || 'decorations',
+                    xPercent: xPct,
+                    yPx: 0,
+                    size: edgeSize,
+                    flipped: Boolean(d.flipped),
+                    anchorType: 'plank',
+                    anchorShelfIdx: sIdx,
+                    anchorOffsetY: 0,
+                    canBeWeighted: true,
+                    tall: Boolean(d.tall),
+                    aspectRatio: d.aspectRatio || null,
+                    weightedSize: rawSize
+                });
+                saveWeightedDecor();
+                savePlacedPlants();
+                if (window.SoundFx) window.SoundFx.play('pop');
+                renderShelves();
+                showToast(`${d.name} moved to front edge!`, 'success');
+            });
+        }
+
+        const btnFlip = wrap.querySelector('.btn-flip');
             btnFlip.addEventListener('click', (e) => {
                 e.stopPropagation();
                 p.flipped = !p.flipped;
