@@ -1619,6 +1619,28 @@ body {
   transform: scaleX(-1);
 }
 
+/* Automatic Brass Mounting Hook for Hanging Plants */
+.hanging-plant-hook {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(1px 1.5px 0px rgba(44, 34, 30, 0.3));
+}
+
+.placed-plant.is-hanging-plant .placed-plant-sprite {
+  position: relative;
+  z-index: 1;
+}
+
+.placed-plant.is-hanging-plant .plant-action-bar {
+  top: -36px;
+}
+
 /* Hover & Active Action Toolbar on Placed Plant */
 .plant-action-bar {
   position: absolute;

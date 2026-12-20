@@ -13,6 +13,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const _catSheetCache = {};
     const STAGE_WIDTH = 980;
+    const PLANT_PRESET_ORDER = ['balanced', 'jungle', 'zen', 'cottage'];
+    let currentPresetIdx = -1;
+    let activeSpotFilter = 'auto';
+    let targetedSpotId = null;
+    let _reseatStackDecor = false;
+
+    function isHangingDecorItem(item) {
+        if (!item) return false;
+        if (item.hanging) return true;
+        const f = String(item.file || '').toLowerCase();
+        const n = String(item.name || '').toLowerCase();
+        return f.includes('hanging_') || n.startsWith('hanging ');
+    }
 
     // Expanded Book Spine & Stack Color Palette (12 Illustrated Cozy Spines)
     const bookPalette = [
@@ -223,22 +236,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'edge-glass_terrariums-06', file: 'edge_glass_terrariums_06.png', name: 'Teardrop Terrarium', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'edge-glass_terrariums-07', file: 'edge_glass_terrariums_07.png', name: 'Apothecary Jar Terrarium', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'edge-glass_terrariums-08', file: 'edge_glass_terrariums_08.png', name: 'Bell Cloche Terrarium', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-01', file: 'edge_hanging_flowering_baskets_01.png', name: 'Hanging Fuchsia', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-02', file: 'edge_hanging_flowering_baskets_02.png', name: 'Hanging Petunias', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-03', file: 'edge_hanging_flowering_baskets_03.png', name: 'Hanging Lobelia', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-04', file: 'edge_hanging_flowering_baskets_04.png', name: 'Hanging Waxflower', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-05', file: 'edge_hanging_flowering_baskets_05.png', name: 'Hanging Begonias', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-06', file: 'edge_hanging_flowering_baskets_06.png', name: 'Hanging Geranium', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-07', file: 'edge_hanging_flowering_baskets_07.png', name: 'Hanging Black-Eyed Susan', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_flowering_baskets-08', file: 'edge_hanging_flowering_baskets_08.png', name: 'Hanging Nasturtium', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-01', file: 'edge_hanging_foliage_baskets_01.png', name: 'Hanging Pothos', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-02', file: 'edge_hanging_foliage_baskets_02.png', name: 'Hanging String of Pearls', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-03', file: 'edge_hanging_foliage_baskets_03.png', name: 'Hanging String of Hearts', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-04', file: 'edge_hanging_foliage_baskets_04.png', name: 'Hanging English Ivy', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-05', file: 'edge_hanging_foliage_baskets_05.png', name: 'Hanging Burros Tail', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-06', file: 'edge_hanging_foliage_baskets_06.png', name: 'Hanging Boston Fern', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-07', file: 'edge_hanging_foliage_baskets_07.png', name: 'Hanging Tradescantia', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'edge-hanging_foliage_baskets-08', file: 'edge_hanging_foliage_baskets_08.png', name: 'Hanging Lipstick Plant', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        { id: 'edge-hanging_flowering_baskets-01', file: 'edge_hanging_flowering_baskets_01.png', name: 'Hanging Fuchsia', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.56 },
+        { id: 'edge-hanging_flowering_baskets-02', file: 'edge_hanging_flowering_baskets_02.png', name: 'Hanging Petunias', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.62 },
+        { id: 'edge-hanging_flowering_baskets-03', file: 'edge_hanging_flowering_baskets_03.png', name: 'Hanging Lobelia', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.58 },
+        { id: 'edge-hanging_flowering_baskets-04', file: 'edge_hanging_flowering_baskets_04.png', name: 'Hanging Waxflower', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.56 },
+        { id: 'edge-hanging_flowering_baskets-05', file: 'edge_hanging_flowering_baskets_05.png', name: 'Hanging Begonias', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.58 },
+        { id: 'edge-hanging_flowering_baskets-06', file: 'edge_hanging_flowering_baskets_06.png', name: 'Hanging Geranium', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.6 },
+        { id: 'edge-hanging_flowering_baskets-07', file: 'edge_hanging_flowering_baskets_07.png', name: 'Hanging Black-Eyed Susan', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.58 },
+        { id: 'edge-hanging_flowering_baskets-08', file: 'edge_hanging_flowering_baskets_08.png', name: 'Hanging Nasturtium', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.58 },
+        { id: 'edge-hanging_foliage_baskets-01', file: 'edge_hanging_foliage_baskets_01.png', name: 'Hanging Pothos', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.55 },
+        { id: 'edge-hanging_foliage_baskets-02', file: 'edge_hanging_foliage_baskets_02.png', name: 'Hanging String of Pearls', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.52 },
+        { id: 'edge-hanging_foliage_baskets-03', file: 'edge_hanging_foliage_baskets_03.png', name: 'Hanging String of Hearts', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.54 },
+        { id: 'edge-hanging_foliage_baskets-04', file: 'edge_hanging_foliage_baskets_04.png', name: 'Hanging English Ivy', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.56 },
+        { id: 'edge-hanging_foliage_baskets-05', file: 'edge_hanging_foliage_baskets_05.png', name: 'Hanging Burros Tail', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.52 },
+        { id: 'edge-hanging_foliage_baskets-06', file: 'edge_hanging_foliage_baskets_06.png', name: 'Hanging Boston Fern', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.62 },
+        { id: 'edge-hanging_foliage_baskets-07', file: 'edge_hanging_foliage_baskets_07.png', name: 'Hanging Tradescantia', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.56 },
+        { id: 'edge-hanging_foliage_baskets-08', file: 'edge_hanging_foliage_baskets_08.png', name: 'Hanging Lipstick Plant', category: 'plants', folder: 'decorations', defaultSize: 124, hanging: true, aspectRatio: 0.54 },
         { id: 'edge-kitchen_herbs_mini_fruit-01', file: 'edge_kitchen_herbs_mini_fruit_01.png', name: 'Potted Rosemary', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'edge-kitchen_herbs_mini_fruit-02', file: 'edge_kitchen_herbs_mini_fruit_02.png', name: 'Curly Mint', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'edge-kitchen_herbs_mini_fruit-03', file: 'edge_kitchen_herbs_mini_fruit_03.png', name: 'Calamondin Orange', category: 'plants', folder: 'decorations', defaultSize: 80 },
@@ -1860,12 +1873,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // --- Cozy Houseplants Greenhouse & Drag-and-Drop Shelf Decorator ---
 
-    const PLANT_PRESET_ORDER = ['balanced', 'jungle', 'zen', 'cottage'];
-    let currentPresetIdx = -1;
-    let activeSpotFilter = 'auto';
-    let targetedSpotId = null;
-    let _reseatStackDecor = false;
-
     function savePlacedPlants() {
         try {
             localStorage.setItem('cozy_shelf_plants', JSON.stringify(state.placedPlants));
@@ -2713,37 +2720,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
 
                 // Handle placing items cleanly across touch and desktop:
-                // Mobile/Touch: Native fluid scrolling; only intentional taps place items (scrolling gestures never generate decor).
-                // Desktop/Mouse: Click to place, or drag-and-drop directly onto bookcase.
-                const placeInOrganizedSpot = () => {
-                    if (decorItem.weighted) {
-                        const targetShelfIdx = 0;
-                        const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetShelfIdx}"]`);
-                        const pinnedSlot = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
-                        state.weightedDecor.push({
-                            id: 'weighted-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                            file: decorItem.file,
-                            name: decorItem.name,
-                            category: decorItem.category,
-                            folder: decorItem.folder || 'decorations',
-                            shelfIdx: targetShelfIdx,
-                            slotIndex: pinnedSlot,
-                            size: decorItem.defaultSize || 96,
-                            tall: Boolean(decorItem.tall),
-                            aspectRatio: decorItem.aspectRatio || null,
-                            flipped: false
-                        });
-                        saveWeightedDecor();
-                        if (window.SoundFx) window.SoundFx.play('pop');
-                        renderShelves();
-                        showToast(`Placed ${decorItem.name} on Shelf ${targetShelfIdx + 1}! Books will flow around it.`, 'success');
-                        return;
-                    }
-                    const bookcaseEl = document.querySelector('.wooden-bookcase');
-                    if (!bookcaseEl) return;
-                    const bestSpot = pickBestOrganizedSpot(bookcaseEl, activeSpotFilter);
-                    const sz = decorItem.defaultSize || bestSpot.defaultSize || 80;
-                    state.placedPlants.push({
+                // Weighted items ALSO place onto the shelf edge by default so they are easy to position, with a 'Shelf' button to tuck inside between books!
+                const buildPlacedDecorRecord = (xPct, yVal, customSize) => {
+                    const isWeightedType = Boolean(decorItem.weighted);
+                    const isHanging = isHangingDecorItem(decorItem);
+                    const sz = customSize || (isWeightedType
+                        ? Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78)))
+                        : (decorItem.defaultSize || 80));
+                    return {
                         id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                         file: decorItem.file,
                         spriteSheet: decorItem.spriteSheet || null,
@@ -2755,20 +2739,62 @@ document.addEventListener('DOMContentLoaded', async () => {
                         daysPerStage: typeof decorItem.growingRow === 'number' ? 3 : null,
                         name: decorItem.name,
                         category: decorItem.category,
-                        folder: decorItem.folder,
-                        xPercent: bestSpot.xPercent,
-                        yPx: bestSpot.surfaceY - sz,
+                        folder: decorItem.folder || 'decorations',
+                        xPercent: Number(Number(xPct).toFixed(2)),
+                        yPx: Math.round(yVal),
                         size: sz,
-                        flipped: false
-                    });
+                        flipped: false,
+                        hanging: isHanging,
+                        canBeWeighted: isWeightedType,
+                        tall: Boolean(decorItem.tall),
+                        aspectRatio: decorItem.aspectRatio || (isHanging ? 0.58 : null),
+                        weightedSize: isWeightedType ? (decorItem.defaultSize || 145) : null
+                    };
+                };
+
+                const placeInOrganizedSpot = () => {
+                    const bookcaseEl = document.querySelector('.wooden-bookcase');
+                    if (!bookcaseEl) return;
+                    const isHanging = isHangingDecorItem(decorItem);
+                    const isWeightedType = Boolean(decorItem.weighted);
+                    let targetX = 82;
+                    let targetY = 30;
+                    let spotLabel = 'the shelf';
+
+                    if (isHanging) {
+                        // Hang from the underside of the crown molding or a shelf plank with a hook!
+                        const hangCandidates = [
+                            { x: 84, y: 28, label: 'Shelf 1 Hook' },
+                            { x: 14, y: 28, label: 'Shelf 1 Left Hook' },
+                            { x: 84, y: 370, label: 'Shelf 2 Hook' },
+                            { x: 50, y: 28, label: 'Shelf 1 Center Hook' }
+                        ];
+                        const openHang = hangCandidates.find(c => !state.placedPlants.some(p => Math.abs(p.xPercent - c.x) < 9 && Math.abs((p.yPx || 0) - c.y) < 35))
+                            || hangCandidates[state.placedPlants.length % hangCandidates.length];
+                        targetX = openHang.x;
+                        targetY = openHang.y;
+                        spotLabel = openHang.label;
+                    } else {
+                        const bestSpot = pickBestOrganizedSpot(bookcaseEl, activeSpotFilter);
+                        const sz = isWeightedType
+                            ? Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78)))
+                            : (decorItem.defaultSize || bestSpot.defaultSize || 80);
+                        targetX = bestSpot.xPercent;
+                        targetY = bestSpot.surfaceY - sz;
+                        spotLabel = bestSpot.label;
+                    }
+
+                    state.placedPlants.push(buildPlacedDecorRecord(targetX, targetY));
                     savePlacedPlants();
                     renderPlacedPlants(bookcaseEl);
                     const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
                     if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
                     if (typeof decorItem.growingRow === 'number') {
                         showToast(`Planted ${decorItem.name}! It will grow slowly over real-world days.`, 'success');
+                    } else if (isWeightedType) {
+                        showToast(`Placed ${decorItem.name} on edge — click "Shelf" on it anytime to tuck between books!`, 'success');
                     } else {
-                        showToast(`Placed ${decorItem.name} in ${bestSpot.label}!`, 'success');
+                        showToast(`Placed ${decorItem.name} on ${spotLabel}!`, 'success');
                     }
                 };
 
@@ -2817,7 +2843,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const startY = e.clientY;
                         let isDragging = false;
                         let ghost = null;
-                        const defaultSize = decorItem.defaultSize || 80;
+                        const defaultSize = decorItem.weighted
+                            ? Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78)))
+                            : (decorItem.defaultSize || 80);
 
                         const onMouseMove = (moveEv) => {
                             const dx = moveEv.clientX - startX;
@@ -2826,18 +2854,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 isDragging = true;
                                 mouseJustDragged = true;
                                 ghost = document.createElement('img');
-                                ghost.src = itemImgSrc;
+                                const cardCanvas = card.querySelector('canvas');
+                                ghost.src = cardCanvas ? cardCanvas.toDataURL() : itemImgSrc;
                                 ghost.className = 'plant-drag-ghost';
-                                ghost.style.width = `${defaultSize}px`;
+                                const ratio = decorItem.aspectRatio || (isHangingDecorItem(decorItem) ? 0.58 : 1);
+                                ghost.style.width = `${Math.round(defaultSize * ratio)}px`;
                                 ghost.style.height = `${defaultSize}px`;
                                 document.body.appendChild(ghost);
                             }
                             if (isDragging && ghost) {
                                 ghost.style.left = `${moveEv.clientX}px`;
                                 ghost.style.top = `${moveEv.clientY}px`;
-                                if (decorItem.weighted) {
-                                    showWeightedDropIndicator(resolveWeightedDropTarget(moveEv.clientX, moveEv.clientY));
-                                }
                             }
                         };
 
@@ -2848,57 +2875,32 @@ document.addEventListener('DOMContentLoaded', async () => {
                             clearWeightedDropIndicator();
 
                             if (isDragging) {
-                                if (decorItem.weighted) {
-                                    const dropTarget = resolveWeightedDropTarget(upEv.clientX, upEv.clientY);
-                                    if (dropTarget) {
-                                        state.weightedDecor.push({
-                                            id: 'weighted-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                                            file: decorItem.file,
-                                            name: decorItem.name,
-                                            category: decorItem.category,
-                                            folder: decorItem.folder || 'decorations',
-                                            shelfIdx: dropTarget.shelfIdx,
-                                            slotIndex: dropTarget.slotIndex,
-                                            size: decorItem.defaultSize || 96,
-                                            tall: Boolean(decorItem.tall),
-                                            aspectRatio: decorItem.aspectRatio || null,
-                                            flipped: false
-                                        });
-                                        saveWeightedDecor();
-                                        if (window.SoundFx) window.SoundFx.play('pop');
-                                        renderShelves();
-                                        showToast(`Placed ${decorItem.name} on Shelf ${dropTarget.shelfIdx + 1}!`, 'success');
-                                    }
-                                    setTimeout(() => { mouseJustDragged = false; }, 100);
-                                    return;
-                                }
                                 const bookcaseEl = document.querySelector('.wooden-bookcase');
                                 if (bookcaseEl) {
                                     const bcRect = bookcaseEl.getBoundingClientRect();
+                                    const scale = getBookcaseScale(bookcaseEl);
                                     const inHorizontal = upEv.clientX >= bcRect.left - 30 && upEv.clientX <= bcRect.right + 30;
                                     const inVertical = upEv.clientY >= bcRect.top - 110 && upEv.clientY <= bcRect.bottom + 30;
                                     if (inHorizontal && inVertical) {
-                                        const rawX = upEv.clientX - bcRect.left - (defaultSize / 2);
+                                        const isHanging = isHangingDecorItem(decorItem);
+                                        const ratio = decorItem.aspectRatio || (isHanging ? 0.58 : 1);
+                                        const dispW = defaultSize * ratio;
+                                        const rawX = upEv.clientX - bcRect.left - ((dispW / 2) * scale);
                                         const xPercent = Math.max(0, Math.min(92, (rawX / bcRect.width) * 100));
-                                        const rawYPx = upEv.clientY - bcRect.top - (defaultSize * 0.85);
-                                        const snappedY = snapPlantPosition(bookcaseEl, xPercent, rawYPx, defaultSize);
+                                        const rawYPx = isHanging
+                                            ? Math.round((upEv.clientY - bcRect.top - (12 * scale)) / scale)
+                                            : Math.round((upEv.clientY - bcRect.top - (defaultSize * 0.5 * scale)) / scale);
 
-                                        state.placedPlants.push({
-                                            id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                                            file: decorItem.file,
-                                            name: decorItem.name,
-                                            category: decorItem.category,
-                                            folder: decorItem.folder,
-                                            xPercent: Number(xPercent.toFixed(2)),
-                                            yPx: snappedY,
-                                            size: defaultSize,
-                                            flipped: false
-                                        });
+                                        state.placedPlants.push(buildPlacedDecorRecord(xPercent, rawYPx, defaultSize));
                                         savePlacedPlants();
                                         renderPlacedPlants(bookcaseEl);
                                         const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
                                         if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
-                                        showToast(`Placed ${decorItem.name} on the shelf!`, 'success');
+                                        if (decorItem.weighted) {
+                                            showToast(`Placed ${decorItem.name} on edge — click "Shelf" on it anytime to tuck between books!`, 'success');
+                                        } else {
+                                            showToast(`Placed ${decorItem.name} on the shelf!`, 'success');
+                                        }
                                     }
                                 }
                                 setTimeout(() => { mouseJustDragged = false; }, 100);
@@ -3170,14 +3172,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             wrap.style.top = `${Math.round(p.yPx)}px`;
             wrap.title = `${p.name} (Click for controls, drag to move)`;
 
-            const sizeLabel = size <= 64 ? 'S' : (size >= 96 ? 'L' : 'M');
+            const isHanging = isHangingDecorItem(p);
+            const canToggleWeighted = Boolean(p.canBeWeighted) || (p.file && (p.file.startsWith('w_') || p.file === 'monstera_moss_pole.png'));
+            const sizeCycle = isHanging ? [104, 124, 148] : (canToggleWeighted ? [88, 112, 138] : [64, 80, 96]);
+            const sizeLabel = size <= sizeCycle[0] ? 'S' : (size >= sizeCycle[2] ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
             const isGrowingPlant = typeof p.growingRow === 'number' || p.file === 'growing_plants_sheet.png';
             const isSpriteCat = !isGrowingPlant && (p.file === 'bella_preview.png' || p.file === 'marmi_preview.png' || p.file === 'bella_marmi_cozy_sheet.png' || (Boolean(p.spriteSheet) && typeof p.garlandRow !== 'number'));
             const isGarlandItem = !isGrowingPlant && (typeof p.garlandRow === 'number' || p.file === 'fairy_lights_sheet.png');
             if (isGrowingPlant) wrap.classList.add('is-growing-plant');
-
-            const canToggleWeighted = Boolean(p.canBeWeighted) || (p.file && (p.file.startsWith('w_') || p.file === 'monstera_moss_pole.png'));
+            if (isHanging) wrap.classList.add('is-hanging-plant');
+            const effRatio = p.aspectRatio || (isHanging ? 0.58 : 1);
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
@@ -3191,11 +3196,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <img src="assets/images/icons/close.png" alt="Remove" class="w-3 h-3 pixel-art-img">
                     </button>
                 </div>
+                ${isHanging ? `
+                <div class="hanging-plant-hook" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                        <rect x="4" y="1.5" width="14" height="5.5" rx="2.2" fill="#d9ad50" stroke="#2d2218" stroke-width="1.6"/>
+                        <circle cx="7.2" cy="4.2" r="1" fill="#2d2218"/>
+                        <circle cx="14.8" cy="4.2" r="1" fill="#2d2218"/>
+                        <path d="M11 7 L11 13.5 C11 17 15.5 17 15.5 14 C15.5 12.3 13.8 11.8 13 12.5" stroke="#2d2218" stroke-width="3.4" stroke-linecap="round"/>
+                        <path d="M11 7 L11 13.5 C11 17 15.5 17 15.5 14 C15.5 12.3 13.8 11.8 13 12.5" stroke="#ecc76d" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </div>` : ''}
                 ${isSpriteCat
                     ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
                     : ((isGarlandItem || isGrowingPlant)
                         ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
-                        : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${p.aspectRatio ? Math.round(size * p.aspectRatio) : size}px; height: ${size}px;">`)
+                        : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * effRatio)}px; height: ${size}px;">`)
                 }
             `;
 
@@ -3231,6 +3246,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (btnToWeighted) {
                 btnToWeighted.addEventListener('click', (e) => {
                     e.stopPropagation();
+                    const wRect = wrap.getBoundingClientRect();
+                    const centerX = wRect.left + wRect.width / 2;
+                    const centerY = wRect.top + wRect.height * 0.7;
+                    const dropTarget = resolveWeightedDropTarget(centerX, centerY);
+                    const targetShelfIdx = dropTarget ? dropTarget.shelfIdx : (typeof p.anchorShelfIdx === 'number' ? p.anchorShelfIdx : 0);
+                    const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetShelfIdx}"]`);
+                    const fallbackSlot = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
+                    const targetSlotIdx = dropTarget ? dropTarget.slotIndex : fallbackSlot;
+
                     state.placedPlants = state.placedPlants.filter(item => item.id !== p.id);
                     state.weightedDecor.push({
                         id: 'weighted-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -3238,7 +3262,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                         name: p.name,
                         category: p.category,
                         folder: p.folder || 'decorations',
-                        shelfIdx: typeof p.anchorShelfIdx === 'number' ? p.anchorShelfIdx : 0,
+                        shelfIdx: targetShelfIdx,
+                        slotIndex: targetSlotIdx,
                         size: p.weightedSize || (p.tall ? 180 : 145),
                         tall: Boolean(p.tall),
                         aspectRatio: p.aspectRatio || null,
@@ -3248,63 +3273,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     saveWeightedDecor();
                     if (window.SoundFx) window.SoundFx.play('pop');
                     renderShelves();
-                    showToast(`${p.name} moved inside shelf!`, 'success');
+                    showToast(`${p.name} tucked inside Shelf ${targetShelfIdx + 1}!`, 'success');
                 });
             }
 
             // Flip button (updates in-place so bubble stays open right under cursor)
-            const btnToEdge = wrap.querySelector('.btn-to-edge');
-        if (btnToEdge) {
-            btnToEdge.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const bcEl = document.querySelector('.wooden-bookcase');
-                let xPct = 50;
-                if (bcEl) {
-                    const bcRect = bcEl.getBoundingClientRect();
-                    const wRect = wrap.getBoundingClientRect();
-                    if (bcRect.width > 0) {
-                        xPct = Math.max(2, Math.min(88, Number((((wRect.left - bcRect.left) / bcRect.width) * 100).toFixed(2))));
-                    }
-                }
-                const edgeSize = Math.min(128, Math.max(80, Math.round(rawSize * 0.8)));
-                let edgeYPx = (24 + (sIdx + 1) * 318 + sIdx * 24 + 6) - edgeSize;
-                if (bcEl) {
-                    const planks = bcEl.querySelectorAll('.sketch-shelf');
-                    const plank = planks[Math.min(sIdx, Math.max(0, planks.length - 1))];
-                    if (plank) {
-                        const scale = getBookcaseScale(bcEl);
-                        const bcRect = bcEl.getBoundingClientRect();
-                        const pRect = plank.getBoundingClientRect();
-                        edgeYPx = Math.round(((pRect.top - bcRect.top) / scale) + 6 - edgeSize);
-                    }
-                }
-                state.weightedDecor = state.weightedDecor.filter(item => item.id !== d.id);
-                state.placedPlants.push({
-                    id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                    file: d.file,
-                    name: d.name,
-                    category: d.category,
-                    folder: d.folder || 'decorations',
-                    xPercent: xPct,
-                    yPx: edgeYPx,
-                    size: edgeSize,
-                    flipped: Boolean(d.flipped),
-                    anchorType: 'free',
-                    anchorShelfIdx: sIdx,
-                    canBeWeighted: true,
-                    tall: Boolean(d.tall),
-                    aspectRatio: d.aspectRatio || null,
-                    weightedSize: rawSize
-                });
-                saveWeightedDecor();
-                savePlacedPlants();
-                if (window.SoundFx) window.SoundFx.play('pop');
-                renderShelves();
-                showToast(`${d.name} moved to front edge!`, 'success');
-            });
-        }
-
-        const btnFlip = wrap.querySelector('.btn-flip');
+            const btnFlip = wrap.querySelector('.btn-flip');
             btnFlip.addEventListener('click', (e) => {
                 e.stopPropagation();
                 p.flipped = !p.flipped;
@@ -3314,22 +3288,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                 savePlacedPlants();
             });
 
-            // Size cycle button (64 -> 80 -> 96, updates in-place so you can click repeatedly)
+            // Size cycle button (updates in-place; hanging plants grow downward from their hook, pot plants grow upward)
             const btnSize = wrap.querySelector('.btn-size');
             btnSize.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const oldSize = p.size || 80;
-                const nextSize = oldSize === 64 ? 80 : (oldSize === 80 ? 96 : 64);
+                const oldSize = p.size || sizeCycle[1];
+                const curIdx = sizeCycle.findIndex(s => Math.abs(s - oldSize) <= 6);
+                const nextSize = sizeCycle[(curIdx === -1 ? 1 : curIdx + 1) % sizeCycle.length];
                 const oldBottom = (typeof p.yPx === 'number' ? p.yPx : 0) + oldSize;
                 p.size = nextSize;
-                p.yPx = Math.round(oldBottom - nextSize);
+                if (!isHanging) {
+                    p.yPx = Math.round(oldBottom - nextSize);
+                }
                 state.activePlantId = p.id;
                 wrap.classList.add('is-active');
 
                 wrap.style.top = `${p.yPx}px`;
-                spriteImg.style.width = `${p.aspectRatio ? Math.round(nextSize * p.aspectRatio) : nextSize}px`;
+                spriteImg.style.width = `${Math.round(nextSize * effRatio)}px`;
                 spriteImg.style.height = `${nextSize}px`;
-                btnSize.textContent = nextSize <= 64 ? 'S' : (nextSize >= 96 ? 'L' : 'M');
+                btnSize.textContent = nextSize <= sizeCycle[0] ? 'S' : (nextSize >= sizeCycle[2] ? 'L' : 'M');
                 savePlacedPlants();
             });
 
