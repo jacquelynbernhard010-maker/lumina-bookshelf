@@ -782,6 +782,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (confirm(`Remove "${state.selectedBook.title}" from your shelf?`)) {
                 if (window.SoundFx) window.SoundFx.play('bonk');
                 await window.storageEngine.deleteBook(state.selectedBook.id);
+                _reseatStackDecor = true;
                 readModal.classList.remove('active');
                 showToast('Book removed from shelf', 'info');
                 await reloadData();
@@ -1863,6 +1864,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let currentPresetIdx = -1;
     let activeSpotFilter = 'auto';
     let targetedSpotId = null;
+    let _reseatStackDecor = false;
 
     function savePlacedPlants() {
         try {
@@ -1968,8 +1970,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         wrap.innerHTML = `
             <div class="plant-action-bar">
-                ${sIdx > 0 ? `<button type="button" class="plant-ctrl-btn btn-move-prev" title="Move to Shelf ${sIdx}">←</button>` : ''}
-                <button type="button" class="plant-ctrl-btn btn-move-next" title="Move to Shelf ${sIdx + 2}">→</button>
+                <button type="button" class="plant-ctrl-btn btn-slot-left" title="Shift left between books">‹</button>
+                <button type="button" class="plant-ctrl-btn btn-slot-right" title="Shift right between books">›</button>
+                ${sIdx > 0 ? `<button type="button" class="plant-ctrl-btn btn-move-prev" title="Move up to Shelf ${sIdx}">↑</button>` : ''}
+                <button type="button" class="plant-ctrl-btn btn-move-next" title="Move down to Shelf ${sIdx + 2}">↓</button>
                 <button type="button" class="plant-ctrl-btn is-pill btn-to-edge" title="Bring to front edge (books sit behind)">Front</button>
                 <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
                     <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
@@ -2058,6 +2062,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             window.addEventListener('pointerup', onPointerUp);
             window.addEventListener('pointercancel', onPointerUp);
         });
+
+        const btnSlotLeft = wrap.querySelector('.btn-slot-left');
+        if (btnSlotLeft) {
+            btnSlotLeft.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const curSlot = typeof d.slotIndex === 'number' ? d.slotIndex : 0;
+                d.slotIndex = Math.max(0, curSlot - 1);
+                saveWeightedDecor();
+                if (window.SoundFx) window.SoundFx.play('pop');
+                renderShelves();
+            });
+        }
+
+        const btnSlotRight = wrap.querySelector('.btn-slot-right');
+        if (btnSlotRight) {
+            btnSlotRight.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const bayEl = wrap.closest('.bookcase-bay');
+                const maxSlot = bayEl ? bayEl.querySelectorAll('[data-book-slot-idx]').length : 99;
+                const curSlot = typeof d.slotIndex === 'number' ? d.slotIndex : 0;
+                d.slotIndex = Math.min(maxSlot, curSlot + 1);
+                saveWeightedDecor();
+                if (window.SoundFx) window.SoundFx.play('pop');
+                renderShelves();
+            });
+        }
 
         const btnPrev = wrap.querySelector('.btn-move-prev');
         if (btnPrev) {
@@ -3108,11 +3138,30 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
+        let reseatedAny = false;
+        const doReseat = _reseatStackDecor;
+        _reseatStackDecor = false;
+
         state.placedPlants.forEach((p) => {
             const size = p.size || 80;
-            // Edge decor coordinates are 100% independent of books and weighted items on the fixed-ratio stage.
+            // Edge decor coordinates stay frozen unless missing, OR a book was just deleted from its stack
             if (typeof p.yPx !== 'number' || Number.isNaN(p.yPx)) {
                 p.yPx = resolvePlantTopPx(bookcaseEl, p);
+            } else if (doReseat && p.anchorType === 'stack') {
+                const bays = bookcaseEl.querySelectorAll('.bookcase-bay');
+                const bay = bays[Math.min(p.anchorShelfIdx ?? 0, Math.max(0, bays.length - 1))];
+                const sgs = bay ? bay.querySelectorAll('.stack-group') : [];
+                const sg = sgs[p.anchorStackIdx ?? 0];
+                if (sg) {
+                    const scale = getBookcaseScale(bookcaseEl);
+                    const bcRect = bookcaseEl.getBoundingClientRect();
+                    const sgRect = sg.getBoundingClientRect();
+                    const newTopY = Math.round(((sgRect.top - bcRect.top) / scale) + 4 - size);
+                    if (newTopY > p.yPx) {
+                        p.yPx = newTopY;
+                        reseatedAny = true;
+                    }
+                }
             }
             const wrap = document.createElement('div');
             wrap.className = `placed-plant ${state.activePlantId === p.id ? 'is-active' : ''}`;
@@ -3329,11 +3378,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const scale = getBookcaseScale(bookcaseEl);
                     const rawX = moveEv.clientX - freshBcRect.left - offsetX;
                     const xPercent = Math.max(-2, Math.min(94, (rawX / freshBcRect.width) * 100));
-                    const rawYPx = (moveEv.clientY - freshBcRect.top - offsetY) / scale;
-                    const snappedY = snapPlantPosition(bookcaseEl, xPercent, rawYPx, curSize);
+                    const rawYPx = Math.round((moveEv.clientY - freshBcRect.top - offsetY) / scale);
 
                     p.xPercent = Number(xPercent.toFixed(2));
-                    p.yPx = snappedY;
+                    p.yPx = rawYPx;
                     wrap.style.left = `${p.xPercent}%`;
                     wrap.style.top = `${p.yPx}px`;
                 };
@@ -3354,6 +3402,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             bookcaseEl.appendChild(wrap);
         });
+        if (reseatedAny) savePlacedPlants();
     }
 
     function getRibbonClass(book) {

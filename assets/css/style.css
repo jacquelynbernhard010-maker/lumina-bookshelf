@@ -316,6 +316,11 @@ body {
   z-index: 15;
 }
 
+.bookcase-bay:has(.doodle-book:hover),
+.bookcase-bay:has(.stack-layer:hover) {
+  z-index: 65;
+}
+
 /* Solid Wooden Shelf Plank Front Lip spanning between the bookcase walls */
 .sketch-shelf {
   position: relative;
@@ -988,7 +993,7 @@ body {
   pointer-events: none;
   opacity: 0;
   transition: all 0.2s ease;
-  z-index: 50;
+  z-index: 120;
 }
 
 .hover-tooltip::after {
