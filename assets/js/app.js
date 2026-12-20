@@ -1758,17 +1758,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
 
             const N = bookEntries.length;
-            const sortedWeighted = (shelfData.weighted || []).slice().sort((a, b) => {
-                const sa = typeof a.slotIndex === 'number' ? a.slotIndex : N;
-                const sb = typeof b.slotIndex === 'number' ? b.slotIndex : N;
-                return sa - sb;
+            let pinnedAnyWeighted = false;
+            (shelfData.weighted || []).forEach((wd) => {
+                if (typeof wd.slotIndex !== 'number') {
+                    wd.slotIndex = N;
+                    pinnedAnyWeighted = true;
+                }
             });
+            if (pinnedAnyWeighted) saveWeightedDecor();
+
+            const sortedWeighted = (shelfData.weighted || []).slice().sort((a, b) => a.slotIndex - b.slotIndex);
 
             let lastItemWasWeighted = false;
 
             for (let pos = 0; pos <= N; pos++) {
                 sortedWeighted.forEach((wd) => {
-                    const clamped = Math.max(0, Math.min(N, typeof wd.slotIndex === 'number' ? wd.slotIndex : N));
+                    const clamped = Math.max(0, Math.min(N, wd.slotIndex));
                     if (clamped === pos) {
                         bay.appendChild(createWeightedDecorElement(wd, sIdx, packedShelves.length));
                         lastItemWasWeighted = true;
@@ -2058,8 +2063,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btnPrev) {
             btnPrev.addEventListener('click', (e) => {
                 e.stopPropagation();
-                d.shelfIdx = Math.max(0, sIdx - 1);
-                d.slotIndex = null;
+                const targetIdx = Math.max(0, sIdx - 1);
+                const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetIdx}"]`);
+                d.shelfIdx = targetIdx;
+                d.slotIndex = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
                 saveWeightedDecor();
                 if (window.SoundFx) window.SoundFx.play('pop');
                 renderShelves();
@@ -2070,8 +2077,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btnNext) {
             btnNext.addEventListener('click', (e) => {
                 e.stopPropagation();
-                d.shelfIdx = sIdx + 1;
-                d.slotIndex = null;
+                const targetIdx = sIdx + 1;
+                const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetIdx}"]`);
+                d.shelfIdx = targetIdx;
+                d.slotIndex = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
                 saveWeightedDecor();
                 if (window.SoundFx) window.SoundFx.play('pop');
                 renderShelves();
@@ -2669,6 +2678,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const placeInOrganizedSpot = () => {
                     if (decorItem.weighted) {
                         const targetShelfIdx = 0;
+                        const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetShelfIdx}"]`);
+                        const pinnedSlot = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
                         state.weightedDecor.push({
                             id: 'weighted-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                             file: decorItem.file,
@@ -2676,6 +2687,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             category: decorItem.category,
                             folder: decorItem.folder || 'decorations',
                             shelfIdx: targetShelfIdx,
+                            slotIndex: pinnedSlot,
                             size: decorItem.defaultSize || 96,
                             tall: Boolean(decorItem.tall),
                             aspectRatio: decorItem.aspectRatio || null,
