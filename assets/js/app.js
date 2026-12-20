@@ -2487,7 +2487,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         return {
             anchorType: 'free',
-            anchorRatioY: bcRect.height > 0 ? Number((yPx / bcRect.height).toFixed(4)) : 0
+            anchorOffsetY: 0
         };
     }
 
@@ -2529,10 +2529,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        if (p.anchorType === 'free' && typeof p.anchorRatioY === 'number') {
-            return Math.round(p.anchorRatioY * (bcRect.height / scale));
-        }
-
+        // Fixed-ratio stage: free-placed items keep their exact unscaled yPx so adding books/shelves NEVER shifts them
         return Math.round(p.yPx || 0);
     }
 
