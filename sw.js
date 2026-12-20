@@ -3,7 +3,7 @@
  * Provides offline shell caching and instant load times.
  */
 
-const CACHE_NAME = 'lumina-bookshelf-v2.0';
+const CACHE_NAME = 'lumina-bookshelf-v2.1';
 
 const PRECACHE_ASSETS = [
     './',

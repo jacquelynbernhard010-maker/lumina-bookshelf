@@ -1943,7 +1943,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         let activeBookHoverEl = null;
         bookcase.addEventListener('pointerover', (e) => {
-            const bookEl = e.target.closest('.stack-layer, .doodle-book');
+            const bookEl = e.target.closest('.doodle-book');
             if (!bookEl || !bookcase.contains(bookEl)) return;
             if (activeBookHoverEl === bookEl) return;
             const tipSource = bookEl.querySelector(':scope > .hover-tooltip') || bookEl.querySelector('.hover-tooltip');
@@ -1952,9 +1952,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             activeBookHoverEl = bookEl;
             const scale = getBookcaseScale(bookcase);
             const bcRect = bookcase.getBoundingClientRect();
-            const bRect = bookEl.getBoundingClientRect();
+            const anchorEl = bookEl.querySelector(':scope > .stack-layer') || bookEl;
+            const bRect = anchorEl.getBoundingClientRect();
             const x = ((bRect.left + bRect.width / 2) - bcRect.left) / scale;
-            const liftOffset = bookEl.classList.contains('doodle-book') ? 24 : 8;
+            const isStacked = anchorEl.classList.contains('stack-layer');
+            const liftOffset = isStacked ? 8 : 24;
             const y = ((bRect.top - bcRect.top) / scale) - liftOffset;
             floatingTooltip.textContent = label;
             floatingTooltip.style.left = `${Math.round(x)}px`;
