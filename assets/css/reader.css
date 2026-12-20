@@ -438,6 +438,8 @@ body::-webkit-scrollbar {
   left: 0;
   bottom: 0;
   width: min(88vw, 360px);
+  height: 100vh;
+  height: 100dvh;
   background-color: var(--bg-chrome);
   border-right: 2.5px solid var(--border-chrome);
   box-shadow: none;
@@ -446,6 +448,34 @@ body::-webkit-scrollbar {
   z-index: 60;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(44, 34, 30, 0.42) rgba(44, 34, 30, 0.08);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.toc-sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.toc-sidebar::-webkit-scrollbar-track {
+  background: rgba(44, 34, 30, 0.06);
+}
+
+.toc-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(44, 34, 30, 0.35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.toc-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(44, 34, 30, 0.55);
+  background-clip: content-box;
 }
 
 .toc-sidebar.open {
@@ -563,6 +593,10 @@ body.zen-mode .reader-pull-tab {
 }
 
 .toc-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -687,9 +721,10 @@ body.zen-mode .reader-pull-tab {
 }
 
 .toc-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
+  flex: 1 0 auto;
+  overflow: visible;
+  min-height: 160px;
+  padding: 12px 12px 24px;
 }
 
 .toc-item {
