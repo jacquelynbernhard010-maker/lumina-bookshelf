@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (e) {}
 
     const _catSheetCache = {};
+    const STAGE_WIDTH = 980;
 
     // Expanded Book Spine & Stack Color Palette (12 Illustrated Cozy Spines)
     const bookPalette = [
@@ -1457,8 +1458,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Returns proportional layout metrics for Phone (<640px), Tablet (640-1023px), and Desktop (>=1024px)
-    const STAGE_WIDTH = 980;
-
     function getBookcaseScale(el) {
         const bc = el || document.querySelector('.wooden-bookcase');
         if (!bc || !bc.offsetWidth) return 1;
@@ -1660,7 +1659,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         topHeader.innerHTML = `
             <div class="cozy-cat-container" id="cozyCat" title="${currentCat.label} (click to switch cat/pose)">
                 <div class="cat-purr-bubble" id="catPurrBubble">${currentCat.label}</div>
-                <canvas id="catSprite" width="128" height="128" class="bella-top-cat"></canvas>
+                <canvas id="catSprite" width="224" height="224" class="bella-top-cat"></canvas>
             </div>
             <div class="flex items-center gap-2 pb-1.5">
                 <div class="text-[11px] font-bold text-[#8c735b] select-none hidden sm:block">
@@ -1682,12 +1681,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 active = false;
                 if (timerId) clearTimeout(timerId);
             };
-            catCanvas.width = 224;
-            catCanvas.height = 224;
             catCanvas.style.marginBottom = poseObj.lounge ? '-28px' : '';
             getCatSheetImage(poseObj.sheet, (img) => {
                 if (!active) return;
                 const ctx = catCanvas.getContext('2d');
+                if (!ctx) return;
                 const totalFrames = poseObj.frames || 6;
                 const cellW = Math.floor(img.width / totalFrames);
                 const cellH = Math.floor(img.height / (poseObj.rows || 8));
@@ -1721,6 +1719,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         stage.appendChild(topHeader);
         startTopCatPose(currentCat);
+        // Preload all sleeping top-cat sprite sheets so clicking switches instantaneously
+        CAT_POSES.forEach((p) => { getCatSheetImage(p.sheet, () => {}); });
 
         // Outer Wooden Bookcase Frame with selected wood stain
         const bookcase = document.createElement('div');
@@ -2446,7 +2446,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     function computePlantAnchor(bookcaseEl, xPercent, yPx, size) {
         if (!bookcaseEl) return { anchorType: 'shelftop', anchorOffsetY: 0 };
         const bcRect = bookcaseEl.getBoundingClientRect();
-        const plantCenterX = bcRect.left + (xPercent / 100) * bcRect.width + (size / 2);
+        const scale = getBookcaseScale(bookcaseEl);
+        const plantCenterX = bcRect.left + (xPercent / 100) * bcRect.width + ((size / 2) * scale);
         const plantBottomY = yPx + size;
         const SNAP_THRESHOLD = 22;
 
@@ -2459,8 +2460,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const stackGroups = bays[sIdx].querySelectorAll('.stack-group');
             for (let gIdx = 0; gIdx < stackGroups.length; gIdx++) {
                 const sgRect = stackGroups[gIdx].getBoundingClientRect();
-                if (plantCenterX >= sgRect.left - 14 && plantCenterX <= sgRect.right + 14) {
-                    const stackTopY = (sgRect.top - bcRect.top) + 4;
+                if (plantCenterX >= sgRect.left - (14 * scale) && plantCenterX <= sgRect.right + (14 * scale)) {
+                    const stackTopY = ((sgRect.top - bcRect.top) / scale) + 4;
                     if (Math.abs(plantBottomY - stackTopY) <= SNAP_THRESHOLD) {
                         return { anchorType: 'stack', anchorShelfIdx: sIdx, anchorStackIdx: gIdx, anchorOffsetY: 0 };
                     }
@@ -2473,7 +2474,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         let bestDist = Infinity;
         for (let i = 0; i < planks.length; i++) {
             const pRect = planks[i].getBoundingClientRect();
-            const plankSurfaceY = (pRect.top - bcRect.top) + 6;
+            const plankSurfaceY = ((pRect.top - bcRect.top) / scale) + 6;
             const dist = Math.abs(plantBottomY - plankSurfaceY);
             if (dist <= SNAP_THRESHOLD && dist < bestDist) {
                 bestDist = dist;
