@@ -70,33 +70,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `assets/images/decorations/${p.file}`;
     }
 
-    // Cozy Shelf Decor Catalog (Bella & Marmi Cats, Clocks, Plants)
+    // Cozy Shelf Decor Catalog (Plants, Weighted Shelf Items, Woodland & Figurines)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Mini Animated Cats (14 items) ---
-        { id: 'cat-bella-idle', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'idle', name: 'Bella (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-sit', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sit', name: 'Bella (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-sleep', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-box', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 0, previewCol: 2, name: 'Bella (In Box)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-tilt', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 2, previewCol: 0, name: 'Bella (Head Tilt)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-basket', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 4, previewCol: 0, name: 'Bella (Basket Nap)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-bella-mat', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 6, previewCol: 0, name: 'Bella (On Mat)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-idle', file: 'marmi_preview.png', spriteSheet: 'marmi_sheet.png', bellaPose: 'idle', name: 'Marmi (Sitting)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-sit', file: 'marmi_preview.png', spriteSheet: 'marmi_sheet.png', bellaPose: 'sit', name: 'Marmi (Front Sit)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-sleep', file: 'marmi_preview.png', spriteSheet: 'marmi_sheet.png', bellaPose: 'sleep', name: 'Marmi (Sleeping)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-box', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 1, previewCol: 2, name: 'Marmi (In Box)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-tilt', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 3, previewCol: 0, name: 'Marmi (Head Tilt)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-bed', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 5, previewCol: 0, name: 'Marmi (Plaid Bed)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-        { id: 'cat-marmi-quilt', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 7, previewCol: 0, name: 'Marmi (On Quilt)', category: 'cats', folder: 'decorations', defaultSize: 96 },
-
-        // --- 2. Clocks (6 items) ---
-        { id: 'light-clock-mantel', file: 'clock_mantel.png', name: 'Mantel Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-clock-alarm', file: 'clock_alarm.png', name: 'Twin-Bell Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-clock-brass', file: 'clock_brass.png', name: 'Brass Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-clock-pocket', file: 'clock_pocket.png', name: 'Pocket Clock', category: 'lights', folder: 'decorations', defaultSize: 72 },
-        { id: 'light-clock-grand', file: 'clock_grandfather.png', name: 'Grandfather Clock', category: 'lights', folder: 'decorations', defaultSize: 80 },
-        { id: 'light-clock-retro', file: 'clock_retro.png', name: 'Retro Clock', category: 'lights', folder: 'decorations', defaultSize: 64 },
-
-        // --- 5. Real-Time Growing Plants (8 items, 6 stages) + Static Houseplants (30 items) ---
+        // --- 1. Real-Time Growing Plants (8 items, 6 stages) ---
         { id: 'grow-pothos', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 0, name: 'Green Pothos (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'grow-pearls', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 1, name: 'String of Pearls (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'grow-ivy', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 2, name: 'English Ivy (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
@@ -357,7 +333,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             '11_aloe_vera.png', '12_peace_lily.png', '13_african_violet.png', '14_geranium.png', '15_ranunculus.png',
             '16_rose_bush.png', '17_hanging_pothos.png', '18_macrame_hanger.png', '19_face_pot.png', '20_teacup_plant.png',
             '21_window_box.png', '22_monstera_dark_pot.png', '23_rubber_plant.png', '24_money_tree.png', '25_parlor_palm.png',
-            '26_broad_leaf.png', '27_pothos_trellis.png', '28_string_of_pearls.png', '29_hanging_fern.png', '30_variegated_patterned_pot.png'
+            '26_broad_leaf.png', '27_pothos_trellis.png', '28_string_of_pearls.png', '29_hanging_fern.png', '30_variegated_patterned_pot.png',
+            'clock_mantel.png', 'clock_alarm.png', 'clock_brass.png', 'clock_pocket.png', 'clock_grandfather.png', 'clock_retro.png',
+            'bella_preview.png', 'marmi_preview.png', 'bella_marmi_cozy_sheet.png'
         ]);
         try {
             const raw = localStorage.getItem('cozy_shelf_plants');
@@ -368,11 +346,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
         } catch (e) {}
-        // Default starter cozy decor: Bella sleeping, Monstera plant, and Bella in box
+        // Default starter cozy decor: Monstera plant on shelf top
         return [
-            { id: 'decor-starter-1', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', folder: 'decorations', category: 'cats', xPercent: 24, yPx: -72, size: 96, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
-            { id: 'decor-starter-2', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', folder: 'decorations', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
-            { id: 'decor-starter-3', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 0, name: 'Bella (In Box)', folder: 'decorations', category: 'cats', xPercent: 86, yPx: 224, size: 96, flipped: false, anchorType: 'plank', anchorShelfIdx: 0, anchorOffsetY: 0 }
+            { id: 'decor-starter-2', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', folder: 'decorations', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 }
         ];
     }
 
