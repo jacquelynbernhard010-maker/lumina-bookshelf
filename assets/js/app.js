@@ -389,10 +389,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Marmi Top-of-Bookcase Poses (160x160 crisp 6-frame sprite sheets)
     const CAT_POSES = [
-        { id: 'marmi-sleep', label: 'Marmi is fast asleep... zZz', zzz: true, sheet: 'marmi_new_sleep.png', row: 0, rows: 1, fpsMs: 280 },
-        { id: 'marmi-sit', label: 'Marmi is watching you read!', zzz: false, sheet: 'marmi_new_sit.png', row: 0, rows: 1, fpsMs: 260 },
-        { id: 'marmi-lounge', label: 'Marmi is lounging on the shelf...', zzz: false, sheet: 'marmi_new_lounge.png', row: 0, rows: 1, fpsMs: 280, lounge: true },
-        { id: 'marmi-box', label: 'Marmi is peeking out of his box!', zzz: false, sheet: 'marmi_new_box.png', row: 0, rows: 1, fpsMs: 320 }
+        { id: 'marmi-sleep', label: 'Marmi is fast asleep... zZz', zzz: true, sheet: 'marmi_sleep_8f.png', row: 0, rows: 1, frames: 8, fpsMs: 260 },
+        { id: 'marmi-sit', label: 'Marmi is watching you read!', zzz: false, sheet: 'marmi_new_sit.png', row: 0, rows: 1, frames: 6, fpsMs: 260 },
+        { id: 'marmi-lounge', label: 'Marmi is lounging on the shelf...', zzz: false, sheet: 'marmi_new_lounge.png', row: 0, rows: 1, frames: 6, fpsMs: 280, lounge: true },
+        { id: 'marmi-box', label: 'Marmi is peeking out of his box!', zzz: false, sheet: 'marmi_new_box.png', row: 0, rows: 1, frames: 6, fpsMs: 320 }
     ];
 
     // 8 horizontal books (8 * 33px + 7 * 2px = 278px) reach right up to the top border of the 292px shelf bay
@@ -1699,14 +1699,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             getCatSheetImage(poseObj.sheet, (img) => {
                 if (!active) return;
                 const ctx = catCanvas.getContext('2d');
-                const cellW = Math.floor(img.width / 6);
+                const totalFrames = poseObj.frames || 6;
+                const cellW = Math.floor(img.width / totalFrames);
                 const cellH = Math.floor(img.height / (poseObj.rows || 8));
                 const step = () => {
                     if (!active || !document.body.contains(catCanvas)) return;
                     ctx.clearRect(0, 0, 128, 128);
                     ctx.imageSmoothingEnabled = false;
                     ctx.drawImage(img, frame * cellW, (poseObj.row || 0) * cellH, cellW, cellH, 0, 0, 128, 128);
-                    frame = (frame + 1) % 6;
+                    frame = (frame + 1) % totalFrames;
                     timerId = setTimeout(step, poseObj.fpsMs || (poseObj.zzz ? 280 : 220));
                 };
                 step();
