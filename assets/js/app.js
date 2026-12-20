@@ -2080,10 +2080,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         wrap.innerHTML = `
             <div class="plant-action-bar">
-                <button type="button" class="plant-ctrl-btn btn-slot-left" title="Shift left between books">‹</button>
-                <button type="button" class="plant-ctrl-btn btn-slot-right" title="Shift right between books">›</button>
-                ${sIdx > 0 ? `<button type="button" class="plant-ctrl-btn btn-move-prev" title="Move up to Shelf ${sIdx}">↑</button>` : ''}
-                <button type="button" class="plant-ctrl-btn btn-move-next" title="Move down to Shelf ${sIdx + 2}">↓</button>
                 <button type="button" class="plant-ctrl-btn is-pill btn-to-edge" title="Bring to front edge (books sit behind)">Front</button>
                 <button type="button" class="plant-ctrl-btn btn-flip" title="Flip horizontal">
                     <img src="assets/images/icons/reload.png" alt="Flip" class="w-3.5 h-3.5 pixel-art-img">
@@ -2172,60 +2168,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             window.addEventListener('pointerup', onPointerUp);
             window.addEventListener('pointercancel', onPointerUp);
         });
-
-        const btnSlotLeft = wrap.querySelector('.btn-slot-left');
-        if (btnSlotLeft) {
-            btnSlotLeft.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const curSlot = typeof d.slotIndex === 'number' ? d.slotIndex : 0;
-                d.slotIndex = Math.max(0, curSlot - 1);
-                saveWeightedDecor();
-                if (window.SoundFx) window.SoundFx.play('pop');
-                renderShelves();
-            });
-        }
-
-        const btnSlotRight = wrap.querySelector('.btn-slot-right');
-        if (btnSlotRight) {
-            btnSlotRight.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const bayEl = wrap.closest('.bookcase-bay');
-                const maxSlot = bayEl ? bayEl.querySelectorAll('[data-book-slot-idx]').length : 99;
-                const curSlot = typeof d.slotIndex === 'number' ? d.slotIndex : 0;
-                d.slotIndex = Math.min(maxSlot, curSlot + 1);
-                saveWeightedDecor();
-                if (window.SoundFx) window.SoundFx.play('pop');
-                renderShelves();
-            });
-        }
-
-        const btnPrev = wrap.querySelector('.btn-move-prev');
-        if (btnPrev) {
-            btnPrev.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const targetIdx = Math.max(0, sIdx - 1);
-                const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetIdx}"]`);
-                d.shelfIdx = targetIdx;
-                d.slotIndex = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
-                saveWeightedDecor();
-                if (window.SoundFx) window.SoundFx.play('pop');
-                renderShelves();
-            });
-        }
-
-        const btnNext = wrap.querySelector('.btn-move-next');
-        if (btnNext) {
-            btnNext.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const targetIdx = sIdx + 1;
-                const targetBay = document.querySelector(`.bookcase-bay[data-shelf-idx="${targetIdx}"]`);
-                d.shelfIdx = targetIdx;
-                d.slotIndex = targetBay ? targetBay.querySelectorAll('[data-book-slot-idx]').length : 0;
-                saveWeightedDecor();
-                if (window.SoundFx) window.SoundFx.play('pop');
-                renderShelves();
-            });
-        }
 
         const btnToEdge = wrap.querySelector('.btn-to-edge');
         if (btnToEdge) {
