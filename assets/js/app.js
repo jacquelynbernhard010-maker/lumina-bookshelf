@@ -114,6 +114,50 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'weighted-monstera-7', file: 'monstera_w_07.png', name: 'Monstera (Blush Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-8', file: 'monstera_w_08.png', name: 'Monstera (Cobalt Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-moss', file: 'monstera_moss_pole.png', name: 'Monstera (Moss Pole)', category: 'plants', folder: 'decorations', defaultSize: 185, weighted: true, tall: true, aspectRatio: 0.52 },
+        { id: 'w-figurine_porcelain_cats_pair', file: 'w_figurine_porcelain_cats_pair.png', name: 'Porcelain Cats Pair', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.29 },
+        { id: 'w-figurine_porcelain_woodland_quartet', file: 'w_figurine_porcelain_woodland_quartet.png', name: 'Porcelain Woodland Quartet', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.29 },
+        { id: 'w-planter_baby_seal_bluebells', file: 'w_planter_baby_seal_bluebells.png', name: 'Baby Seal Bluebells', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.98 },
+        { id: 'w-planter_bear_cub_bluebells', file: 'w_planter_bear_cub_bluebells.png', name: 'Bear Cub Bluebells', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.96 },
+        { id: 'w-planter_chipmunk_succulents', file: 'w_planter_chipmunk_succulents.png', name: 'Chipmunk Succulents', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.85 },
+        { id: 'w-planter_chubby_fox_wildflowers', file: 'w_planter_chubby_fox_wildflowers.png', name: 'Chubby Fox Wildflowers', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.99 },
+        { id: 'w-planter_cream_bunny_peonies', file: 'w_planter_cream_bunny_peonies.png', name: 'Cream Bunny & Peonies', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.85 },
+        { id: 'w-planter_ferret_forget_me_nots', file: 'w_planter_ferret_forget_me_nots.png', name: 'Ferret Forget-Me-Nots', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.99 },
+        { id: 'w-planter_fox_marigold_fern', file: 'w_planter_fox_marigold_fern.png', name: 'Fox Marigold & Fern', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.89 },
+        { id: 'w-planter_frog_fern_mushrooms', file: 'w_planter_frog_fern_mushrooms.png', name: 'Frog Fern & Mushrooms', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.99 },
+        { id: 'w-planter_ginger_cat_chamomile', file: 'w_planter_ginger_cat_chamomile.png', name: 'Ginger Cat Chamomile', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.94 },
+        { id: 'w-planter_hamster_daisies_clover', file: 'w_planter_hamster_daisies_clover.png', name: 'Hamster Daisies & Clover', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.92 },
+        { id: 'w-planter_hedgehog_succulents_lavender', file: 'w_planter_hedgehog_succulents_lavender.png', name: 'Hedgehog Succulents & Lavender', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.91 },
+        { id: 'w-planter_polar_bear_forget_me_nots', file: 'w_planter_polar_bear_forget_me_nots.png', name: 'Polar Bear Forget-Me-Nots', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.95 },
+        { id: 'w-planter_porcelain_bunny_roses', file: 'w_planter_porcelain_bunny_roses.png', name: 'Porcelain Bunny & Roses', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.86 },
+        { id: 'w-planter_porcelain_cat_fern_ivy', file: 'w_planter_porcelain_cat_fern_ivy.png', name: 'Porcelain Cat Fern & Ivy', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 1.11 },
+        { id: 'w-planter_porcelain_cat_ivy', file: 'w_planter_porcelain_cat_ivy.png', name: 'Porcelain Cat Ivy', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 1.05 },
+        { id: 'w-planter_porcelain_corgi_sunflowers', file: 'w_planter_porcelain_corgi_sunflowers.png', name: 'Porcelain Corgi Sunflowers', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.93 },
+        { id: 'w-planter_porcelain_frog_fern', file: 'w_planter_porcelain_frog_fern.png', name: 'Porcelain Frog & Fern', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.94 },
+        { id: 'w-planter_raccoon_fern_daisies', file: 'w_planter_raccoon_fern_daisies.png', name: 'Raccoon Fern & Daisies', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.93 },
+        { id: 'w-planter_sleeping_corgi_sunflowers', file: 'w_planter_sleeping_corgi_sunflowers.png', name: 'Sleeping Corgi Sunflowers', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.91 },
+        { id: 'w-planter_sphynx_cat_succulents', file: 'w_planter_sphynx_cat_succulents.png', name: 'Sphynx Cat Succulents', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.93 },
+        { id: 'w-planter_storybook_dried_wildflowers', file: 'w_planter_storybook_dried_wildflowers.png', name: 'Storybook Dried Wildflowers', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.78 },
+        { id: 'w-planter_teapot_teacup_camellias', file: 'w_planter_teapot_teacup_camellias.png', name: 'Teapot & Teacup Camellias', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.76 },
+        { id: 'w-planter_tortie_cat_marigolds', file: 'w_planter_tortie_cat_marigolds.png', name: 'Tortie Cat Marigolds', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.9 },
+        { id: 'w-planter_tuxedo_cat_daisies', file: 'w_planter_tuxedo_cat_daisies.png', name: 'Tuxedo Cat Daisies', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.88 },
+        { id: 'w-planter_white_cat_peonies_yarn', file: 'w_planter_white_cat_peonies_yarn.png', name: 'White Cat Peonies & Yarn', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.88 },
+        { id: 'w-planter_witch_black_cat_lavender', file: 'w_planter_witch_black_cat_lavender.png', name: 'Witch Black Cat Lavender', category: 'plants', folder: 'decorations', defaultSize: 145, weighted: true, aspectRatio: 0.93 },
+        { id: 'w-tall_camellia_porcelain_pot', file: 'w_tall_camellia_porcelain_pot.png', name: 'Camellia Porcelain Pot', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.74 },
+        { id: 'w-tall_fiddle_leaf_fig', file: 'w_tall_fiddle_leaf_fig.png', name: 'Fiddle Leaf Fig', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.56 },
+        { id: 'w-tall_foxglove_daisies_pitcher', file: 'w_tall_foxglove_daisies_pitcher.png', name: 'Foxglove & Daisies Pitcher', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.71 },
+        { id: 'w-tall_hydrangea_cream_pot', file: 'w_tall_hydrangea_cream_pot.png', name: 'Hydrangea Cream Pot', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.9 },
+        { id: 'w-tall_hydrangea_vintage_pitcher', file: 'w_tall_hydrangea_vintage_pitcher.png', name: 'Hydrangea Vintage Pitcher', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.81 },
+        { id: 'w-tall_lavender_terracotta_pot', file: 'w_tall_lavender_terracotta_pot.png', name: 'Lavender Terracotta Pot', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.8 },
+        { id: 'w-tall_lemon_tree', file: 'w_tall_lemon_tree.png', name: 'Lemon Tree', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.66 },
+        { id: 'w-tall_pink_peony_pot', file: 'w_tall_pink_peony_pot.png', name: 'Pink Peony Pot', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.87 },
+        { id: 'w-tall_trailing_fuchsia_urn', file: 'w_tall_trailing_fuchsia_urn.png', name: 'Trailing Fuchsia Urn', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.85 },
+        { id: 'w-tall_white_pink_orchid', file: 'w_tall_white_pink_orchid.png', name: 'White Pink Orchid', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.88 },
+        { id: 'w-tall_wisteria_bonsai', file: 'w_tall_wisteria_bonsai.png', name: 'Wisteria Bonsai', category: 'plants', folder: 'decorations', defaultSize: 180, weighted: true, tall: true, aspectRatio: 0.99 },
+        { id: 'w-woodland_fawn_squirrel_hollow', file: 'w_woodland_fawn_squirrel_hollow.png', name: 'Fawn & Squirrel Hollow', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.34 },
+        { id: 'w-woodland_hedgehog_ducklings_dish', file: 'w_woodland_hedgehog_ducklings_dish.png', name: 'Hedgehog & Ducklings Dish', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.49 },
+        { id: 'w-woodland_owl_bunny_stump', file: 'w_woodland_owl_bunny_stump.png', name: 'Owl & Bunny Stump', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.24 },
+        { id: 'w-woodland_porcelain_cottage_tray', file: 'w_woodland_porcelain_cottage_tray.png', name: 'Porcelain Cottage Tray', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.39 },
+        { id: 'w-woodland_sleeping_fox_lantern', file: 'w_woodland_sleeping_fox_lantern.png', name: 'Sleeping Fox & Lantern', category: 'woodland', folder: 'decorations', defaultSize: 120, weighted: true, aspectRatio: 1.3 },
         { id: 'edge-aesthetic_rare_plants-01', file: 'edge_aesthetic_rare_plants_01.png', name: 'Polka Dot Begonia', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'edge-aesthetic_rare_plants-02', file: 'edge_aesthetic_rare_plants_02.png', name: 'Pink Princess Philo', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'edge-aesthetic_rare_plants-03', file: 'edge_aesthetic_rare_plants_03.png', name: 'Watermelon Peperomia', category: 'plants', folder: 'decorations', defaultSize: 80 },
@@ -1940,7 +1984,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const vm = getViewportShelfMetrics();
         const rawSize = d.size || (d.tall ? 185 : 96);
         const displayH = vm.mode === 'mobile' ? Math.round(rawSize * 0.78) : rawSize;
-        const sizes = d.tall ? [150, 185, 220] : [72, 96, 116];
+        const sizes = d.tall ? [150, 185, 220] : (d.category === 'woodland' ? [96, 120, 148] : [115, 145, 175]);
         const sizeLabel = rawSize <= sizes[0] ? 'S' : (rawSize >= sizes[2] ? 'L' : 'M');
 
         const wrap = document.createElement('div');
@@ -2539,7 +2583,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const filteredItems = state.activeDecorCategory === 'all'
                 ? COZY_DECOR_CATALOG
-                : COZY_DECOR_CATALOG.filter(item => item.category === state.activeDecorCategory);
+                : (state.activeDecorCategory === 'weighted'
+                    ? COZY_DECOR_CATALOG.filter(item => Boolean(item.weighted))
+                    : COZY_DECOR_CATALOG.filter(item => item.category === state.activeDecorCategory));
 
             filteredItems.forEach((decorItem) => {
                 const card = document.createElement('div');
