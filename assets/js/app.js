@@ -105,36 +105,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         { id: 'grow-jasmine', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 5, name: 'Blooming Jasmine (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'grow-tradescantia', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 6, name: 'Purple Tradescantia (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'grow-strawberry', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 7, name: 'Trailing Strawberry (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'plant-01', file: '01_monstera.png', name: 'Monstera', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-02', file: '02_banana_plant.png', name: 'Banana Plant', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-03', file: '03_red_aglaonema.png', name: 'Red Aglaonema', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-04', file: '04_purple_oxalis.png', name: 'Purple Oxalis', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-05', file: '05_spider_plant.png', name: 'Spider Plant', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-06', file: '06_fern_basket.png', name: 'Fern Basket', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-07', file: '07_dracaena_patterned_pot.png', name: 'Dracaena', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-08', file: '08_lucky_bamboo.png', name: 'Lucky Bamboo', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-09', file: '09_boxwood_topiary.png', name: 'Boxwood Topiary', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-10', file: '10_bonsai.png', name: 'Bonsai', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-11', file: '11_aloe_vera.png', name: 'Aloe Vera', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-12', file: '12_peace_lily.png', name: 'Peace Lily', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-13', file: '13_african_violet.png', name: 'African Violet', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-14', file: '14_geranium.png', name: 'Geranium', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-15', file: '15_ranunculus.png', name: 'Ranunculus', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-16', file: '16_rose_bush.png', name: 'Rose Bush', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-17', file: '17_hanging_pothos.png', name: 'Hanging Pothos', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-18', file: '18_macrame_hanger.png', name: 'Macrame Hanger', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-19', file: '19_face_pot.png', name: 'Face Pot', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-20', file: '20_teacup_plant.png', name: 'Teacup Plant', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-21', file: '21_window_box.png', name: 'Window Box', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-22', file: '22_monstera_dark_pot.png', name: 'Dark Monstera', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-23', file: '23_rubber_plant.png', name: 'Rubber Plant', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-24', file: '24_money_tree.png', name: 'Money Tree', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-25', file: '25_parlor_palm.png', name: 'Parlor Palm', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-26', file: '26_broad_leaf.png', name: 'Broad Leaf', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-27', file: '27_pothos_trellis.png', name: 'Pothos Trellis', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-28', file: '28_string_of_pearls.png', name: 'String of Pearls', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-29', file: '29_hanging_fern.png', name: 'Hanging Fern', category: 'plants', folder: 'plants', defaultSize: 80 },
-        { id: 'plant-30', file: '30_variegated_patterned_pot.png', name: 'Variegated Pot', category: 'plants', folder: 'plants', defaultSize: 80 },
         { id: 'weighted-monstera-1', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-2', file: 'monstera_w_02.png', name: 'Monstera (Porcelain)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-3', file: 'monstera_w_03.png', name: 'Monstera (Sage Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
@@ -161,7 +131,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             'candle_votive.png', 'candle_cloche.png',
             'lamp_banker.png', 'lamp_mushroom.png', 'lamp_tiffany.png', 'lamp_pleated.png', 'lamp_moon.png', 'lamp_brass.png',
             'lantern_box.png', 'lantern_hurricane.png', 'lantern_oil.png', 'lantern_moroccan.png', 'lantern_vintage.png',
-            'fairy_lights_sheet.png'
+            'fairy_lights_sheet.png',
+            '01_monstera.png', '02_banana_plant.png', '03_red_aglaonema.png', '04_purple_oxalis.png', '05_spider_plant.png',
+            '06_fern_basket.png', '07_dracaena_patterned_pot.png', '08_lucky_bamboo.png', '09_boxwood_topiary.png', '10_bonsai.png',
+            '11_aloe_vera.png', '12_peace_lily.png', '13_african_violet.png', '14_geranium.png', '15_ranunculus.png',
+            '16_rose_bush.png', '17_hanging_pothos.png', '18_macrame_hanger.png', '19_face_pot.png', '20_teacup_plant.png',
+            '21_window_box.png', '22_monstera_dark_pot.png', '23_rubber_plant.png', '24_money_tree.png', '25_parlor_palm.png',
+            '26_broad_leaf.png', '27_pothos_trellis.png', '28_string_of_pearls.png', '29_hanging_fern.png', '30_variegated_patterned_pot.png'
         ]);
         try {
             const raw = localStorage.getItem('cozy_shelf_plants');
@@ -172,10 +148,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
         } catch (e) {}
-        // Default starter cozy decor: Bella sleeping, Bonsai plant, and Bella in box
+        // Default starter cozy decor: Bella sleeping, Monstera plant, and Bella in box
         return [
             { id: 'decor-starter-1', file: 'bella_preview.png', spriteSheet: 'bella_sheet.png', bellaPose: 'sleep', name: 'Bella (Sleeping)', folder: 'decorations', category: 'cats', xPercent: 24, yPx: -72, size: 96, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
-            { id: 'decor-starter-2', file: '10_bonsai.png', name: 'Bonsai', folder: 'plants', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
+            { id: 'decor-starter-2', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', folder: 'decorations', category: 'plants', xPercent: 68, yPx: -70, size: 80, flipped: false, anchorType: 'shelftop', anchorOffsetY: 0 },
             { id: 'decor-starter-3', file: 'bella_marmi_cozy_sheet.png', spriteSheet: 'bella_marmi_cozy_sheet.png', bellaRow: 0, name: 'Bella (In Box)', folder: 'decorations', category: 'cats', xPercent: 86, yPx: 224, size: 96, flipped: false, anchorType: 'plank', anchorShelfIdx: 0, anchorOffsetY: 0 }
         ];
     }
