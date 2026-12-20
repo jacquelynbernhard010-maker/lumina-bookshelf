@@ -90,15 +90,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Cozy Shelf Decor Catalog (Plants, Weighted Shelf Items, Woodland & Figurines)
     const COZY_DECOR_CATALOG = [
-        // --- 1. Real-Time Growing Plants (8 items, 6 stages) ---
-        { id: 'grow-pothos', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 0, name: 'Green Pothos (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-pearls', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 1, name: 'String of Pearls (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-ivy', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 2, name: 'English Ivy (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-hearts', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 3, name: 'String of Hearts (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-marble', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 4, name: 'Marble Queen (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-jasmine', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 5, name: 'Blooming Jasmine (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-tradescantia', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 6, name: 'Purple Tradescantia (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
-        { id: 'grow-strawberry', file: 'growing_plants_sheet.png', spriteSheet: 'growing_plants_sheet.png', growingRow: 7, name: 'Trailing Strawberry (Growing)', category: 'plants', folder: 'decorations', defaultSize: 80 },
+        // --- 1. Real-Time Growing Plants (17 items, 6 stages each — grows over real-world days) ---
+        // 7 Pot-to-Bloom Flowers (160×220 per frame, bottom-anchored)
+        { id: 'grow-bloom-blue-hydrangea', file: 'grow_bloom_blue_hydrangea.png', spriteSheet: 'grow_bloom_blue_hydrangea.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Blue Hydrangea (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        { id: 'grow-bloom-chamomile-daisies', file: 'grow_bloom_chamomile_daisies.png', spriteSheet: 'grow_bloom_chamomile_daisies.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Chamomile Daisies (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        { id: 'grow-bloom-lavender-bush', file: 'grow_bloom_lavender_bush.png', spriteSheet: 'grow_bloom_lavender_bush.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Lavender Bush (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        { id: 'grow-bloom-miniature-rose', file: 'grow_bloom_miniature_rose.png', spriteSheet: 'grow_bloom_miniature_rose.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Miniature Rose (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        { id: 'grow-bloom-pink-orchid', file: 'grow_bloom_pink_orchid.png', spriteSheet: 'grow_bloom_pink_orchid.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Pink Orchid (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        { id: 'grow-bloom-sunflower', file: 'grow_bloom_sunflower.png', spriteSheet: 'grow_bloom_sunflower.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Sunflower (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        { id: 'grow-bloom-tulip-trio', file: 'grow_bloom_tulip_trio.png', spriteSheet: 'grow_bloom_tulip_trio.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'bloom', aspectRatio: 0.73, name: 'Tulip Trio (Growing)', category: 'plants', folder: 'decorations', defaultSize: 120 },
+        // 10 Cascading 2-Shelf Vines (160×380 per frame, top-anchored)
+        { id: 'grow-vine-blooming-jasmine', file: 'grow_vine_blooming_jasmine.png', spriteSheet: 'grow_vine_blooming_jasmine.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Blooming Jasmine (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-boston-fern', file: 'grow_vine_boston_fern.png', spriteSheet: 'grow_vine_boston_fern.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Boston Fern (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-burros-tail', file: 'grow_vine_burros_tail.png', spriteSheet: 'grow_vine_burros_tail.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Burros Tail (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-english-ivy', file: 'grow_vine_english_ivy.png', spriteSheet: 'grow_vine_english_ivy.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'English Ivy (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-lipstick-plant', file: 'grow_vine_lipstick_plant.png', spriteSheet: 'grow_vine_lipstick_plant.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Lipstick Plant (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-purple-tradescantia', file: 'grow_vine_purple_tradescantia.png', spriteSheet: 'grow_vine_purple_tradescantia.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Purple Tradescantia (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-spider-plant', file: 'grow_vine_spider_plant.png', spriteSheet: 'grow_vine_spider_plant.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Spider Plant (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-string-of-hearts', file: 'grow_vine_string_of_hearts.png', spriteSheet: 'grow_vine_string_of_hearts.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'String of Hearts (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-string-of-pearls', file: 'grow_vine_string_of_pearls.png', spriteSheet: 'grow_vine_string_of_pearls.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'String of Pearls (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
+        { id: 'grow-vine-trailing-peperomia', file: 'grow_vine_trailing_peperomia.png', spriteSheet: 'grow_vine_trailing_peperomia.png', growingRow: 0, growingRows: 1, growingFrames: 6, growKind: 'vine', aspectRatio: 0.42, name: 'Trailing Peperomia (Vine)', category: 'plants', folder: 'decorations', defaultSize: 220 },
         { id: 'weighted-monstera-1', file: 'monstera_w_01.png', name: 'Monstera (Terracotta)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-2', file: 'monstera_w_02.png', name: 'Monstera (Porcelain)', category: 'plants', folder: 'decorations', defaultSize: 80 },
         { id: 'weighted-monstera-3', file: 'monstera_w_03.png', name: 'Monstera (Sage Pot)', category: 'plants', folder: 'decorations', defaultSize: 80 },
@@ -353,7 +364,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             '21_window_box.png', '22_monstera_dark_pot.png', '23_rubber_plant.png', '24_money_tree.png', '25_parlor_palm.png',
             '26_broad_leaf.png', '27_pothos_trellis.png', '28_string_of_pearls.png', '29_hanging_fern.png', '30_variegated_patterned_pot.png',
             'clock_mantel.png', 'clock_alarm.png', 'clock_brass.png', 'clock_pocket.png', 'clock_grandfather.png', 'clock_retro.png',
-            'bella_preview.png', 'marmi_preview.png', 'bella_marmi_cozy_sheet.png'
+            'bella_preview.png', 'marmi_preview.png', 'bella_marmi_cozy_sheet.png',
+            'growing_plants_sheet.png'
         ]);
         try {
             const raw = localStorage.getItem(getPlantsStorageKey());
@@ -2747,7 +2759,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? COZY_DECOR_CATALOG
                 : (state.activeDecorCategory === 'weighted'
                     ? COZY_DECOR_CATALOG.filter(item => Boolean(item.weighted))
-                    : COZY_DECOR_CATALOG.filter(item => item.category === state.activeDecorCategory));
+                    : (state.activeDecorCategory === 'growing'
+                        ? COZY_DECOR_CATALOG.filter(item => Boolean(item.growKind))
+                        : COZY_DECOR_CATALOG.filter(item => item.category === state.activeDecorCategory)));
 
             filteredItems.forEach((decorItem) => {
                 const card = document.createElement('div');
@@ -2775,18 +2789,30 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ctx.drawImage(img, colIdx * cellW, rowIdx * cellH, cellW, cellH, 0, 0, 64, 64);
                     });
                 } else if (typeof decorItem.growingRow === 'number') {
+                    const sheetFile = decorItem.spriteSheet || decorItem.file || 'growing_plants_sheet.png';
+                    const totalFrames = decorItem.growingFrames || 6;
+                    const totalRows = decorItem.growingRows || 1;
+                    const tagLabel = decorItem.growKind === 'vine' ? 'Vine' : 'Grow';
                     card.innerHTML = `
-                        <canvas width="64" height="64" class="w-11 h-11 mx-auto"></canvas>
+                        <span class="weighted-tag">${tagLabel}</span>
+                        <canvas width="128" height="128" class="w-11 h-11 mx-auto object-contain"></canvas>
                         <span class="plant-tray-name">${escapeHtml(decorItem.name)}</span>
                     `;
                     const thumbCanvas = card.querySelector('canvas');
-                    getCatSheetImage('growing_plants_sheet.png', (img) => {
+                    getCatSheetImage(sheetFile, (img) => {
                         const ctx = thumbCanvas.getContext('2d');
-                        const cellW = Math.floor(img.width / 6);
-                        const cellH = Math.floor(img.height / 8);
-                        ctx.clearRect(0, 0, 64, 64);
-                        ctx.imageSmoothingEnabled = false;
-                        ctx.drawImage(img, 4 * cellW, decorItem.growingRow * cellH, cellW, cellH, 0, 0, 64, 64);
+                        const cellW = img.width / totalFrames;
+                        const cellH = img.height / totalRows;
+                        const previewCol = totalFrames - 1;
+                        ctx.clearRect(0, 0, thumbCanvas.width, thumbCanvas.height);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        const scale = Math.min(thumbCanvas.width / cellW, thumbCanvas.height / cellH);
+                        const drawW = cellW * scale;
+                        const drawH = cellH * scale;
+                        const dx = (thumbCanvas.width - drawW) / 2;
+                        const dy = (thumbCanvas.height - drawH) / 2;
+                        ctx.drawImage(img, previewCol * cellW, decorItem.growingRow * cellH, cellW, cellH, dx, dy, drawW, drawH);
                     });
                 } else if (typeof decorItem.garlandRow === 'number') {
                     card.innerHTML = `
@@ -2815,12 +2841,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const buildPlacedDecorRecord = (xPct, yVal, customSize) => {
                     const isWeightedType = Boolean(decorItem.weighted);
                     const isHanging = isHangingDecorItem(decorItem);
+                    const isGrowing = typeof decorItem.growingRow === 'number';
+                    const isVine = decorItem.growKind === 'vine';
+                    const isBloom = decorItem.growKind === 'bloom';
                     const mob = isMobileViewport();
-                    const defaultEdgeSz = isHanging
-                        ? (mob ? 88 : 124)
-                        : (isWeightedType
-                            ? (mob ? 72 : Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78))))
-                            : (mob ? 56 : (decorItem.defaultSize || 80)));
+                    const defaultEdgeSz = isVine
+                        ? (mob ? 160 : (decorItem.defaultSize || 220))
+                        : (isBloom
+                            ? (mob ? 88 : (decorItem.defaultSize || 120))
+                            : (isHanging
+                                ? (mob ? 88 : 124)
+                                : (isWeightedType
+                                    ? (mob ? 72 : Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78))))
+                                    : (mob ? 56 : (decorItem.defaultSize || 80)))));
                     const sz = customSize || defaultEdgeSz;
                     return {
                         id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -2829,9 +2862,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                         bellaPose: decorItem.bellaPose || null,
                         bellaRow: typeof decorItem.bellaRow === 'number' ? decorItem.bellaRow : null,
                         garlandRow: typeof decorItem.garlandRow === 'number' ? decorItem.garlandRow : null,
-                        growingRow: typeof decorItem.growingRow === 'number' ? decorItem.growingRow : null,
-                        plantedAt: typeof decorItem.growingRow === 'number' ? Date.now() : null,
-                        daysPerStage: typeof decorItem.growingRow === 'number' ? 3 : null,
+                        growingRow: isGrowing ? decorItem.growingRow : null,
+                        growingRows: isGrowing ? (decorItem.growingRows || 1) : null,
+                        growingFrames: isGrowing ? (decorItem.growingFrames || 6) : null,
+                        growKind: decorItem.growKind || null,
+                        plantedAt: isGrowing ? Date.now() : null,
+                        daysPerStage: isGrowing ? 3 : null,
                         name: decorItem.name,
                         category: decorItem.category,
                         folder: decorItem.folder || 'decorations',
@@ -2874,11 +2910,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                     } else {
                         const bestSpot = pickBestOrganizedSpot(bookcaseEl, activeSpotFilter);
                         const mob = isMobileViewport();
-                        const sz = isWeightedType
-                            ? (mob ? 72 : Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78))))
-                            : (mob ? 56 : (decorItem.defaultSize || bestSpot.defaultSize || 80));
+                        const isVine = decorItem.growKind === 'vine';
+                        const isBloom = decorItem.growKind === 'bloom';
+                        const sz = isVine
+                            ? (mob ? 160 : (decorItem.defaultSize || 220))
+                            : (isBloom
+                                ? (mob ? 88 : (decorItem.defaultSize || 120))
+                                : (isWeightedType
+                                    ? (mob ? 72 : Math.min(128, Math.max(88, Math.round((decorItem.defaultSize || 145) * 0.78))))
+                                    : (mob ? 56 : (decorItem.defaultSize || bestSpot.defaultSize || 80))));
                         targetX = bestSpot.xPercent;
-                        targetY = bestSpot.surfaceY - sz;
+                        targetY = isVine
+                            ? Math.round(bestSpot.surfaceY - sz * 0.24)
+                            : bestSpot.surfaceY - sz;
                         spotLabel = bestSpot.label;
                     }
 
@@ -3055,7 +3099,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function startGrowingPlantCanvas(canvas, wrap, plantData) {
+        const sheetFile = plantData.spriteSheet || plantData.file || 'growing_plants_sheet.png';
         const rowIdx = plantData.growingRow ?? 0;
+        const totalRows = plantData.growingRows || (sheetFile === 'growing_plants_sheet.png' ? 8 : 1);
+        const totalFrames = plantData.growingFrames || 6;
         const daysPerStage = plantData.daysPerStage || 3;
         let previewStage = null;
 
@@ -3064,27 +3111,34 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const computeStage = () => {
             if (previewStage !== null) return previewStage;
-            return Math.min(5, Math.max(0, Math.floor(getElapsedDays() / daysPerStage)));
+            return Math.min(totalFrames - 1, Math.max(0, Math.floor(getElapsedDays() / daysPerStage)));
         };
 
-        getCatSheetImage('growing_plants_sheet.png', (img) => {
+        getCatSheetImage(sheetFile, (img) => {
             const ctx = canvas.getContext('2d');
-            const cellW = Math.floor(img.width / 6);
-            const cellH = Math.floor(img.height / 8);
+            const cellW = img.width / totalFrames;
+            const cellH = img.height / totalRows;
+            const isLegacySheet = sheetFile === 'growing_plants_sheet.png';
+            // Use crisp 2x retina backing canvas for new high-res growing sheets
+            if (!isLegacySheet) {
+                canvas.width = Math.round(cellW * 2);
+                canvas.height = Math.round(cellH * 2);
+            }
             const badgeEl = wrap.querySelector('.plant-growth-badge');
 
             const draw = () => {
                 const st = computeStage();
                 const days = Math.floor(getElapsedDays());
-                wrap.title = `${plantData.name} — Stage ${st + 1}/6 (Day ${days}) • Grows in real-world days (double-click to preview)`;
+                wrap.title = `${plantData.name} — Stage ${st + 1}/${totalFrames} (Day ${days}) • Grows in real-world days (double-click to preview)`;
                 if (badgeEl) {
-                    badgeEl.textContent = st >= 5
-                        ? `Stage 6/6 • Fully grown`
-                        : `Stage ${st + 1}/6 • Day ${days} (grows daily)`;
+                    badgeEl.textContent = st >= totalFrames - 1
+                        ? `Stage ${totalFrames}/${totalFrames} • Fully grown`
+                        : `Stage ${st + 1}/${totalFrames} • Day ${days} (grows daily)`;
                 }
-                canvas.style.marginBottom = st >= 3 ? '-10px' : '0px';
+                canvas.style.marginBottom = (isLegacySheet && st >= 3) ? '-10px' : '0px';
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.imageSmoothingEnabled = false;
+                ctx.imageSmoothingEnabled = !isLegacySheet;
+                if (!isLegacySheet) ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(img, st * cellW, rowIdx * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
             };
             draw();
@@ -3099,10 +3153,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             wrap.addEventListener('dblclick', (e) => {
                 e.stopPropagation();
-                previewStage = ((previewStage !== null ? previewStage : computeStage()) + 1) % 6;
+                previewStage = ((previewStage !== null ? previewStage : computeStage()) + 1) % totalFrames;
                 if (window.SoundFx) window.SoundFx.play('pop');
                 draw();
-                showToast(`${plantData.name}: Stage ${previewStage + 1}/6 preview`, 'info');
+                showToast(`${plantData.name}: Stage ${previewStage + 1}/${totalFrames} preview`, 'info');
             });
         });
     }
@@ -3271,13 +3325,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             wrap.title = `${p.name} (Click for controls, drag to move)`;
 
             const isHanging = isHangingDecorItem(p);
+            const isVineGrowth = p.growKind === 'vine';
+            const isBloomGrowth = p.growKind === 'bloom';
             const canToggleWeighted = Boolean(p.canBeWeighted) || (p.file && (p.file.startsWith('w_') || p.file === 'monstera_moss_pole.png'));
             const mob = isMobileViewport();
-            const sizeCycle = isHanging
-                ? (mob ? [72, 88, 108] : [104, 124, 148])
-                : (canToggleWeighted
-                    ? (mob ? [58, 72, 92] : [88, 112, 138])
-                    : (mob ? [46, 56, 68] : [64, 80, 96]));
+            const sizeCycle = isVineGrowth
+                ? (mob ? [128, 160, 196] : [176, 220, 268])
+                : (isBloomGrowth
+                    ? (mob ? [72, 88, 108] : [96, 120, 148])
+                    : (isHanging
+                        ? (mob ? [72, 88, 108] : [104, 124, 148])
+                        : (canToggleWeighted
+                            ? (mob ? [58, 72, 92] : [88, 112, 138])
+                            : (mob ? [46, 56, 68] : [64, 80, 96]))));
             const sizeLabel = size <= sizeCycle[0] ? 'S' : (size >= sizeCycle[2] ? 'L' : 'M');
             const itemImgSrc = getDecorImgSrc(p);
             const isGrowingPlant = typeof p.growingRow === 'number' || p.file === 'growing_plants_sheet.png';
@@ -3285,7 +3345,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const isGarlandItem = !isGrowingPlant && (typeof p.garlandRow === 'number' || p.file === 'fairy_lights_sheet.png');
             if (isGrowingPlant) wrap.classList.add('is-growing-plant');
             if (isHanging) wrap.classList.add('is-hanging-plant');
-            const effRatio = p.aspectRatio || (isHanging ? 0.58 : 1);
+            const effRatio = p.aspectRatio || (isVineGrowth ? 0.42 : (isBloomGrowth ? 0.73 : (isHanging ? 0.58 : 1)));
 
             wrap.innerHTML = `
                 <div class="plant-action-bar">
@@ -3311,9 +3371,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>` : ''}
                 ${isSpriteCat
                     ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * 1.2)}px; height: ${Math.round(size * 1.2)}px; margin-top: -${Math.round(size * 0.2)}px;"></canvas>`
-                    : ((isGarlandItem || isGrowingPlant)
-                        ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
-                        : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * effRatio)}px; height: ${size}px;">`)
+                    : (isGrowingPlant
+                        ? `<canvas width="${isVineGrowth ? 320 : 320}" height="${isVineGrowth ? 760 : 440}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * effRatio)}px; height: ${size}px;"></canvas>`
+                        : (isGarlandItem
+                            ? `<canvas width="128" height="128" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${size}px; height: ${size}px;"></canvas>`
+                            : `<img src="${itemImgSrc}" alt="${escapeHtml(p.name)}" class="placed-plant-sprite ${p.flipped ? 'is-flipped' : ''}" style="width: ${Math.round(size * effRatio)}px; height: ${size}px;">`))
                 }
             `;
 
@@ -3400,7 +3462,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const nextSize = sizeCycle[(curIdx === -1 ? 1 : curIdx + 1) % sizeCycle.length];
                 const oldBottom = (typeof p.yPx === 'number' ? p.yPx : 0) + oldSize;
                 p.size = nextSize;
-                if (!isHanging) {
+                if (!isHanging && !isVineGrowth) {
                     p.yPx = Math.round(oldBottom - nextSize);
                 }
                 state.activePlantId = p.id;

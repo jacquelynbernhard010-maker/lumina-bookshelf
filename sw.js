@@ -3,7 +3,7 @@
  * Provides offline shell caching and instant load times.
  */
 
-const CACHE_NAME = 'lumina-bookshelf-v1.8';
+const CACHE_NAME = 'lumina-bookshelf-v1.9';
 
 const PRECACHE_ASSETS = [
     './',
@@ -52,7 +52,6 @@ const PRECACHE_ASSETS = [
     './assets/images/decorations/bella_sheet.png',
     './assets/images/decorations/marmi_sheet.png',
     './assets/images/decorations/bella_marmi_cozy_sheet.png',
-    './assets/images/decorations/growing_plants_sheet.png',
     './assets/images/decorations/fairy_lights_sheet.png',
     ...Array.from({ length: 20 }, (_, i) => {
         const n = String(i + 1).padStart(2, '0');
