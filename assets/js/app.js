@@ -2101,6 +2101,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
                 const edgeSize = Math.min(128, Math.max(80, Math.round(rawSize * 0.8)));
+                let edgeYPx = (24 + (sIdx + 1) * 318 + sIdx * 24 + 6) - edgeSize;
+                if (bcEl) {
+                    const planks = bcEl.querySelectorAll('.sketch-shelf');
+                    const plank = planks[Math.min(sIdx, Math.max(0, planks.length - 1))];
+                    if (plank) {
+                        const scale = getBookcaseScale(bcEl);
+                        const bcRect = bcEl.getBoundingClientRect();
+                        const pRect = plank.getBoundingClientRect();
+                        edgeYPx = Math.round(((pRect.top - bcRect.top) / scale) + 6 - edgeSize);
+                    }
+                }
                 state.weightedDecor = state.weightedDecor.filter(item => item.id !== d.id);
                 state.placedPlants.push({
                     id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -2109,12 +2120,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     category: d.category,
                     folder: d.folder || 'decorations',
                     xPercent: xPct,
-                    yPx: 0,
+                    yPx: edgeYPx,
                     size: edgeSize,
                     flipped: Boolean(d.flipped),
-                    anchorType: 'plank',
+                    anchorType: 'free',
                     anchorShelfIdx: sIdx,
-                    anchorOffsetY: 0,
                     canBeWeighted: true,
                     tall: Boolean(d.tall),
                     aspectRatio: d.aspectRatio || null,
@@ -3100,12 +3110,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         state.placedPlants.forEach((p) => {
             const size = p.size || 80;
-            p.yPx = resolvePlantTopPx(bookcaseEl, p);
+            // Edge decor coordinates are 100% independent of books and weighted items on the fixed-ratio stage.
+            if (typeof p.yPx !== 'number' || Number.isNaN(p.yPx)) {
+                p.yPx = resolvePlantTopPx(bookcaseEl, p);
+            }
             const wrap = document.createElement('div');
             wrap.className = `placed-plant ${state.activePlantId === p.id ? 'is-active' : ''}`;
             wrap.dataset.plantId = p.id;
             wrap.style.left = `${p.xPercent}%`;
-            wrap.style.top = `${p.yPx}px`;
+            wrap.style.top = `${Math.round(p.yPx)}px`;
             wrap.title = `${p.name} (Click for controls, drag to move)`;
 
             const sizeLabel = size <= 64 ? 'S' : (size >= 96 ? 'L' : 'M');
@@ -3205,6 +3218,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
                 const edgeSize = Math.min(128, Math.max(80, Math.round(rawSize * 0.8)));
+                let edgeYPx = (24 + (sIdx + 1) * 318 + sIdx * 24 + 6) - edgeSize;
+                if (bcEl) {
+                    const planks = bcEl.querySelectorAll('.sketch-shelf');
+                    const plank = planks[Math.min(sIdx, Math.max(0, planks.length - 1))];
+                    if (plank) {
+                        const scale = getBookcaseScale(bcEl);
+                        const bcRect = bcEl.getBoundingClientRect();
+                        const pRect = plank.getBoundingClientRect();
+                        edgeYPx = Math.round(((pRect.top - bcRect.top) / scale) + 6 - edgeSize);
+                    }
+                }
                 state.weightedDecor = state.weightedDecor.filter(item => item.id !== d.id);
                 state.placedPlants.push({
                     id: 'decor-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -3213,12 +3237,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     category: d.category,
                     folder: d.folder || 'decorations',
                     xPercent: xPct,
-                    yPx: 0,
+                    yPx: edgeYPx,
                     size: edgeSize,
                     flipped: Boolean(d.flipped),
-                    anchorType: 'plank',
+                    anchorType: 'free',
                     anchorShelfIdx: sIdx,
-                    anchorOffsetY: 0,
                     canBeWeighted: true,
                     tall: Boolean(d.tall),
                     aspectRatio: d.aspectRatio || null,
@@ -3248,13 +3271,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 e.stopPropagation();
                 const oldSize = p.size || 80;
                 const nextSize = oldSize === 64 ? 80 : (oldSize === 80 ? 96 : 64);
+                const oldBottom = (typeof p.yPx === 'number' ? p.yPx : 0) + oldSize;
                 p.size = nextSize;
-                p.yPx = resolvePlantTopPx(bookcaseEl, p);
+                p.yPx = Math.round(oldBottom - nextSize);
                 state.activePlantId = p.id;
                 wrap.classList.add('is-active');
 
                 wrap.style.top = `${p.yPx}px`;
-                spriteImg.style.width = `${nextSize}px`;
+                spriteImg.style.width = `${p.aspectRatio ? Math.round(nextSize * p.aspectRatio) : nextSize}px`;
                 spriteImg.style.height = `${nextSize}px`;
                 btnSize.textContent = nextSize <= 64 ? 'S' : (nextSize >= 96 ? 'L' : 'M');
                 savePlacedPlants();
