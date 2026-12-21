@@ -612,13 +612,36 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        // Search
+        // Search + Clear button + instant Enter refresh
         let debounceTimer;
+        const btnClearSearch = document.getElementById('btnClearSearch');
+        const syncClearBtn = () => {
+            if (btnClearSearch) btnClearSearch.classList.toggle('hidden', !searchInput.value.trim());
+        };
         searchInput.addEventListener('input', (e) => {
             state.searchQuery = e.target.value.trim();
+            syncClearBtn();
             clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => fetchBooks(), 200);
+            debounceTimer = setTimeout(() => fetchBooks(), 180);
         });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(debounceTimer);
+                state.searchQuery = searchInput.value.trim();
+                syncClearBtn();
+                fetchBooks();
+            }
+        });
+        if (btnClearSearch) {
+            btnClearSearch.addEventListener('click', () => {
+                searchInput.value = '';
+                state.searchQuery = '';
+                syncClearBtn();
+                fetchBooks();
+                searchInput.focus();
+            });
+        }
 
         // Shelf Filter Tabs
         shelfNavList.addEventListener('click', (e) => {
@@ -1201,6 +1224,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
+    function isDuplicateBook(existingBooks, title, author, fileName) {
+        const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const t = norm(title);
+        const a = norm(author);
+        const fn = norm(fileName);
+        return existingBooks.some(b => {
+            const bt = norm(b.title);
+            const ba = norm(b.author);
+            const bfn = norm(b.file_name);
+            if (fn && bfn && fn === bfn) return true;
+            return t && bt === t && (!a || a === 'unknown author' || !ba || ba === 'unknown author' || ba === a);
+        });
+    }
+
     async function handleUploadSubmit(e) {
         e.preventDefault();
         const file = bookFileInput.files[0];
@@ -1211,6 +1248,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const title = cleanTitle(bookTitleInput.value.trim() || file.name);
         const author = bookAuthorInput.value.trim() || 'Unknown Author';
+        const existingBooks = await window.storageEngine.getBooks('all');
+        if (isDuplicateBook(existingBooks, title, author, file.name)) {
+            const keepBoth = confirm(`"${title}" is already on your shelf.\n\nPress OK to add another copy, or Cancel to skip.`);
+            if (!keepBoth) {
+                showToast(`Skipped duplicate "${title}"`, 'info');
+                return;
+            }
+        }
         const shelf_id = 1; // Always placed on Currently Reading; users can toggle Favorite in the book pop-up
         const spine_style = uploadStyleSelect.value || 'spine';
         const cover_url = (useDetectedCoverCheckbox && useDetectedCoverCheckbox.checked) ? state.extractedCoverUrl : '';
@@ -1327,6 +1372,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (bulkImportProgress) bulkImportProgress.classList.remove('hidden');
 
         let successCount = 0;
+        let skippedCount = 0;
+        const existingBooks = await window.storageEngine.getBooks('all');
         const total = bookFiles.length;
 
         for (let i = 0; i < total; i++) {
@@ -1346,6 +1393,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const title = cleanTitle((extracted && extracted.title) ? extracted.title : file.name);
                 const author = (extracted && extracted.author) ? cleanAuthor(extracted.author) : 'Unknown Author';
+                if (isDuplicateBook(existingBooks, title, author, file.name)) {
+                    skippedCount++;
+                    continue;
+                }
                 const cover_url = (extracted && extracted.cover_url) ? extracted.cover_url : '';
                 const spine_color = (extracted && extracted.dominant_color) ? extracted.dominant_color : '#81b29a';
 
@@ -1358,6 +1409,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     spine_color,
                     spine_style: 'spine'
                 });
+                existingBooks.push({ title, author, file_name: file.name });
                 successCount++;
             } catch (err) {
                 console.error('Error importing book:', file.name, err);
@@ -1365,7 +1417,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (bulkProgressBar) bulkProgressBar.style.width = '100%';
-        if (bulkProgressCount) bulkProgressCount.textContent = `Finished! ${successCount} of ${total} books added`;
+        if (bulkProgressCount) bulkProgressCount.textContent = skippedCount > 0
+            ? `Finished! ${successCount} added, ${skippedCount} duplicate${skippedCount === 1 ? '' : 's'} skipped`
+            : `Finished! ${successCount} of ${total} books added`;
         if (bulkProgressSub) bulkProgressSub.textContent = 'Updating your bookshelf...';
 
         await new Promise(r => setTimeout(r, 450));
@@ -1374,7 +1428,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         resetBulkImportModal();
 
         if (window.SoundFx) window.SoundFx.play('confirm');
-        showToast(`Successfully imported ${successCount} books!`, 'success');
+        showToast(skippedCount > 0
+            ? `Imported ${successCount} new book${successCount === 1 ? '' : 's'}, skipped ${skippedCount} duplicate${skippedCount === 1 ? '' : 's'}.`
+            : `Successfully imported ${successCount} books!`, 'success');
         await reloadData();
     }
 
@@ -1418,6 +1474,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         renderContinueReadingBanner();
         renderShelves();
+        // Friendly empty state when a search query or Favorites filter returns 0 books (without clearing shelf decor)
+        if (state.books.length === 0 && (state.searchQuery || state.activeShelf === 'favorites')) {
+            const notice = document.createElement('div');
+            notice.className = 'text-center py-4 px-3 mb-4 bg-[#fffdf9] border-2 border-dashed border-[#c9b9a6] rounded-xl text-sm font-bold text-[#6b584d]';
+            notice.textContent = state.searchQuery
+                ? `No books found matching "${state.searchQuery}".`
+                : 'No favorite books yet — open any book and tap Favorite!';
+            shelvesContainer.prepend(notice);
+        }
         backfillMissingCovers();
     }
 
@@ -4294,6 +4359,58 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         renderSpineColorSwatches(book, theme);
+
+        // Reset inline edit form on every modal open
+        const editMetaForm = document.getElementById('modalEditMetaForm');
+        const btnToggleEditMeta = document.getElementById('btnToggleEditMeta');
+        const editTitleInput = document.getElementById('editMetaTitleInput');
+        const editAuthorInput = document.getElementById('editMetaAuthorInput');
+        const btnSaveMetaEdit = document.getElementById('btnSaveMetaEdit');
+        const btnCancelMetaEdit = document.getElementById('btnCancelMetaEdit');
+        if (editMetaForm) editMetaForm.classList.add('hidden');
+        if (editTitleInput) editTitleInput.value = displayTitle;
+        if (editAuthorInput) editAuthorInput.value = displayAuthor;
+        if (btnToggleEditMeta && !btnToggleEditMeta.dataset.bound) {
+            btnToggleEditMeta.dataset.bound = '1';
+            btnToggleEditMeta.addEventListener('click', () => {
+                if (!state.selectedBook) return;
+                const form = document.getElementById('modalEditMetaForm');
+                const tIn = document.getElementById('editMetaTitleInput');
+                const aIn = document.getElementById('editMetaAuthorInput');
+                if (tIn) tIn.value = cleanTitle(state.selectedBook.title);
+                if (aIn) aIn.value = cleanAuthor(state.selectedBook.author);
+                if (form) form.classList.toggle('hidden');
+            });
+        }
+        if (btnCancelMetaEdit && !btnCancelMetaEdit.dataset.bound) {
+            btnCancelMetaEdit.dataset.bound = '1';
+            btnCancelMetaEdit.addEventListener('click', () => {
+                const form = document.getElementById('modalEditMetaForm');
+                if (form) form.classList.add('hidden');
+            });
+        }
+        if (btnSaveMetaEdit && !btnSaveMetaEdit.dataset.bound) {
+            btnSaveMetaEdit.dataset.bound = '1';
+            btnSaveMetaEdit.addEventListener('click', async () => {
+                if (!state.selectedBook) return;
+                const tIn = document.getElementById('editMetaTitleInput');
+                const aIn = document.getElementById('editMetaAuthorInput');
+                const newTitle = (tIn ? tIn.value.trim() : '') || state.selectedBook.title;
+                const newAuthor = (aIn ? aIn.value.trim() : '') || 'Unknown Author';
+                await window.storageEngine.updateBook(state.selectedBook.id, { title: newTitle, author: newAuthor });
+                state.selectedBook.title = newTitle;
+                state.selectedBook.author = newAuthor;
+                modalBookTitle.innerText = newTitle;
+                modalBookAuthor.innerText = newAuthor;
+                modalDetailTitle.innerText = newTitle;
+                modalDetailAuthor.innerText = 'by ' + newAuthor;
+                const form = document.getElementById('modalEditMetaForm');
+                if (form) form.classList.add('hidden');
+                if (window.SoundFx) window.SoundFx.play('confirm');
+                showToast('Book details updated!', 'success');
+                await fetchBooks();
+            });
+        }
 
         if (window.SoundFx) window.SoundFx.play('pop');
         readModal.classList.add('active');

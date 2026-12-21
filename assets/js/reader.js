@@ -57,6 +57,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fontButtons = document.querySelectorAll('.font-btn');
     const spacingButtons = document.querySelectorAll('.spacing-btn');
     const alignButtons = document.querySelectorAll('.align-btn');
+    const pdfZoomSection = document.getElementById('pdfZoomSection');
+    const btnPdfZoomOut = document.getElementById('btnPdfZoomOut');
+    const btnPdfZoomIn = document.getElementById('btnPdfZoomIn');
+    const btnPdfZoomFit = document.getElementById('btnPdfZoomFit');
+    const pdfZoomDisplay = document.getElementById('pdfZoomDisplay');
+    let pdfZoom = parseFloat(localStorage.getItem('cozy_pdf_zoom') || '1.0');
+    if (isNaN(pdfZoom) || pdfZoom < 0.6 || pdfZoom > 2.2) pdfZoom = 1.0;
 
     // Fullscreen & Zen View Elements
     const btnFullscreen = document.getElementById('btnFullscreen');
@@ -426,6 +433,25 @@ document.addEventListener('DOMContentLoaded', async () => {
             renderPdfPageList(pdfTotalPages);
         }
 
+        // Show PDF Zoom and hide EPUB-only typography controls
+        if (pdfZoomSection) pdfZoomSection.classList.remove('hidden');
+        document.querySelectorAll('.epub-only-control').forEach(el => el.classList.add('hidden'));
+        if (pdfZoomDisplay) pdfZoomDisplay.innerText = `${Math.round(pdfZoom * 100)}%`;
+
+        const applyPdfZoom = (nextZoom) => {
+            pdfZoom = Math.max(0.6, Math.min(2.2, Number(nextZoom.toFixed(2))));
+            localStorage.setItem('cozy_pdf_zoom', String(pdfZoom));
+            if (pdfZoomDisplay) pdfZoomDisplay.innerText = `${Math.round(pdfZoom * 100)}%`;
+            if (currentReadingMode === 'scroll') {
+                renderPdfScrollMode();
+            } else {
+                renderPdfPaginatedMode();
+            }
+        };
+        if (btnPdfZoomOut) btnPdfZoomOut.addEventListener('click', () => applyPdfZoom(pdfZoom - 0.15));
+        if (btnPdfZoomIn) btnPdfZoomIn.addEventListener('click', () => applyPdfZoom(pdfZoom + 0.15));
+        if (btnPdfZoomFit) btnPdfZoomFit.addEventListener('click', () => applyPdfZoom(1.0));
+
         renderBookmarksList();
         renderPdfMode(currentReadingMode);
     }
@@ -475,6 +501,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (scale * unscaledViewport.height > containerHeight && currentReadingMode !== 'scroll') {
             scale = containerHeight / unscaledViewport.height;
         }
+        scale *= pdfZoom;
         if (scale < 0.25) scale = 0.25;
 
         const viewport = page.getViewport({ scale: scale * dpr });
@@ -945,13 +972,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (e.key === 'f' || e.key === 'F') {
                         e.preventDefault();
                         toggleFullscreen();
-                    } else if (e.key === 'z' || e.key === 'Z') {
-                        e.preventDefault();
-                        toggleZenMode();
                     } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-                        if (rendition && currentReadingMode !== 'scroll') rendition.next();
+                        if (rendition && currentReadingMode !== 'scroll') {
+                            e.preventDefault();
+                            rendition.next();
+                        }
                     } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-                        if (rendition && currentReadingMode !== 'scroll') rendition.prev();
+                        if (rendition && currentReadingMode !== 'scroll') {
+                            e.preventDefault();
+                            rendition.prev();
+                        }
                     }
                 });
 
