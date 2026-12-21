@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=4.4">
+    <link rel="stylesheet" href="assets/css/style.css?v=4.5">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -98,16 +98,35 @@
                 </div>
             </div>
 
-            <!-- Search and Shelf Filter Pills -->
+            <!-- Search and Reading Lists Bar -->
             <div class="cozy-nav-filters flex flex-wrap items-center justify-between gap-4 mt-5 md:mt-6 pt-4 border-t-2 border-dashed border-[#e6dcce]">
-                <div class="search-box-wrap relative flex items-center">
-                    <input type="text" id="searchInput" placeholder="Search title or author..." autocomplete="off" class="pr-7">
-                    <button type="button" id="btnClearSearch" class="hidden absolute right-2 text-xs font-bold text-[#6b584d] hover:text-[#2c221e] px-1" title="Clear search">×</button>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="search-box-wrap relative flex items-center">
+                        <input type="text" id="searchInput" placeholder="Find a book on shelf..." autocomplete="off" class="pr-7">
+                        <button type="button" id="btnClearSearch" class="hidden absolute right-2 text-xs font-bold text-[#6b584d] hover:text-[#2c221e] px-1" title="Clear search">×</button>
+                    </div>
+                    <div id="searchMatchNav" class="hidden items-center gap-1 bg-[#faedcd] border-2 border-[#2c221e] rounded-full px-2.5 py-0.5 text-xs font-bold text-[#2c221e] shadow-[2px_2px_0px_#2c221e]">
+                        <span id="searchMatchCount">0/0</span>
+                        <button type="button" id="btnPrevMatch" class="px-1 hover:text-[#e07a5f]" title="Previous match">‹</button>
+                        <button type="button" id="btnNextMatch" class="px-1 hover:text-[#e07a5f]" title="Next match">›</button>
+                    </div>
                 </div>
 
                 <div class="cozy-shelf-pills flex items-center gap-2 overflow-x-auto pb-1 w-full md:w-auto" id="shelfNavList">
-                    <button class="shelf-pill active" data-shelf-id="all">
-                        All Books (<span id="totalBooksCount">0</span>)
+                    <button type="button" class="shelf-pill active" data-list-action="all">
+                        Full Bookcase (<span id="totalBooksCount">0</span>)
+                    </button>
+                    <button type="button" class="shelf-pill" data-list-action="continue">
+                        Continue Reading
+                    </button>
+                    <button type="button" class="shelf-pill" data-list-action="favorites">
+                        Favorites
+                    </button>
+                    <button type="button" class="shelf-pill" data-list-action="want">
+                        Want to Read
+                    </button>
+                    <button type="button" class="shelf-pill" data-list-action="custom">
+                        My Lists
                     </button>
                 </div>
             </div>
@@ -325,9 +344,12 @@
                         <span class="text-[11px] text-[#8c786c] font-semibold whitespace-nowrap" id="modalShelfBadge">Saved to your shelf</span>
                     </div>
                     <div class="flex items-center gap-1.5 flex-shrink-0">
-                        <button type="button" id="btnToggleFavorite" class="hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-2.5 flex items-center gap-1 hover:bg-[#fff9e6] transition-colors">
+                        <button type="button" id="btnToggleFavorite" class="hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-2 flex items-center gap-1 hover:bg-[#fff9e6] transition-colors">
                             <img src="assets/images/icons/star.png" id="modalFavoriteIconImg" alt="" class="w-3.5 h-3.5 pixel-art-img">
                             <span id="favoriteBtnText">Favorite</span>
+                        </button>
+                        <button type="button" id="btnToggleWantRead" class="hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-2 flex items-center gap-1 hover:bg-[#eef6ef] transition-colors" title="Toggle Want to Read">
+                            <span id="wantReadBtnText">Want to Read</span>
                         </button>
                         <button id="btnCloseReadModal" class="w-8 h-8 rounded-full bg-[#faedcd] border-2 border-[#2c221e] shadow-[2px_2px_0px_#2c221e] flex items-center justify-center font-bold hover:scale-105 active:scale-95 transition-transform" title="Put back on shelf">
                             <img src="assets/images/icons/close.png" alt="Close" class="w-3 h-3 pixel-art-img">
@@ -385,7 +407,15 @@
                     </div>
                 </div>
 
-                <!-- SHELF ARRANGEMENT STYLES -->
+                    <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5]">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7d695c]">Custom Reading Lists</span>
+                            <button type="button" id="btnOpenListsFromModal" class="text-[11px] font-bold text-[#e07a5f] hover:underline">Manage Lists</button>
+                        </div>
+                        <div id="modalCustomListsContainer" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- SHELF ARRANGEMENT STYLES -->
                 <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5]">
                     <label class="block text-xs font-bold text-[#5a483d] mb-2">Shelf Arrangement (updates live on shelf):</label>
                     <div class="grid grid-cols-3 gap-1.5">
@@ -618,6 +648,43 @@
         </div>
     </div>
 
+    <!-- Cozy Reading Lists & Book Playlists Modal (Mini Wooden Shelves) -->
+    <div id="readingListsModal" class="modal-backdrop p-3 sm:p-4">
+        <div class="modal-content wobbly-border p-5 sm:p-6 max-w-2xl w-full bg-[#fffdf7] relative max-h-[88vh] flex flex-col">
+            <button id="btnCloseReadingLists" class="w-9 h-9 rounded-full bg-[#faedcd] border-2 border-[#2c221e] flex items-center justify-center font-bold hover:scale-105 transition-transform" style="position: absolute; top: 1.1rem; right: 1.1rem;" title="Close Reading Lists">
+                <img src="assets/images/icons/close.png" alt="Close" class="w-3.5 h-3.5 pixel-art-img">
+            </button>
+
+            <div class="flex items-center gap-2 mb-3 pr-10">
+                <img src="assets/images/icons/book_open.png" alt="" class="w-6 h-6 pixel-art-img select-none">
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-[#2c221e] leading-tight">Reading Lists &amp; Playlists</h3>
+                    <p class="text-xs text-[#7d695c]">Browse your collections on mini shelves without disturbing your main bookcase</p>
+                </div>
+            </div>
+
+            <!-- List Tabs -->
+            <div class="flex items-center gap-1.5 flex-wrap pb-3 mb-3 border-b-2 border-dashed border-[#e6dcce]" id="readingListsTabs">
+                <button type="button" class="decor-cat-pill active" data-rl-tab="continue">Continue Reading</button>
+                <button type="button" class="decor-cat-pill" data-rl-tab="favorites">Favorites</button>
+                <button type="button" class="decor-cat-pill" data-rl-tab="want">Want to Read</button>
+                <button type="button" class="decor-cat-pill" data-rl-tab="custom">My Lists</button>
+            </div>
+
+            <!-- Custom Playlist Creator Bar (shown on My Lists tab) -->
+            <div id="customListsBar" class="hidden mb-3 pb-3 border-b border-[#e6dcce] space-y-2">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="newCustomListInput" placeholder="New list name (e.g. Rainy Day Reads)..." class="flex-1 px-3 py-1.5 text-sm rounded-lg border-2 border-[#2c221e] bg-white text-[#2c221e] outline-none">
+                    <button type="button" id="btnCreateCustomList" class="hand-btn hand-btn-sm hand-btn-terracotta px-3.5 py-1.5 text-xs font-bold">+ Create List</button>
+                </div>
+                <div id="customListPills" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+
+            <!-- Mini Shelves Content -->
+            <div id="readingListsBody" class="flex-1 overflow-y-auto cozy-scroll space-y-4 pr-1"></div>
+        </div>
+    </div>
+
     <!-- Notification Toast -->
     <div class="toast-container" id="toastContainer"></div>
 
@@ -629,7 +696,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=5.0"></script>
+    <script src="assets/js/app.js?v=5.1"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

@@ -612,9 +612,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        // Search + Clear button + instant Enter refresh
+        // Search-to-Locate (scrolls to book & makes it glow with Cat Guide — never removes books or disturbs decor!)
         let debounceTimer;
         const btnClearSearch = document.getElementById('btnClearSearch');
+        const btnPrevMatch = document.getElementById('btnPrevMatch');
+        const btnNextMatch = document.getElementById('btnNextMatch');
         const syncClearBtn = () => {
             if (btnClearSearch) btnClearSearch.classList.toggle('hidden', !searchInput.value.trim());
         };
@@ -622,7 +624,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             state.searchQuery = e.target.value.trim();
             syncClearBtn();
             clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => fetchBooks(), 180);
+            debounceTimer = setTimeout(() => locateBooksOnShelf(state.searchQuery), 180);
         });
         searchInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -630,7 +632,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 clearTimeout(debounceTimer);
                 state.searchQuery = searchInput.value.trim();
                 syncClearBtn();
-                fetchBooks();
+                locateBooksOnShelf(state.searchQuery);
             }
         });
         if (btnClearSearch) {
@@ -638,21 +640,32 @@ document.addEventListener('DOMContentLoaded', async () => {
                 searchInput.value = '';
                 state.searchQuery = '';
                 syncClearBtn();
-                fetchBooks();
+                locateBooksOnShelf('');
                 searchInput.focus();
             });
         }
+        if (btnPrevMatch) btnPrevMatch.addEventListener('click', () => cycleSearchMatch(-1));
+        if (btnNextMatch) btnNextMatch.addEventListener('click', () => cycleSearchMatch(1));
 
-        // Shelf Filter Tabs
+        // Reading Lists & Main Bookcase Bar
         shelfNavList.addEventListener('click', (e) => {
             const pill = e.target.closest('.shelf-pill');
             if (!pill) return;
-            shelfNavList.querySelectorAll('.shelf-pill').forEach(p => p.classList.remove('active'));
-            pill.classList.add('active');
-            state.activeShelf = pill.dataset.shelfId;
+            const action = pill.dataset.listAction || 'all';
             setMobileSidebarOpen(false);
-            fetchBooks();
+            if (action === 'all') {
+                locateBooksOnShelf('');
+                if (searchInput) searchInput.value = '';
+                syncClearBtn();
+                const bc = document.querySelector('.wooden-bookcase');
+                if (bc) bc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                openReadingListsModal(action);
+            }
         });
+
+        // Wire Reading Lists Modal Controls
+        initReadingListsModal();
 
         // Wood Finish Switcher
         updateWoodThemeButtonUI();
@@ -1445,25 +1458,338 @@ document.addEventListener('DOMContentLoaded', async () => {
             uploadShelfSelect.add(opt);
         });
 
-        const pills = shelfNavList.querySelectorAll('.shelf-pill:not([data-shelf-id="all"])');
+        const pills = shelfNavList.querySelectorAll('.shelf-pill[data-shelf-id]:not([data-shelf-id="all"])');
         pills.forEach(p => p.remove());
+    }
 
-        state.shelves.forEach(s => {
-            const btn = document.createElement('button');
-            btn.className = `shelf-pill ${state.activeShelf == s.id ? 'active' : ''}`;
-            btn.dataset.shelfId = s.id;
-            btn.innerText = s.name;
-            shelfNavList.appendChild(btn);
+    // --- Custom Reading Lists (localStorage playlists) & Reading Lists Mini-Shelf Modal ---
+    function loadCustomReadingLists() {
+        try {
+            const raw = localStorage.getItem('cozy_reading_lists');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            }
+        } catch (e) {}
+        return [];
+    }
+
+    function saveCustomReadingLists(lists) {
+        try {
+            localStorage.setItem('cozy_reading_lists', JSON.stringify(lists));
+        } catch (e) {}
+    }
+
+    let activeReadingListTab = 'continue';
+    let activeCustomListId = null;
+
+    function openReadingListsModal(tab = 'continue') {
+        activeReadingListTab = tab || 'continue';
+        const modal = document.getElementById('readingListsModal');
+        if (!modal) return;
+        document.querySelectorAll('#readingListsTabs [data-rl-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.rlTab === activeReadingListTab);
         });
+        renderReadingListsModalBody();
+        if (window.SoundFx) window.SoundFx.play('pop');
+        modal.classList.add('active');
+    }
+
+    function renderReadingListsModalBody() {
+        const body = document.getElementById('readingListsBody');
+        const customBar = document.getElementById('customListsBar');
+        const customPills = document.getElementById('customListPills');
+        if (!body) return;
+
+        const allBooks = state.books || [];
+        const lists = loadCustomReadingLists();
+        if (customBar) customBar.classList.toggle('hidden', activeReadingListTab !== 'custom');
+
+        let filtered = [];
+        let emptyMsg = 'No books in this list yet.';
+        let activeCustomList = null;
+
+        if (activeReadingListTab === 'continue') {
+            filtered = allBooks
+                .filter(b => (b.reading_progress || 0) > 0 && (b.reading_progress || 0) < 100 || b.last_opened_at)
+                .sort((a, b) => new Date(b.last_opened_at || 0) - new Date(a.last_opened_at || 0));
+            emptyMsg = 'No books in progress yet — open any book on your shelf to start reading!';
+        } else if (activeReadingListTab === 'favorites') {
+            filtered = allBooks.filter(b => b.is_favorite === true || b.shelf_id === 2);
+            emptyMsg = 'No favorite books yet — click any book on your shelf and tap Favorite!';
+        } else if (activeReadingListTab === 'want') {
+            filtered = allBooks.filter(b => b.want_to_read === true);
+            emptyMsg = 'No books in Want to Read yet — click any book and tap "Want to Read"!';
+        } else if (activeReadingListTab === 'custom') {
+            if (lists.length > 0 && (!activeCustomListId || !lists.some(l => l.id === activeCustomListId))) {
+                activeCustomListId = lists[0].id;
+            }
+            if (customPills) {
+                customPills.innerHTML = '';
+                lists.forEach(l => {
+                    const pill = document.createElement('div');
+                    pill.className = `inline-flex items-center gap-1 rounded-full border-2 border-[#2c221e] px-2.5 py-0.5 text-xs font-bold cursor-pointer ${l.id === activeCustomListId ? 'bg-[#f2cc8f]' : 'bg-white'}`;
+                    const labelSpan = document.createElement('span');
+                    labelSpan.textContent = `${l.name} (${(l.bookIds || []).length})`;
+                    labelSpan.addEventListener('click', () => {
+                        activeCustomListId = l.id;
+                        renderReadingListsModalBody();
+                    });
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.textContent = '×';
+                    delBtn.className = 'ml-1 text-[#7d695c] hover:text-[#c94a38]';
+                    delBtn.title = 'Delete list';
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const next = loadCustomReadingLists().filter(x => x.id !== l.id);
+                        saveCustomReadingLists(next);
+                        if (activeCustomListId === l.id) activeCustomListId = next[0] ? next[0].id : null;
+                        renderReadingListsModalBody();
+                    });
+                    pill.appendChild(labelSpan);
+                    pill.appendChild(delBtn);
+                    customPills.appendChild(pill);
+                });
+            }
+            activeCustomList = lists.find(l => l.id === activeCustomListId) || null;
+            if (activeCustomList) {
+                const idSet = new Set((activeCustomList.bookIds || []).map(String));
+                filtered = allBooks.filter(b => idSet.has(String(b.id)));
+                emptyMsg = `No books in "${activeCustomList.name}" yet — open any book on your shelf to add it to this playlist!`;
+            } else {
+                emptyMsg = 'Create a custom reading list above (e.g. "Rainy Day Reads", "2026 TBR")!';
+            }
+        }
+
+        body.innerHTML = '';
+        if (filtered.length === 0) {
+            body.innerHTML = `<div class="text-center py-8 px-4 bg-[#fdfaf3] border-2 border-dashed border-[#d8c7b5] rounded-xl text-sm font-bold text-[#7d695c]">${escapeHtml(emptyMsg)}</div>`;
+            return;
+        }
+
+        // Render books in cozy mini wooden shelves (up to 5 books per mini shelf plank)
+        const perShelf = 5;
+        for (let i = 0; i < filtered.length; i += perShelf) {
+            const chunk = filtered.slice(i, i + perShelf);
+            const shelfWrap = document.createElement('div');
+            shelfWrap.className = 'mini-shelf-wrap';
+            const row = document.createElement('div');
+            row.className = 'mini-shelf-row';
+
+            chunk.forEach((b, idx) => {
+                const palette = getBookStyle(i + idx, b);
+                const card = document.createElement('div');
+                card.className = 'mini-shelf-book';
+                const pct = Math.round(b.reading_progress || 0);
+                const coverStyle = b.cover_url
+                    ? `background-image: url('${b.cover_url}'); background-color: #2c221e;`
+                    : `background-color: ${palette.bg}; color: ${palette.text};`;
+
+                card.innerHTML = `
+                    <div class="mini-shelf-cover" style="${coverStyle}">
+                        ${b.cover_url ? '' : `<span class="font-lora text-[9px] font-bold leading-tight line-clamp-4 bg-[#fffdf7]/90 text-[#2c221e] p-1 rounded border border-[#2c221e]">${escapeHtml(cleanTitle(b.title))}</span>`}
+                        ${pct > 0 ? `<span class="self-end text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/70 text-white">${pct}%</span>` : ''}
+                    </div>
+                    <span class="text-[11px] font-bold text-[#fffdf7] text-center truncate w-full mt-1" title="${escapeHtml(cleanTitle(b.title))}">${escapeHtml(cleanTitle(b.title))}</span>
+                    <div class="flex items-center gap-1 mt-0.5">
+                        <button type="button" class="btn-mini-locate text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#faedcd] text-[#2c221e] border border-[#2c221e]" title="Find on main bookcase">Find</button>
+                        ${activeCustomList ? `<button type="button" class="btn-mini-remove text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#fffdf7] text-[#c94a38] border border-[#2c221e]" title="Remove from this list">×</button>` : ''}
+                    </div>
+                `;
+                card.querySelector('.mini-shelf-cover').addEventListener('click', () => {
+                    document.getElementById('readingListsModal').classList.remove('active');
+                    openBookModal(b, palette);
+                });
+                card.querySelector('.btn-mini-locate').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.getElementById('readingListsModal').classList.remove('active');
+                    locateSpecificBookOnShelf(b);
+                });
+                const remBtn = card.querySelector('.btn-mini-remove');
+                if (remBtn && activeCustomList) {
+                    remBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const nextLists = loadCustomReadingLists().map(l => {
+                            if (l.id === activeCustomList.id) {
+                                l.bookIds = (l.bookIds || []).filter(id => String(id) !== String(b.id));
+                            }
+                            return l;
+                        });
+                        saveCustomReadingLists(nextLists);
+                        renderReadingListsModalBody();
+                    });
+                }
+                row.appendChild(card);
+            });
+
+            const plank = document.createElement('div');
+            plank.className = 'mini-shelf-plank';
+            shelfWrap.appendChild(row);
+            shelfWrap.appendChild(plank);
+            body.appendChild(shelfWrap);
+        }
+    }
+
+    function initReadingListsModal() {
+        const modal = document.getElementById('readingListsModal');
+        const btnClose = document.getElementById('btnCloseReadingLists');
+        const tabs = document.getElementById('readingListsTabs');
+        const btnCreate = document.getElementById('btnCreateCustomList');
+        const inputNew = document.getElementById('newCustomListInput');
+
+        if (btnClose && modal) {
+            btnClose.addEventListener('click', () => modal.classList.remove('active'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        }
+        if (tabs) {
+            tabs.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-rl-tab]');
+                if (!btn) return;
+                activeReadingListTab = btn.dataset.rlTab;
+                tabs.querySelectorAll('[data-rl-tab]').forEach(b => b.classList.toggle('active', b === btn));
+                renderReadingListsModalBody();
+            });
+        }
+        const createList = () => {
+            const name = inputNew ? inputNew.value.trim() : '';
+            if (!name) return;
+            const lists = loadCustomReadingLists();
+            const id = 'list-' + Date.now();
+            lists.push({ id, name, bookIds: [] });
+            saveCustomReadingLists(lists);
+            activeCustomListId = id;
+            if (inputNew) inputNew.value = '';
+            renderReadingListsModalBody();
+            showToast(`Created reading list "${name}"!`, 'success');
+        };
+        if (btnCreate) btnCreate.addEventListener('click', createList);
+        if (inputNew) {
+            inputNew.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    createList();
+                }
+            });
+        }
+    }
+
+    // --- Search-to-Locate: Scroll to Book + Golden Glow + Cat Guide Sprite ---
+    let searchMatchElements = [];
+    let searchMatchIndex = 0;
+
+    function clearSearchSpotlight() {
+        document.querySelectorAll('.doodle-book.is-search-match, .doodle-book.is-search-active-match').forEach(el => {
+            el.classList.remove('is-search-match', 'is-search-active-match');
+        });
+        const oldGuide = document.getElementById('catSearchGuide');
+        if (oldGuide) oldGuide.remove();
+        const nav = document.getElementById('searchMatchNav');
+        if (nav) nav.classList.add('hidden');
+        searchMatchElements = [];
+        searchMatchIndex = 0;
+    }
+
+    function focusSearchMatch(idx) {
+        if (!searchMatchElements.length) return;
+        searchMatchIndex = (idx + searchMatchElements.length) % searchMatchElements.length;
+        searchMatchElements.forEach((el, i) => el.classList.toggle('is-search-active-match', i === searchMatchIndex));
+        const targetEl = searchMatchElements[searchMatchIndex];
+        const countEl = document.getElementById('searchMatchCount');
+        if (countEl) countEl.textContent = `${searchMatchIndex + 1}/${searchMatchElements.length}`;
+
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => positionCatGuideOverBook(targetEl), 320);
+    }
+
+    function positionCatGuideOverBook(bookEl) {
+        if (!bookEl || !document.body.contains(bookEl)) return;
+        let guide = document.getElementById('catSearchGuide');
+        if (!guide) {
+            guide = document.createElement('div');
+            guide.id = 'catSearchGuide';
+            guide.className = 'cat-search-guide';
+            guide.innerHTML = `
+                <div class="cat-search-bubble">Meow! Here it is ~</div>
+                <img src="assets/images/decorations/bella_preview.png" alt="Cat guide" class="cat-search-sprite">
+            `;
+            document.body.appendChild(guide);
+        }
+        const rect = bookEl.getBoundingClientRect();
+        const x = Math.max(48, Math.min(window.innerWidth - 48, rect.left + rect.width / 2));
+        const y = Math.max(64, rect.top - 4);
+        guide.style.left = `${Math.round(x)}px`;
+        guide.style.top = `${Math.round(y)}px`;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (searchMatchElements.length && document.getElementById('catSearchGuide')) {
+            positionCatGuideOverBook(searchMatchElements[searchMatchIndex]);
+        }
+    }, { passive: true });
+
+    function cycleSearchMatch(delta) {
+        if (!searchMatchElements.length) return;
+        focusSearchMatch(searchMatchIndex + delta);
+    }
+
+    function locateSpecificBookOnShelf(book) {
+        if (!book) return;
+        clearSearchSpotlight();
+        const el = document.querySelector(`.doodle-book[data-book-id="${CSS.escape(String(book.id))}"]`);
+        if (!el) return;
+        el.classList.add('is-search-match');
+        searchMatchElements = [el];
+        focusSearchMatch(0);
+    }
+
+    function locateBooksOnShelf(query) {
+        clearSearchSpotlight();
+        const q = String(query || '').trim().toLowerCase();
+        if (!q) return;
+
+        const matchingIds = new Set(
+            (state.books || [])
+                .filter(b => {
+                    const t = cleanTitle(b.title).toLowerCase();
+                    const a = cleanAuthor(b.author).toLowerCase();
+                    return t.includes(q) || a.includes(q);
+                })
+                .map(b => String(b.id))
+        );
+
+        const matchedEls = [];
+        document.querySelectorAll('.doodle-book[data-book-id]').forEach(el => {
+            if (matchingIds.has(el.dataset.bookId)) {
+                el.classList.add('is-search-match');
+                matchedEls.push(el);
+            }
+        });
+
+        if (matchedEls.length === 0) {
+            showToast(`No books found matching "${query}"`, 'info');
+            return;
+        }
+
+        searchMatchElements = matchedEls;
+        const nav = document.getElementById('searchMatchNav');
+        if (nav) {
+            nav.classList.toggle('hidden', matchedEls.length <= 1);
+            nav.classList.toggle('flex', matchedEls.length > 1);
+        }
+        focusSearchMatch(0);
     }
 
     async function fetchBooks() {
-        state.books = await window.storageEngine.getBooks(state.activeShelf, state.searchQuery);
+        // Always keep the full library on the main wooden bookcase so decor & books never vanish
         const allBooks = await window.storageEngine.getBooks('all');
+        state.books = allBooks;
         totalBooksCount.innerText = allBooks.length;
         const hasAnyDecor = (state.placedPlants && state.placedPlants.length > 0) || (state.weightedDecor && state.weightedDecor.length > 0);
 
-        if (state.books.length === 0 && allBooks.length === 0 && !hasAnyDecor) {
+        if (allBooks.length === 0 && !hasAnyDecor) {
             shelvesContainer.innerHTML = '';
             emptyState.classList.remove('hidden');
             const cr = document.getElementById('continueReadingBar');
@@ -1474,14 +1800,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         renderContinueReadingBanner();
         renderShelves();
-        // Friendly empty state when a search query or Favorites filter returns 0 books (without clearing shelf decor)
-        if (state.books.length === 0 && (state.searchQuery || state.activeShelf === 'favorites')) {
-            const notice = document.createElement('div');
-            notice.className = 'text-center py-4 px-3 mb-4 bg-[#fffdf9] border-2 border-dashed border-[#c9b9a6] rounded-xl text-sm font-bold text-[#6b584d]';
-            notice.textContent = state.searchQuery
-                ? `No books found matching "${state.searchQuery}".`
-                : 'No favorite books yet — open any book and tap Favorite!';
-            shelvesContainer.prepend(notice);
+        if (state.searchQuery) {
+            locateBooksOnShelf(state.searchQuery);
         }
         backfillMissingCovers();
     }
@@ -4070,6 +4390,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const ribbonClass = getRibbonClass(book);
 
         item.className = `doodle-book ${style === 'leaning' ? 'is-leaning' : ''}`;
+        if (book && book.id !== undefined) item.dataset.bookId = String(book.id);
 
         if (style === 'front') {
             // Front-Facing Cover
@@ -4211,6 +4532,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const layer = document.createElement('div');
             layer.className = 'doodle-book';
+            if (b && b.id !== undefined) layer.dataset.bookId = String(b.id);
             if (palette.spineImage) {
                 const stackImg = palette.stackImage || palette.spineImage.replace('.png', '_h.png');
                 const stackTitle = formatSpineTitle(b.title);
@@ -4353,6 +4675,72 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const isFav = book.is_favorite === true || book.shelf_id === 2;
         updateFavoriteButtonUI(isFav);
+
+        // Want to Read toggle inside Book Detail Card
+        const btnToggleWantRead = document.getElementById('btnToggleWantRead');
+        const wantReadText = document.getElementById('wantReadBtnText');
+        const syncWantReadUI = (isWant) => {
+            if (!btnToggleWantRead) return;
+            btnToggleWantRead.className = isWant
+                ? 'hand-btn hand-btn-sm bg-[#e2f0cb] text-[#2d4222] text-xs font-bold py-1 px-2 flex items-center gap-1'
+                : 'hand-btn hand-btn-sm bg-white text-xs font-bold py-1 px-2 flex items-center gap-1 hover:bg-[#eef6ef] transition-colors';
+            if (wantReadText) wantReadText.innerText = isWant ? 'Wanting ✓' : 'Want to Read';
+        };
+        syncWantReadUI(book.want_to_read === true);
+        if (btnToggleWantRead && !btnToggleWantRead.dataset.bound) {
+            btnToggleWantRead.dataset.bound = '1';
+            btnToggleWantRead.addEventListener('click', async () => {
+                if (!state.selectedBook) return;
+                const nextWant = !(state.selectedBook.want_to_read === true);
+                state.selectedBook.want_to_read = nextWant;
+                await window.storageEngine.updateBook(state.selectedBook.id, { want_to_read: nextWant });
+                syncWantReadUI(nextWant);
+                if (window.SoundFx) window.SoundFx.play('pop');
+                showToast(nextWant ? 'Added to Want to Read!' : 'Removed from Want to Read', 'success');
+            });
+        }
+
+        // Custom Reading List membership chips inside Book Detail Card
+        const customListsContainer = document.getElementById('modalCustomListsContainer');
+        const btnOpenListsFromModal = document.getElementById('btnOpenListsFromModal');
+        if (btnOpenListsFromModal && !btnOpenListsFromModal.dataset.bound) {
+            btnOpenListsFromModal.dataset.bound = '1';
+            btnOpenListsFromModal.addEventListener('click', () => {
+                readModal.classList.remove('active');
+                openReadingListsModal('custom');
+            });
+        }
+        const renderModalCustomLists = () => {
+            if (!customListsContainer || !state.selectedBook) return;
+            const lists = loadCustomReadingLists();
+            customListsContainer.innerHTML = '';
+            if (lists.length === 0) {
+                customListsContainer.innerHTML = '<span class="text-[11px] text-[#8c786c] italic">No custom lists yet — click Manage Lists to create one.</span>';
+                return;
+            }
+            lists.forEach(l => {
+                const inList = (l.bookIds || []).some(id => String(id) === String(state.selectedBook.id));
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `hand-btn hand-btn-sm text-[11px] font-bold px-2.5 py-0.5 ${inList ? 'bg-[#f2cc8f] text-[#2c221e]' : 'bg-white text-[#5a483d]'}`;
+                chip.textContent = `${inList ? '✓ ' : '+ '}${l.name}`;
+                chip.addEventListener('click', () => {
+                    const updated = loadCustomReadingLists().map(item => {
+                        if (item.id === l.id) {
+                            const ids = (item.bookIds || []).map(String);
+                            const bid = String(state.selectedBook.id);
+                            item.bookIds = ids.includes(bid) ? ids.filter(x => x !== bid) : [...ids, bid];
+                        }
+                        return item;
+                    });
+                    saveCustomReadingLists(updated);
+                    if (window.SoundFx) window.SoundFx.play('pop');
+                    renderModalCustomLists();
+                });
+                customListsContainer.appendChild(chip);
+            });
+        };
+        renderModalCustomLists();
 
         const prog = Math.round(book.reading_progress || 0);
         modalProgText.innerText = `${prog}% completed`;
