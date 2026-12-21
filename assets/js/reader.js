@@ -304,6 +304,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 line-height: 1.3 !important;
             }
 
+            [class*="dropcap"] {
+                letter-spacing: normal !important;
+                margin-right: 0.08em !important;
+                float: left !important;
+                line-height: 0.9 !important;
+            }
+
             p {
                 line-height: ${isDyslexic ? Math.max(1.85, parseFloat(currentLineHeight)) : currentLineHeight} !important;
                 text-align: ${currentTextAlign} !important;
@@ -1213,7 +1220,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btnSidebarFullscreen) {
             btnSidebarFullscreen.classList.toggle('active-action', active);
             if (sidebarFullscreenIcon) {
-                sidebarFullscreenIcon.innerHTML = `<img src="assets/images/icons/${active ? 'close.png' : 'settings.png'}" alt="" class="w-3.5 h-3.5 pixel-art-img">`;
+                sidebarFullscreenIcon.innerHTML = active
+                    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
+                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
             }
             if (sidebarFullscreenText) sidebarFullscreenText.innerText = active ? 'Exit Full' : 'Full Screen';
         }

@@ -68,7 +68,7 @@
                 <!-- Handcrafted UI Buttons -->
                 <div class="cozy-nav-actions flex flex-wrap items-center gap-2.5 md:gap-3 w-full md:w-auto">
                     <button id="btnOpenUpload" class="hand-btn px-5 py-2 text-base font-bold hand-btn-terracotta flex items-center justify-center gap-2 w-full md:w-auto order-first md:order-last">
-                        <img src="assets/images/icons/plus.png" alt="" class="w-4 h-4 pixel-art-img">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
                         <span>Slip a Book In</span>
                     </button>
 
@@ -92,7 +92,7 @@
                     </button>
 
                     <button id="btnOpenBackup" class="hand-btn px-3.5 py-2 text-sm font-bold flex items-center justify-center gap-1.5 bg-[#e8f0fe] flex-1 md:flex-initial" title="Backup or Restore Your Library">
-                        <img src="assets/images/icons/inventory_bag.png" alt="" class="w-4 h-4 pixel-art-img">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="5" rx="2"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
                         <span>Backup</span>
                     </button>
                 </div>
@@ -172,7 +172,7 @@
             <div class="flex items-center gap-3 min-w-0">
                 <div id="continueCoverThumb" class="w-10 h-14 rounded border-2 border-[#2c221e] bg-[#faedcd] flex-shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold"></div>
                 <div class="min-w-0">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#e07a5f] block">Continue Reading</span>
+                    <span id="continueStatusLabel" class="text-[11px] font-bold uppercase tracking-wider text-[#e07a5f] block">Continue Reading</span>
                     <h4 id="continueBookTitle" class="font-bold text-base text-[#2c221e] truncate"></h4>
                     <div class="flex items-center gap-2 mt-1">
                         <div class="w-28 sm:w-40 h-2 bg-[#ede4d8] border border-[#2c221e] rounded-full overflow-hidden">
@@ -629,7 +629,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=4.8"></script>
+    <script src="assets/js/app.js?v=4.9"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

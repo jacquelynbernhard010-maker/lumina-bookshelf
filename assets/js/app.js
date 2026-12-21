@@ -1516,9 +1516,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (titleEl) titleEl.innerText = target.title || 'Untitled';
         const pct = Math.max(0, Math.min(100, Math.round(target.reading_progress || 0)));
+        const isCompleted = pct >= 100;
+        const statusEl = document.getElementById('continueStatusLabel');
+        if (statusEl) statusEl.innerText = isCompleted ? 'Finished Reading' : 'Continue Reading';
         if (fillEl) fillEl.style.width = `${pct}%`;
         if (labelEl) labelEl.innerText = `${pct}%`;
-        if (linkEl) linkEl.href = `reader.html?id=${encodeURIComponent(target.id)}`;
+        if (linkEl) {
+            linkEl.href = `reader.html?id=${encodeURIComponent(target.id)}`;
+            linkEl.innerHTML = `<span>${isCompleted ? 'Read Again' : 'Resume'}</span>`;
+        }
 
         if (thumb) {
             if (target.cover_url) {
@@ -2471,11 +2477,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // 2. Filter by category if requested
+        // 2. Filter by category if requested; for 'auto', prefer shelf nooks first so tall decor never overlaps the bookcase label
         const candidates = preferredCategory === 'auto'
-            ? allSpots
+            ? allSpots.filter(s => s.category !== 'shelftop' || (s.xPercent < 32 || s.xPercent > 72))
             : allSpots.filter(s => s.category === preferredCategory);
-        const pool = candidates.length > 0 ? candidates : allSpots;
+        const orderedCandidates = preferredCategory === 'auto'
+            ? [...candidates.filter(s => s.category === 'nook'), ...candidates.filter(s => s.category !== 'nook')]
+            : candidates;
+        const pool = orderedCandidates.length > 0 ? orderedCandidates : allSpots;
 
         // 3. Pick the first spot that doesn't already have a plant right on it
         for (const spot of pool) {

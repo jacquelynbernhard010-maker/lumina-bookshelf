@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/index.css">
     <link rel="stylesheet" href="assets/vendor/opendyslexic/700.css">
-    <link rel="stylesheet" href="assets/css/reader.css?v=3.5">
+    <link rel="stylesheet" href="assets/css/reader.css?v=3.6">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -68,7 +68,7 @@
                         <span>Single Page</span>
                     </button>
                     <button class="sidebar-mode-btn flex items-center justify-center gap-1.5" data-mode="scroll" id="btnSidebarScroll">
-                        <img src="assets/images/icons/reload.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
                         <span>Endless Scroll</span>
                     </button>
                     <button class="sidebar-mode-btn col-span-2 hidden sm:flex items-center justify-center gap-1.5" data-mode="spread" id="btnSidebarSpread">
@@ -82,11 +82,11 @@
                 </div>
                 <div class="sidebar-action-grid">
                     <button class="sidebar-action-btn col-span-2 flex items-center justify-center gap-2" id="btnSidebarFullscreen">
-                        <span id="sidebarFullscreenIcon"><img src="assets/images/icons/settings.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
+                        <span id="sidebarFullscreenIcon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span>
                         <span id="sidebarFullscreenText">Full Screen</span>
                     </button>
                     <button class="sidebar-action-btn col-span-2 flex items-center justify-center gap-2" id="btnSidebarBookmark">
-                        <span id="sidebarBookmarkIcon"><img src="assets/images/icons/star.png" alt="" class="w-3.5 h-3.5 pixel-art-img"></span>
+                        <span id="sidebarBookmarkIcon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
                         <span id="sidebarBookmarkText">Bookmark Current Page</span>
                     </button>
                 </div>
@@ -257,7 +257,7 @@
     <script src="assets/js/mobi_parser.js?v=2.4"></script>
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/reader.js?v=3.1"></script>
+    <script src="assets/js/reader.js?v=3.2"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
