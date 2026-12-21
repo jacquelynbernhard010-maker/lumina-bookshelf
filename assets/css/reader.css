@@ -523,8 +523,9 @@ body::-webkit-scrollbar {
   position: fixed;
   top: 18px;
   left: 0;
-  width: 28px;
+  width: 32px;
   height: 46px;
+  padding-left: 2px;
   background: rgba(254, 250, 240, 0.95);
   border: 2px solid var(--border-chrome);
   border-left: none;
@@ -831,6 +832,61 @@ body.theme-black .btn-theme-sepia {
 body.theme-dark .toc-content p,
 body.theme-black .toc-content p {
   color: var(--text-chrome);
+}
+
+/* Ensure Bookmark, Full Screen, Close X, and small icons stay crisp on Dusk & Night */
+body.theme-dark .sidebar-action-btn,
+body.theme-black .sidebar-action-btn,
+body.theme-dark .sidebar-mode-btn,
+body.theme-black .sidebar-mode-btn {
+  background: var(--surface-btn);
+  color: var(--text-on-btn);
+  border-color: var(--border-chrome);
+}
+
+body.theme-dark .sidebar-action-btn:hover,
+body.theme-black .sidebar-action-btn:hover,
+body.theme-dark .sidebar-mode-btn.active,
+body.theme-black .sidebar-mode-btn.active {
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
+}
+
+body.theme-dark .sidebar-action-btn.is-bookmarked,
+body.theme-black .sidebar-action-btn.is-bookmarked {
+  background: var(--terracotta);
+  color: #fffdf7;
+}
+
+body.theme-dark .toc-sidebar .pixel-art-img,
+body.theme-black .toc-sidebar .pixel-art-img {
+  filter: invert(0.92) brightness(1.08);
+}
+
+body.theme-dark .sidebar-mode-btn.active .pixel-art-img,
+body.theme-black .sidebar-mode-btn.active .pixel-art-img,
+body.theme-dark .sidebar-action-btn:hover .pixel-art-img,
+body.theme-black .sidebar-action-btn:hover .pixel-art-img {
+  filter: none;
+}
+
+body.theme-dark .search-result-card,
+body.theme-black .search-result-card {
+  background: var(--surface-btn);
+  border-color: var(--border-chrome);
+  color: var(--text-on-btn);
+}
+
+body.theme-dark .search-result-card div,
+body.theme-black .search-result-card div {
+  color: var(--text-on-btn);
+}
+
+.search-result-card mark {
+  background: #fde047;
+  color: #2c221e;
+  border-radius: 3px;
+  padding: 0 2px;
 }
 
 .toc-content {

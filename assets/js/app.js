@@ -4115,6 +4115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         height: ${height}px;
                         color: ${palette.text};
                     ">
+                        <div class="${ribbonClass}" style="background: ${palette.ribbon};"></div>
                         <img src="${palette.spineImage}" alt="" class="illustrated-spine-img" draggable="false">
                         <div class="illustrated-spine-label" style="top: ${palette.labelTop || '50%'};">
                             <span class="spine-title-text" style="${titleStyle}; color: ${palette.text};">${escapeHtml(spineTitle)}</span>

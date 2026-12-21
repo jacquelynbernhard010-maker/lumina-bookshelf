@@ -306,9 +306,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             [class*="dropcap"] {
                 letter-spacing: normal !important;
-                margin-right: 0.08em !important;
+                word-spacing: normal !important;
+                width: auto !important;
+                padding: 0 !important;
+                margin: 0 0.04em 0 0 !important;
                 float: left !important;
-                line-height: 0.9 !important;
+                line-height: 0.88 !important;
             }
 
             p {
@@ -2010,9 +2013,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         results.forEach(r => {
             const card = document.createElement('div');
             card.className = 'search-result-card';
+            // Convert raw chapter IDs like "chapter2" -> "Chapter 2"
+            const prettyLabel = String(r.label || '').replace(/^chapter(\d+)$/i, 'Chapter $1');
+            const safeExcerpt = escapeHtml(r.excerpt || '');
+            const safeQuery = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const highlightedExcerpt = safeQuery
+                ? safeExcerpt.replace(new RegExp(`(${safeQuery})`, 'gi'), '<mark>$1</mark>')
+                : safeExcerpt;
             card.innerHTML = `
-                <div class="font-bold text-[11px] text-[#e07a5f] mb-0.5">${escapeHtml(r.label)}</div>
-                <div class="text-xs text-[#2c221e] leading-snug">${escapeHtml(r.excerpt)}</div>
+                <div class="font-bold text-[11px] text-[#e07a5f] mb-0.5">${escapeHtml(prettyLabel)}</div>
+                <div class="text-xs text-[#2c221e] leading-snug">${highlightedExcerpt}</div>
             `;
             card.addEventListener('click', () => {
                 if (bookFormat === 'epub' && rendition && r.cfi) {
