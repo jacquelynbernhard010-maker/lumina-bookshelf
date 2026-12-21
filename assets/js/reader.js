@@ -500,15 +500,31 @@ document.addEventListener('DOMContentLoaded', async () => {
         const container = document.createElement('div');
         container.className = 'pdf-canvas-container';
 
+        const isWide = window.innerWidth >= 640;
+        const showSpread = currentReadingMode === 'spread' && isWide && pdfCurrentPage + 1 <= pdfTotalPages;
+
         const canvas1 = document.createElement('canvas');
         container.appendChild(canvas1);
         await renderPdfPageToCanvas(pdfCurrentPage, canvas1);
 
-        const isWide = window.innerWidth >= 640;
-        if (currentReadingMode === 'spread' && isWide && pdfCurrentPage + 1 <= pdfTotalPages) {
+        if (showSpread) {
             const canvas2 = document.createElement('canvas');
             container.appendChild(canvas2);
             await renderPdfPageToCanvas(pdfCurrentPage + 1, canvas2);
+            // Normalize facing pages to the same rendered height so Page 1 never looks shrunken next to Page 2
+            const h1 = parseFloat(canvas1.style.height) || canvas1.height;
+            const h2 = parseFloat(canvas2.style.height) || canvas2.height;
+            const targetH = Math.min(h1, h2);
+            if (targetH > 0) {
+                if (h1 > targetH) {
+                    canvas1.style.height = `${Math.round(targetH)}px`;
+                    canvas1.style.width = 'auto';
+                }
+                if (h2 > targetH) {
+                    canvas2.style.height = `${Math.round(targetH)}px`;
+                    canvas2.style.width = 'auto';
+                }
+            }
         }
 
         wrap.appendChild(container);
@@ -598,10 +614,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function updatePdfProgress() {
-        const percent = Math.max(1, Math.min(100, Math.floor((pdfCurrentPage / pdfTotalPages) * 100)));
-        if (footerProgress) footerProgress.innerText = `Page ${pdfCurrentPage} of ${pdfTotalPages} (${percent}%)`;
+        const isSpread = currentReadingMode === 'spread' && window.innerWidth >= 640 && pdfCurrentPage + 1 <= pdfTotalPages;
+        const lastVisiblePage = isSpread ? Math.min(pdfTotalPages, pdfCurrentPage + 1) : pdfCurrentPage;
+        const percent = Math.max(1, Math.min(100, Math.floor((lastVisiblePage / pdfTotalPages) * 100)));
+        const pageLabel = isSpread ? `Pages ${pdfCurrentPage}–${lastVisiblePage} of ${pdfTotalPages}` : `Page ${pdfCurrentPage} of ${pdfTotalPages}`;
+        if (footerProgress) footerProgress.innerText = `${percent}% read`;
         if (progressFill) progressFill.style.width = `${percent}%`;
-        updateChapterTitle(`Page ${pdfCurrentPage} of ${pdfTotalPages}`);
+        updateChapterTitle(pageLabel);
         checkIfCurrentPageIsBookmarked(`page-${pdfCurrentPage}`);
         saveReadingProgress(`page-${pdfCurrentPage}`, percent);
     }

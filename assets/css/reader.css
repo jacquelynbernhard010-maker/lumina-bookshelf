@@ -22,6 +22,11 @@ body.theme-sepia {
   --text-reader: #2c221e;
   --text-chrome: #5a483d;
   --accent: #e07a5f;
+  --surface-panel: rgba(255, 255, 255, 0.65);
+  --surface-btn: #ffffff;
+  --surface-btn-active: #f2cc8f;
+  --text-on-btn: #2c221e;
+  --text-on-btn-active: #2c221e;
 }
 
 body.theme-light {
@@ -31,24 +36,39 @@ body.theme-light {
   --text-reader: #1a1a1a;
   --text-chrome: #4a4a4a;
   --accent: #81b29a;
+  --surface-panel: rgba(255, 255, 255, 0.9);
+  --surface-btn: #ffffff;
+  --surface-btn-active: #e2f0cb;
+  --text-on-btn: #1a1a1a;
+  --text-on-btn-active: #1a1a1a;
 }
 
 body.theme-dark {
   --bg-reader: #1e1916;
   --bg-chrome: #29221d;
-  --border-chrome: #4a3d35;
+  --border-chrome: #5a4b41;
   --text-reader: #f2ebd9;
-  --text-chrome: #c2b5a3;
+  --text-chrome: #d8ccba;
   --accent: #f2cc8f;
+  --surface-panel: rgba(255, 255, 255, 0.05);
+  --surface-btn: #3a3029;
+  --surface-btn-active: #f2cc8f;
+  --text-on-btn: #f2ebd9;
+  --text-on-btn-active: #231c18;
 }
 
 body.theme-black {
   --bg-reader: #000000;
   --bg-chrome: #12100e;
-  --border-chrome: #2e2621;
-  --text-reader: #e0d6c8;
-  --text-chrome: #8a7c70;
+  --border-chrome: #3f352f;
+  --text-reader: #ede4d6;
+  --text-chrome: #c4b7a6;
   --accent: #f2cc8f;
+  --surface-panel: rgba(255, 255, 255, 0.04);
+  --surface-btn: #241f1b;
+  --surface-btn-active: #f2cc8f;
+  --text-on-btn: #ede4d6;
+  --text-on-btn-active: #1a1410;
 }
 
 *, *::before, *::after {
@@ -615,8 +635,9 @@ body.is-fullscreen .page-corner-ribbon {
 
 .sidebar-options-section {
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--surface-panel);
   border-bottom: 2px solid var(--border-chrome);
+  color: var(--text-reader);
   flex-shrink: 0;
 }
 
@@ -639,11 +660,11 @@ body.is-fullscreen .page-corner-ribbon {
 
 .sidebar-mode-btn {
   padding: 6px 8px;
-  background: #ffffff;
+  background: var(--surface-btn);
   border: 2px solid var(--border-chrome);
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   box-shadow: 2px 2px 0px var(--border-chrome);
-  color: var(--text-reader);
+  color: var(--text-on-btn);
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 700;
@@ -653,12 +674,13 @@ body.is-fullscreen .page-corner-ribbon {
 }
 
 .sidebar-mode-btn:hover {
-  background: rgba(242, 204, 143, 0.4);
+  background: rgba(242, 204, 143, 0.35);
   transform: translateY(-1px);
 }
 
 .sidebar-mode-btn.active {
-  background: var(--honey);
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
   box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.15);
 }
 
@@ -674,11 +696,11 @@ body.is-fullscreen .page-corner-ribbon {
   justify-content: center;
   gap: 5px;
   padding: 6px 8px;
-  background: #ffffff;
+  background: var(--surface-btn);
   border: 2px solid var(--border-chrome);
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   box-shadow: 2px 2px 0px var(--border-chrome);
-  color: var(--text-reader);
+  color: var(--text-on-btn);
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -687,7 +709,8 @@ body.is-fullscreen .page-corner-ribbon {
 }
 
 .sidebar-action-btn:hover {
-  background: var(--honey);
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
   transform: translateY(-1px);
 }
 
@@ -699,7 +722,7 @@ body.is-fullscreen .page-corner-ribbon {
 .drawer-tabs-wrapper {
   padding: 10px 14px 4px;
   border-bottom: 1.5px dashed var(--border-chrome);
-  background: rgba(0, 0, 0, 0.02);
+  background: var(--surface-panel);
 }
 
 .drawer-tabs {
@@ -716,6 +739,7 @@ body.is-fullscreen .page-corner-ribbon {
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 700;
+  color: var(--text-chrome);
   background: transparent;
   border: 1.5px solid transparent;
   border-radius: 8px;
@@ -723,9 +747,90 @@ body.is-fullscreen .page-corner-ribbon {
 }
 
 .drawer-tab.active {
-  background: #fff;
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
   border-color: var(--border-chrome);
   box-shadow: 2px 2px 0px var(--border-chrome);
+}
+
+/* High-contrast Dusk/Night overrides for drawer controls & inputs */
+body.theme-dark .toc-sidebar,
+body.theme-black .toc-sidebar {
+  color: var(--text-reader);
+}
+
+body.theme-dark .toc-header .book-title,
+body.theme-black .toc-header .book-title,
+body.theme-dark .toc-header .book-author,
+body.theme-black .toc-header .book-author {
+  color: var(--text-reader);
+}
+
+body.theme-dark .hand-nav-btn,
+body.theme-black .hand-nav-btn,
+body.theme-dark .btn-icon,
+body.theme-black .btn-icon,
+body.theme-dark .font-btn,
+body.theme-black .font-btn,
+body.theme-dark .btn-size,
+body.theme-black .btn-size {
+  background: var(--surface-btn);
+  color: var(--text-on-btn);
+  border-color: var(--border-chrome);
+}
+
+body.theme-dark .font-btn.active,
+body.theme-black .font-btn.active {
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
+}
+
+body.theme-dark #inBookSearchInput,
+body.theme-black #inBookSearchInput {
+  background: var(--surface-btn);
+  color: var(--text-on-btn);
+  border-color: var(--border-chrome);
+}
+
+body.theme-dark .sidebar-chip-btn,
+body.theme-black .sidebar-chip-btn {
+  background: var(--surface-btn);
+  color: var(--text-on-btn);
+}
+
+body.theme-dark .sidebar-chip-btn.active,
+body.theme-black .sidebar-chip-btn.active {
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
+}
+
+body.theme-dark .theme-choice,
+body.theme-black .theme-choice {
+  color: #2c221e;
+}
+
+body.theme-dark .btn-theme-dark,
+body.theme-black .btn-theme-dark,
+body.theme-dark .btn-theme-black,
+body.theme-black .btn-theme-black {
+  color: #f2ebd9;
+}
+
+body.theme-dark .btn-theme-light,
+body.theme-black .btn-theme-light {
+  background: #fdfaf3;
+  color: #1a1a1a;
+}
+
+body.theme-dark .btn-theme-sepia,
+body.theme-black .btn-theme-sepia {
+  background: #f4ecdc;
+  color: #2c221e;
+}
+
+body.theme-dark .toc-content p,
+body.theme-black .toc-content p {
+  color: var(--text-chrome);
 }
 
 .toc-content {
@@ -1098,13 +1203,17 @@ body.zen-mode.hover-bottom .reader-footer {
   justify-content: center;
   gap: 16px;
   max-width: 100%;
+  width: 100%;
 }
 
 .pdf-page-canvas {
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.18);
   border-radius: 4px;
   max-width: 100%;
+  min-width: 0;
   height: auto;
+  flex: 0 1 auto;
+  object-fit: contain;
   transition: filter 0.25s ease, transform 0.15s ease;
   user-select: none;
 }

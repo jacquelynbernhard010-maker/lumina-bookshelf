@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=4.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=4.3">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -443,7 +443,7 @@
                 <!-- Cover Preview & Choice Option -->
                 <div id="uploadCoverPreviewSection" class="p-3 bg-[#fdfaf3] border-2 border-[#2c221e] rounded-xl mb-4 hidden">
                     <div class="flex items-center gap-3">
-                        <div id="uploadCoverThumb" class="w-16 h-22 rounded-md border-2 border-[#2c221e] bg-cover bg-center bg-[#ede2cf] flex items-center justify-center text-xs font-bold text-[#7d695c] flex-shrink-0 shadow-sm overflow-hidden">
+                        <div id="uploadCoverThumb" class="w-16 h-24 rounded-md border-2 border-[#2c221e] bg-cover bg-center bg-[#ede2cf] flex items-center justify-center text-xs font-bold text-[#7d695c] flex-shrink-0 shadow-sm overflow-hidden">
                             <span id="uploadCoverPlaceholder">Cover</span>
                         </div>
                         <div class="flex-1 space-y-1.5">
@@ -471,11 +471,11 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#5a483d] mb-1">Title</label>
-                        <input type="text" id="bookTitleInput" class="w-full p-2 bg-white border-2 border-[#2c221e] rounded-lg text-sm" placeholder="Auto-detected from EPUB">
+                        <input type="text" id="bookTitleInput" class="w-full p-2 bg-white border-2 border-[#2c221e] rounded-lg text-sm" placeholder="Auto-detected from file">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#5a483d] mb-1">Author</label>
-                        <input type="text" id="bookAuthorInput" class="w-full p-2 bg-white border-2 border-[#2c221e] rounded-lg text-sm" placeholder="Auto-detected from EPUB">
+                        <input type="text" id="bookAuthorInput" class="w-full p-2 bg-white border-2 border-[#2c221e] rounded-lg text-sm" placeholder="Auto-detected from file">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#5a483d] mb-1">Initial Display Style</label>
@@ -615,7 +615,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=4.6"></script>
+    <script src="assets/js/app.js?v=4.7"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

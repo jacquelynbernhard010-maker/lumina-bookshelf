@@ -1697,6 +1697,11 @@ body {
   top: -36px;
 }
 
+.placed-plant.is-near-top .plant-action-bar {
+  top: auto;
+  bottom: -36px;
+}
+
 /* Hover & Active Action Toolbar on Placed Plant */
 .plant-action-bar {
   position: absolute;

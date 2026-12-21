@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const coverThemes = bookPalette;
 
-    // Helper to pick a color palette based on user customization or shelf slot index
+    // Helper to pick a color palette based on user customization or persistent book ID hash (never shifts on search/filter!)
     function getBookStyle(index, book = null) {
         if (book) {
             if (book.palette_name) {
@@ -68,6 +68,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (book.custom_spine_color) {
                 const byHex = bookPalette.find(p => p.bg.toLowerCase() === String(book.spine_color || '').toLowerCase());
                 if (byHex) return byHex;
+            }
+            const key = String(book.id || `${book.title || ''}|${book.author || ''}`);
+            if (key && key !== '|') {
+                let hash = 0;
+                for (let i = 0; i < key.length; i++) {
+                    hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
+                }
+                return bookPalette[Math.abs(hash) % bookPalette.length];
             }
         }
         return bookPalette[Math.abs(index) % bookPalette.length];
@@ -3300,7 +3308,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
             const wrap = document.createElement('div');
-            wrap.className = `placed-plant ${state.activePlantId === p.id ? 'is-active' : ''}`;
+            const isNearTop = (typeof p.yPx === 'number' && p.yPx < 48);
+            wrap.className = `placed-plant ${state.activePlantId === p.id ? 'is-active' : ''} ${isNearTop ? 'is-near-top' : ''}`;
             wrap.dataset.plantId = p.id;
             wrap.style.left = `${p.xPercent}%`;
             wrap.style.top = `${Math.round(p.yPx)}px`;
