@@ -124,12 +124,12 @@ body {
 .bookcase-stage {
   width: 100%;
   position: relative;
+  transform-origin: top left;
 }
 
 @media (min-width: 640px) {
   .bookcase-stage {
     width: 980px;
-    transform-origin: top left;
   }
 
   /* Lock canonical desktop metrics inside .bookcase-stage on tablet & desktop */
