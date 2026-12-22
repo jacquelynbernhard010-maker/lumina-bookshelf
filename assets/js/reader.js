@@ -5,6 +5,15 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // Allow free rotation (portrait or landscape) while reading a book on phones
+    try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation) {
+            window.Capacitor.Plugins.ScreenOrientation.unlock().catch(() => {});
+        } else if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+        }
+    } catch (e) {}
+
     const params = new URLSearchParams(window.location.search);
     const bookId = params.get('id');
 

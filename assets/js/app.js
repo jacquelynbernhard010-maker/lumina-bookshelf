@@ -19,8 +19,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
         /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent || '')
     );
-    const isMobileViewport = () => (window.innerWidth || 1024) < 640 && isPhoneDevice();
-    const isPhonePortrait = () => isMobileViewport() && (window.innerHeight >= window.innerWidth);
+    // Phones stay on the dedicated mobile portrait shelf (one consistent layout + _mobile decor storage),
+    // while tablets (shortest side >= 640px) and desktop/PWA windows keep the wide 980px proportional stage.
+    const isMobileViewport = () => isPhoneDevice() && Math.min(window.innerWidth || 1024, window.innerHeight || 1024) < 640;
+
+    // Lock phone bookshelf to portrait where supported (Capacitor / installed PWA); reader.html unlocks for landscape reading
+    if (isMobileViewport()) {
+        try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation) {
+                window.Capacitor.Plugins.ScreenOrientation.lock({ orientation: 'portrait' }).catch(() => {});
+            } else if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {});
+            }
+        } catch (e) {}
+    }
     const getPlantsStorageKey = () => isMobileViewport() ? 'cozy_shelf_plants_mobile' : 'cozy_shelf_plants';
     const getWeightedStorageKey = () => isMobileViewport() ? 'cozy_weighted_decor_mobile' : 'cozy_weighted_decor';
     let lastLayoutIsMobile = isMobileViewport();
@@ -2112,14 +2124,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const weightedByShelf = new Map();
         let maxWeightedShelfIdx = -1;
-        if (!isPhonePortrait()) {
-            (state.weightedDecor || []).forEach((wd) => {
-                const targetIdx = Math.max(0, Number(wd.shelfIdx) || 0);
-                if (!weightedByShelf.has(targetIdx)) weightedByShelf.set(targetIdx, []);
-                weightedByShelf.get(targetIdx).push(wd);
-                if (targetIdx > maxWeightedShelfIdx) maxWeightedShelfIdx = targetIdx;
-            });
-        }
+        (state.weightedDecor || []).forEach((wd) => {
+            const targetIdx = Math.max(0, Number(wd.shelfIdx) || 0);
+            if (!weightedByShelf.has(targetIdx)) weightedByShelf.set(targetIdx, []);
+            weightedByShelf.get(targetIdx).push(wd);
+            if (targetIdx > maxWeightedShelfIdx) maxWeightedShelfIdx = targetIdx;
+        });
 
         const shelves = [];
         let gPtr = 0;
@@ -2268,13 +2278,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
         stage.appendChild(topHeader);
-        if (isPhonePortrait()) {
-            if (cozyCat) cozyCat.style.display = 'none';
-        } else {
-            startTopCatPose(currentCat);
-            // Preload all sleeping top-cat sprite sheets so clicking switches instantaneously
-            CAT_POSES.forEach((p) => { getCatSheetImage(p.sheet, () => {}); });
-        }
+        startTopCatPose(currentCat);
+        // Preload all sleeping top-cat sprite sheets so clicking switches instantaneously
+        CAT_POSES.forEach((p) => { getCatSheetImage(p.sheet, () => {}); });
 
         // Outer Wooden Bookcase Frame with selected wood stain
         const bookcase = document.createElement('div');
@@ -2732,13 +2738,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function updatePlantButtonUI() {
-        if (btnPlant) {
-            btnPlant.classList.toggle('hidden', isPhonePortrait());
-        }
-        const trayDrawer = document.getElementById('plantTrayDrawer');
-        if (trayDrawer && isPhonePortrait()) {
-            trayDrawer.classList.add('hidden');
-        }
+        if (btnPlant) btnPlant.classList.remove('hidden');
         if (!plantLabel) return;
         const count = state.placedPlants.length + (state.weightedDecor ? state.weightedDecor.length : 0);
         plantLabel.innerText = count > 0 ? `Cozy Decor (${count})` : 'Cozy Decor';
@@ -3720,7 +3720,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderPlacedPlants(bookcaseEl) {
         if (!bookcaseEl) return;
         bookcaseEl.querySelectorAll('.placed-plant, .shelf-plant-spot-marker').forEach(el => el.remove());
-        if (isPhonePortrait()) return;
 
         // When the Cozy Greenhouse drawer is open, display interactive "+ Plant Spot" guide markers on unoccupied spots
         const trayDrawer = document.getElementById('plantTrayDrawer');
