@@ -13,7 +13,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const _catSheetCache = {};
     const STAGE_WIDTH = 980;
-    const isMobileViewport = () => (window.innerWidth || 1024) < 640;
+    // Only switch to the dedicated mobile shelf on touch phones (<640px & coarse pointer),
+    // so narrow desktop/PWA windows keep scaling the 980px bookcase & decor proportionally without losing items!
+    const isTouchPhone = () => Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const isMobileViewport = () => (window.innerWidth || 1024) < 640 && isTouchPhone();
     const getPlantsStorageKey = () => isMobileViewport() ? 'cozy_shelf_plants_mobile' : 'cozy_shelf_plants';
     const getWeightedStorageKey = () => isMobileViewport() ? 'cozy_weighted_decor_mobile' : 'cozy_weighted_decor';
     let lastLayoutIsMobile = isMobileViewport();
