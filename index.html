@@ -69,7 +69,7 @@
                 <div class="cozy-nav-actions flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <button id="btnOpenUpload" class="hand-btn px-4 py-2 text-sm font-bold hand-btn-terracotta flex items-center justify-center gap-1.5 w-full md:w-auto order-first md:order-last">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
-                        <span>Slip a Book In</span>
+                        <span>Add Books</span>
                     </button>
 
                     <button id="btnWoodTheme" class="hand-btn px-3.5 py-2 text-sm font-bold flex items-center justify-center gap-1.5 bg-[#f4e8d6] flex-1 md:flex-initial" title="Change Bookcase Wood Finish">
@@ -79,11 +79,6 @@
                     <button id="btnPlant" class="hand-btn px-4 py-2 text-sm md:text-base font-bold flex items-center justify-center gap-2 flex-1 md:flex-initial" style="background-color: var(--matcha);" title="Open Cozy Shelf Decor (Cats, Lights & Plants)">
                         <img src="assets/images/decorations/bella_preview.png" alt="" class="w-5 h-5 pixel-art-img -my-1">
                         <span id="plantLabel">Cozy Decor</span>
-                    </button>
-
-                    <button id="btnOpenBulkImport" class="hand-btn px-4 py-2 text-sm md:text-base font-bold flex items-center justify-center gap-2 flex-1 md:flex-initial hand-btn-honey" title="Import multiple books or an entire folder">
-                        <img src="assets/images/icons/folder.png" alt="" class="w-4 h-4 pixel-art-img">
-                        <span>Import Folder</span>
                     </button>
 
                     <button id="btnToggleSound" class="hand-btn px-3.5 py-2 text-sm font-bold flex items-center justify-center gap-1.5 bg-[#fffdf7] flex-1 md:flex-initial" title="Toggle Cozy UI Sound Effects">
@@ -113,19 +108,8 @@
                 </div>
 
                 <div class="cozy-shelf-pills flex items-center gap-2 overflow-x-auto pb-1 w-full md:w-auto" id="shelfNavList">
-                    <button type="button" class="shelf-pill active" data-list-action="all">
-                        Full Bookcase (<span id="totalBooksCount">0</span>)
-                    </button>
-                    <button type="button" class="shelf-pill" data-list-action="continue">
-                        Continue Reading
-                    </button>
-                    <button type="button" class="shelf-pill" data-list-action="favorites">
-                        Favorites
-                    </button>
-                    <button type="button" class="shelf-pill" data-list-action="want">
-                        Want to Read
-                    </button>
-                    <button type="button" class="shelf-pill" data-list-action="custom">
+                    <span id="totalBooksCount" class="hidden">0</span>
+                    <button type="button" class="shelf-pill active" data-list-action="continue">
                         My Lists
                     </button>
                 </div>
@@ -469,10 +453,22 @@
             <form id="uploadForm">
                 <input type="file" id="bookFileInput" accept=".epub,.pdf,.mobi,.azw,.azw3,application/pdf,application/epub+zip,application/x-mobipocket-ebook" required hidden>
                 
-                <div id="dropZone" class="border-2 border-dashed border-[#2c221e] rounded-xl p-6 text-center bg-[#fdfaf3] mb-4 cursor-pointer hover:bg-[#f8f2e2] transition-colors">
+                <div id="dropZone" class="border-2 border-dashed border-[#2c221e] rounded-xl p-5 text-center bg-[#fdfaf3] mb-3 cursor-pointer hover:bg-[#f8f2e2] transition-colors">
                     <img src="assets/images/icons/book_stack.png" alt="" class="w-10 h-8 pixel-art-img mx-auto mb-2 select-none">
-                    <p class="font-bold text-base">Drop your book file here</p>
-                    <p class="text-xs text-[#8c786c]">or click to browse your computer</p>
+                    <p class="font-bold text-base">Drop a book file here</p>
+                    <p class="text-xs text-[#8c786c]">or click to pick a single .epub, .pdf, or .mobi</p>
+                </div>
+
+                <!-- Unified Multi-File / Folder Import Row -->
+                <div id="addBooksBatchRow" class="grid grid-cols-2 gap-2 mb-4">
+                    <button type="button" id="btnAddMultipleFiles" class="hand-btn hand-btn-sm bg-[#e2f0cb] hover:bg-[#d4e7b8] text-xs font-bold py-2 px-3 flex items-center justify-center gap-1.5">
+                        <img src="assets/images/icons/book_open.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
+                        <span>Select Multiple Files</span>
+                    </button>
+                    <button type="button" id="btnAddFolder" class="hand-btn hand-btn-sm bg-[#faedcd] hover:bg-[#f5e3b5] text-xs font-bold py-2 px-3 flex items-center justify-center gap-1.5">
+                        <img src="assets/images/icons/folder.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
+                        <span>Select Folder</span>
+                    </button>
                 </div>
 
                 <div id="fileBanner" class="p-3 bg-[#faedcd] border-2 border-[#2c221e] rounded-lg mb-4 flex items-center justify-between hidden">
@@ -696,7 +692,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=5.1"></script>
+    <script src="assets/js/app.js?v=5.2"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

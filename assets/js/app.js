@@ -731,6 +731,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         // Bulk & Folder Import Listeners
+        const btnAddMultipleFiles = document.getElementById('btnAddMultipleFiles');
+        const btnAddFolder = document.getElementById('btnAddFolder');
+        if (btnAddMultipleFiles && bulkFilesInput) {
+            btnAddMultipleFiles.addEventListener('click', () => {
+                uploadModal.classList.remove('active');
+                resetBulkImportModal();
+                if (bulkImportModal) bulkImportModal.classList.add('active');
+                bulkFilesInput.click();
+            });
+        }
+        if (btnAddFolder && bulkFolderInput) {
+            btnAddFolder.addEventListener('click', () => {
+                uploadModal.classList.remove('active');
+                resetBulkImportModal();
+                if (bulkImportModal) bulkImportModal.classList.add('active');
+                bulkFolderInput.click();
+            });
+        }
+
         if (btnOpenBulkImport) {
             btnOpenBulkImport.addEventListener('click', () => {
                 setMobileSidebarOpen(false);
