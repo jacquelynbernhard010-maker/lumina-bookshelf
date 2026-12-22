@@ -15,6 +15,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (e) {}
 
     const params = new URLSearchParams(window.location.search);
+    const isWidgetMode = params.get('widget') === '1' || Boolean(window.luminaWidget);
+    const shelfHomeUrl = isWidgetMode ? 'index.html?widget=1' : 'index.html';
+    document.querySelectorAll('a[href="index.html"]').forEach(a => { a.href = shelfHomeUrl; });
     const bookId = params.get('id');
 
     if (!bookId) {
