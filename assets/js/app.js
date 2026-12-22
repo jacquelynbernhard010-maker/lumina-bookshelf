@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent || '')
     );
     const isMobileViewport = () => (window.innerWidth || 1024) < 640 && isPhoneDevice();
+    const isPhonePortrait = () => isMobileViewport() && (window.innerHeight >= window.innerWidth);
     const getPlantsStorageKey = () => isMobileViewport() ? 'cozy_shelf_plants_mobile' : 'cozy_shelf_plants';
     const getWeightedStorageKey = () => isMobileViewport() ? 'cozy_weighted_decor_mobile' : 'cozy_weighted_decor';
     let lastLayoutIsMobile = isMobileViewport();
@@ -2111,12 +2112,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const weightedByShelf = new Map();
         let maxWeightedShelfIdx = -1;
-        (state.weightedDecor || []).forEach((wd) => {
-            const targetIdx = Math.max(0, Number(wd.shelfIdx) || 0);
-            if (!weightedByShelf.has(targetIdx)) weightedByShelf.set(targetIdx, []);
-            weightedByShelf.get(targetIdx).push(wd);
-            if (targetIdx > maxWeightedShelfIdx) maxWeightedShelfIdx = targetIdx;
-        });
+        if (!isPhonePortrait()) {
+            (state.weightedDecor || []).forEach((wd) => {
+                const targetIdx = Math.max(0, Number(wd.shelfIdx) || 0);
+                if (!weightedByShelf.has(targetIdx)) weightedByShelf.set(targetIdx, []);
+                weightedByShelf.get(targetIdx).push(wd);
+                if (targetIdx > maxWeightedShelfIdx) maxWeightedShelfIdx = targetIdx;
+            });
+        }
 
         const shelves = [];
         let gPtr = 0;
@@ -2265,9 +2268,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
         stage.appendChild(topHeader);
-        startTopCatPose(currentCat);
-        // Preload all sleeping top-cat sprite sheets so clicking switches instantaneously
-        CAT_POSES.forEach((p) => { getCatSheetImage(p.sheet, () => {}); });
+        if (isPhonePortrait()) {
+            if (cozyCat) cozyCat.style.display = 'none';
+        } else {
+            startTopCatPose(currentCat);
+            // Preload all sleeping top-cat sprite sheets so clicking switches instantaneously
+            CAT_POSES.forEach((p) => { getCatSheetImage(p.sheet, () => {}); });
+        }
 
         // Outer Wooden Bookcase Frame with selected wood stain
         const bookcase = document.createElement('div');
@@ -2725,6 +2732,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function updatePlantButtonUI() {
+        if (btnPlant) {
+            btnPlant.classList.toggle('hidden', isPhonePortrait());
+        }
+        const trayDrawer = document.getElementById('plantTrayDrawer');
+        if (trayDrawer && isPhonePortrait()) {
+            trayDrawer.classList.add('hidden');
+        }
         if (!plantLabel) return;
         const count = state.placedPlants.length + (state.weightedDecor ? state.weightedDecor.length : 0);
         plantLabel.innerText = count > 0 ? `Cozy Decor (${count})` : 'Cozy Decor';
@@ -3706,6 +3720,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderPlacedPlants(bookcaseEl) {
         if (!bookcaseEl) return;
         bookcaseEl.querySelectorAll('.placed-plant, .shelf-plant-spot-marker').forEach(el => el.remove());
+        if (isPhonePortrait()) return;
 
         // When the Cozy Greenhouse drawer is open, display interactive "+ Plant Spot" guide markers on unoccupied spots
         const trayDrawer = document.getElementById('plantTrayDrawer');
