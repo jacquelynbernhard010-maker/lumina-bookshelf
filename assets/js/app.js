@@ -901,8 +901,29 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
                 btn.className = 'btn-spine-style hand-btn hand-btn-sm hand-btn-terracotta text-white';
 
+                // When stacking a book (or placing on a stack) from Shelf 2+, keep it on the shelf it's currently on!
+                let targetShelfIdx = state.selectedBook.preferred_shelf_idx;
+                if ((newStyle === 'stacked' || newStyle === 'top-spine') && typeof targetShelfIdx !== 'number') {
+                    const bookEl = document.querySelector(`.doodle-book[data-book-id="${CSS.escape(String(state.selectedBook.id))}"]`);
+                    const bayEl = bookEl ? bookEl.closest('.bookcase-bay') : null;
+                    const parsedShelf = bayEl ? parseInt(bayEl.dataset.shelfIdx, 10) : NaN;
+                    if (!isNaN(parsedShelf) && parsedShelf > 0) {
+                        targetShelfIdx = parsedShelf;
+                        state.selectedBook.preferred_shelf_idx = targetShelfIdx;
+                    }
+                }
+
                 state.selectedBook.spine_style = newStyle;
-                await window.storageEngine.updateBookSpineStyle(state.selectedBook.id, newStyle);
+                await window.storageEngine.updateBook(state.selectedBook.id, {
+                    spine_style: newStyle,
+                    preferred_shelf_idx: typeof state.selectedBook.preferred_shelf_idx === 'number' ? state.selectedBook.preferred_shelf_idx : null
+                });
+                const shelfSelect = document.getElementById('modalTargetShelfSelect');
+                if (shelfSelect) {
+                    shelfSelect.value = typeof state.selectedBook.preferred_shelf_idx === 'number'
+                        ? String(state.selectedBook.preferred_shelf_idx)
+                        : 'auto';
+                }
                 showToast(`Shelf style: ${newStyle}`, 'success');
                 renderShelves();
             });
@@ -2001,33 +2022,61 @@ document.addEventListener('DOMContentLoaded', async () => {
         const GAP = vm.gap;
         const STACK_WIDTH = vm.stackWidth;
         const maxStack = vm.maxStackToBorder;
-        const stackedBooks = booksList.filter(b => b.spine_style === 'stacked');
-        const explicitTopSpines = booksList.filter(b => b.spine_style === 'top-spine');
-        const otherUprightBooks = booksList.filter(b => b.spine_style !== 'stacked' && b.spine_style !== 'top-spine');
 
-        // Build stack columns:
-        // If there are explicit 'top-spine' books and we have >2 stacked books, reserve 1-2 bottom stacked books per group of up to 3 top-spines first
-        const stackGroups = [];
-        let sIdx = 0;
-        let topSpineQueue = [...explicitTopSpines];
-
-        while (sIdx < stackedBooks.length) {
-            // If user explicitly marked books as 'top-spine', make sure this stack has 1-2 bottom books so those spines can stand on top of it
-            if (topSpineQueue.length > 0) {
-                const baseCount = Math.min(2, stackedBooks.length - sIdx);
-                const bottomBooks = stackedBooks.slice(sIdx, sIdx + baseCount);
-                sIdx += baseCount;
-                const topSpines = topSpineQueue.splice(0, 3);
-                stackGroups.push({ bottomBooks, topSpines });
-            } else {
-                const slice = stackedBooks.slice(sIdx, sIdx + maxStack);
-                sIdx += slice.length;
-                stackGroups.push({ bottomBooks: slice, topSpines: [] });
+        // Track stacks that already have decor placed on top of them — no books can stack or stand on top of them!
+        const decorBlockedStacks = new Set();
+        (state.placedPlants || []).forEach(p => {
+            if (p.anchorType === 'stack' && typeof p.anchorShelfIdx === 'number' && typeof p.anchorStackIdx === 'number') {
+                decorBlockedStacks.add(`${p.anchorShelfIdx}-${p.anchorStackIdx}`);
             }
-        }
+        });
 
-        // Remaining books stay in the upright pool unless explicitly set to 'top-spine' (On Stack)
-        const uprightPool = [...topSpineQueue, ...otherUprightBooks];
+        const buildStackGroupsForBucket = (bucketStacked, bucketTopSpines, shelfIdxForDecorCheck) => {
+            const groups = [];
+            let sIdx = 0;
+            const topQueue = [...bucketTopSpines];
+            let localStackIdx = 0;
+            while (sIdx < bucketStacked.length) {
+                const isDecorBlocked = typeof shelfIdxForDecorCheck === 'number' &&
+                    decorBlockedStacks.has(`${shelfIdxForDecorCheck}-${localStackIdx}`);
+                if (!isDecorBlocked && topQueue.length > 0) {
+                    const baseCount = Math.min(2, bucketStacked.length - sIdx);
+                    const bottomBooks = bucketStacked.slice(sIdx, sIdx + baseCount);
+                    sIdx += baseCount;
+                    const topSpines = topQueue.splice(0, 3);
+                    groups.push({ bottomBooks, topSpines });
+                } else {
+                    const sliceCount = isDecorBlocked ? 1 : maxStack;
+                    const slice = bucketStacked.slice(sIdx, sIdx + sliceCount);
+                    sIdx += slice.length;
+                    groups.push({ bottomBooks: slice, topSpines: [] });
+                }
+                localStackIdx++;
+            }
+            return { groups, leftoverTopSpines: topQueue };
+        };
+
+        // Partition books into pinned shelves (preferred_shelf_idx = 0,1,2...) vs 'auto' pool
+        const pinnedBooksByShelf = new Map();
+        let maxPinnedShelfIdx = -1;
+        const autoBooks = [];
+        booksList.forEach(b => {
+            if (typeof b.preferred_shelf_idx === 'number' && !isNaN(b.preferred_shelf_idx) && b.preferred_shelf_idx >= 0) {
+                const idx = Math.floor(b.preferred_shelf_idx);
+                if (!pinnedBooksByShelf.has(idx)) pinnedBooksByShelf.set(idx, []);
+                pinnedBooksByShelf.get(idx).push(b);
+                if (idx > maxPinnedShelfIdx) maxPinnedShelfIdx = idx;
+            } else {
+                autoBooks.push(b);
+            }
+        });
+
+        const autoStacked = autoBooks.filter(b => b.spine_style === 'stacked');
+        const autoTopSpines = autoBooks.filter(b => b.spine_style === 'top-spine');
+        const autoOtherUpright = autoBooks.filter(b => b.spine_style !== 'stacked' && b.spine_style !== 'top-spine');
+        const autoBuilt = buildStackGroupsForBucket(autoStacked, autoTopSpines, null);
+        const autoStackGroups = autoBuilt.groups;
+        const uprightPool = [...autoBuilt.leftoverTopSpines, ...autoOtherUpright];
 
         const weightedByShelf = new Map();
         let maxWeightedShelfIdx = -1;
@@ -2044,7 +2093,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         let gPtr = 0;
         let uPtr = 0;
 
-        while (gPtr < stackGroups.length || uPtr < uprightPool.length || shelves.length <= maxWeightedShelfIdx) {
+        while (gPtr < autoStackGroups.length || uPtr < uprightPool.length || shelves.length <= maxWeightedShelfIdx || shelves.length <= maxPinnedShelfIdx) {
             const sIndex = shelves.length;
             const shelfWeighted = weightedByShelf.get(sIndex) || [];
             const shelf = { stacks: [], upright: [], weighted: shelfWeighted, usedWidth: 0 };
@@ -2056,11 +2105,38 @@ document.addEventListener('DOMContentLoaded', async () => {
                 shelf.usedWidth += gapNeeded + w;
             });
 
-            // 1. Place as many stack columns on this shelf as fit up to the right border
-            while (gPtr < stackGroups.length) {
+            // 0. Place books explicitly pinned to this shelf (e.g. stacked on Shelf 2 stays on Shelf 2!)
+            const pinnedForThisShelf = pinnedBooksByShelf.get(sIndex) || [];
+            if (pinnedForThisShelf.length > 0) {
+                const pStacked = pinnedForThisShelf.filter(b => b.spine_style === 'stacked');
+                const pTopSpines = pinnedForThisShelf.filter(b => b.spine_style === 'top-spine');
+                const pOther = pinnedForThisShelf.filter(b => b.spine_style !== 'stacked' && b.spine_style !== 'top-spine');
+                const pBuilt = buildStackGroupsForBucket(pStacked, pTopSpines, sIndex);
+                pBuilt.groups.forEach(grp => {
+                    const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0 || shelf.weighted.length > 0) ? GAP : 0;
+                    shelf.stacks.push(grp);
+                    shelf.usedWidth += gapNeeded + STACK_WIDTH;
+                });
+                [...pBuilt.leftoverTopSpines, ...pOther].forEach(ub => {
+                    const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0 || shelf.weighted.length > 0) ? GAP : 0;
+                    const w = getUprightBookWidth(ub, null);
+                    shelf.upright.push(ub);
+                    shelf.usedWidth += gapNeeded + w;
+                });
+            }
+
+            // 1. Place as many auto stack columns on this shelf as fit up to the right border
+            while (gPtr < autoStackGroups.length) {
+                const nextStackIdx = shelf.stacks.length;
+                const candidateGroup = autoStackGroups[gPtr];
+                // If this stack slot has decor on top of it, don't stand top-spines on it
+                if (decorBlockedStacks.has(`${sIndex}-${nextStackIdx}`) && candidateGroup.topSpines && candidateGroup.topSpines.length > 0) {
+                    candidateGroup.topSpines.forEach(ts => uprightPool.unshift(ts));
+                    candidateGroup.topSpines = [];
+                }
                 const gapNeeded = (shelf.stacks.length > 0 || shelf.upright.length > 0 || shelf.weighted.length > 0) ? GAP : 0;
                 if (shelf.usedWidth + gapNeeded + STACK_WIDTH <= bayInnerWidth || (shelf.stacks.length === 0 && shelf.upright.length === 0 && shelf.weighted.length === 0)) {
-                    shelf.stacks.push(stackGroups[gPtr]);
+                    shelf.stacks.push(candidateGroup);
                     shelf.usedWidth += gapNeeded + STACK_WIDTH;
                     gPtr++;
                 } else {
@@ -4751,6 +4827,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                 b.className = 'btn-spine-style hand-btn hand-btn-sm bg-white';
             }
         });
+
+        // Target Shelf selector inside Book Detail Card
+        const shelfSelect = document.getElementById('modalTargetShelfSelect');
+        if (shelfSelect) {
+            shelfSelect.value = typeof book.preferred_shelf_idx === 'number' ? String(book.preferred_shelf_idx) : 'auto';
+            if (!shelfSelect.dataset.bound) {
+                shelfSelect.dataset.bound = '1';
+                shelfSelect.addEventListener('change', async () => {
+                    if (!state.selectedBook) return;
+                    const val = shelfSelect.value === 'auto' ? null : parseInt(shelfSelect.value, 10);
+                    state.selectedBook.preferred_shelf_idx = val;
+                    await window.storageEngine.updateBook(state.selectedBook.id, { preferred_shelf_idx: val });
+                    if (window.SoundFx) window.SoundFx.play('pop');
+                    showToast(val === null ? 'Shelf placement set to Auto' : `Pinned to Shelf ${val + 1}`, 'success');
+                    renderShelves();
+                });
+            }
+        }
 
         renderSpineColorSwatches(book, theme);
 

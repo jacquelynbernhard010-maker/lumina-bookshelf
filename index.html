@@ -411,7 +411,16 @@
 
                     <!-- SHELF ARRANGEMENT STYLES -->
                 <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5]">
-                    <label class="block text-xs font-bold text-[#5a483d] mb-2">Shelf Arrangement (updates live on shelf):</label>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label class="block text-xs font-bold text-[#5a483d]">Shelf Arrangement (updates live on shelf):</label>
+                        <select id="modalTargetShelfSelect" class="px-2 py-0.5 text-[11px] font-bold rounded border-2 border-[#2c221e] bg-[#fffdf7] text-[#2c221e]" title="Pin book to a specific shelf">
+                            <option value="auto">Shelf: Auto</option>
+                            <option value="0">Shelf 1</option>
+                            <option value="1">Shelf 2</option>
+                            <option value="2">Shelf 3</option>
+                            <option value="3">Shelf 4</option>
+                        </select>
+                    </div>
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="spine">Spine</button>
                         <button type="button" class="btn-spine-style hand-btn hand-btn-sm" data-style="front">Front</button>
@@ -665,7 +674,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=6.1"></script>
+    <script src="assets/js/app.js?v=6.2"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
