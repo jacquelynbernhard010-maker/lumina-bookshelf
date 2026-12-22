@@ -15,11 +15,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const STAGE_WIDTH = 980;
     // Use the dedicated mobile shelf on real phones (<640px with touch OR mobile UA),
     // while narrow desktop/PWA windows keep scaling the 980px bookcase & decor proportionally from top-left!
-    const isWidgetMode = new URLSearchParams(window.location.search).get('widget') === '1' || Boolean(window.luminaWidget);
-    if (isWidgetMode) {
-        document.body.classList.add('is-widget-mode');
-    }
-
     const isPhoneDevice = () => (
         Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
         /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent || '')
@@ -454,7 +449,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         catPose: localStorage.getItem('cozy_cat_pose') || 'marmi-sleep',
         placedPlants: loadInitialPlants(),
         weightedDecor: loadWeightedDecor(),
-        decorLocked: isWidgetMode || localStorage.getItem('cozy_decor_locked') === '1',
+        decorLocked: localStorage.getItem('cozy_decor_locked') === '1',
         activeDecorCategory: 'all'
     };
 
@@ -1152,53 +1147,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             btnCreditsOk.addEventListener('click', closeCredits);
         }
 
-        // Export Shelf (.zip) for syncing browser books & decor -> Windows Desktop Widget
-        const btnExportShelf = document.getElementById('btnExportShelf');
-        if (btnExportShelf) {
-            btnExportShelf.addEventListener('click', async () => {
-                if (!window.storageEngine) return;
-                btnExportShelf.disabled = true;
-                try {
-                    const blob = await window.storageEngine.exportLibraryBackup();
-                    const dateStr = new Date().toISOString().slice(0, 10);
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `lumina-shelf-${dateStr}.zip`;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 3000);
-                    if (window.SoundFx) window.SoundFx.play('confirm');
-                    showToast('Exported shelf (.zip) — click "Import Shelf" in your Windows Widget!', 'success');
-                } catch (err) {
-                    showToast('Export failed: ' + err.message, 'error');
-                } finally {
-                    btnExportShelf.disabled = false;
+        if (creditsModal) {
+            creditsModal.addEventListener('click', (e) => {
+                if (e.target === creditsModal) {
+                    closeCredits();
                 }
             });
         }
-
-        // Windows Widget Import Shelf (.zip) handler called from the top widget bar
-        window.__luminaImportShelfZip = () => {
-            if (!window.storageEngine) return;
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = '.zip,application/zip';
-            input.addEventListener('change', async (e) => {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                try {
-                    const { restoredCount } = await window.storageEngine.importLibraryBackup(file);
-                    if (window.SoundFx) window.SoundFx.play('confirm');
-                    showToast(`Imported ${restoredCount} book(s) & shelf decor! Refreshing...`, 'success');
-                    setTimeout(() => window.location.reload(), 800);
-                } catch (err) {
-                    showToast('Import failed: ' + err.message, 'error');
-                }
-            });
-            input.click();
-        };
     }
 
     async function handleFileSelected(file) {
@@ -4530,13 +4485,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        item.addEventListener('click', () => {
-            if (isWidgetMode) {
-                window.location.href = `reader.html?id=${encodeURIComponent(book.id)}&widget=1`;
-            } else {
-                openBookModal(book, palette);
-            }
-        });
+        item.addEventListener('click', () => openBookModal(book, palette));
         return item;
     }
 
@@ -4608,13 +4557,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                 `;
             }
-            layer.addEventListener('click', () => {
-                if (isWidgetMode) {
-                    window.location.href = `reader.html?id=${encodeURIComponent(b.id)}&widget=1`;
-                } else {
-                    openBookModal(b, palette);
-                }
-            });
+            layer.addEventListener('click', () => openBookModal(b, palette));
             wrap.appendChild(layer);
         });
 

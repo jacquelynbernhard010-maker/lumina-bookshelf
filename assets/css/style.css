@@ -1773,35 +1773,6 @@ body.decor-locked .placed-plant.is-active {
   filter: none !important;
 }
 
-/* Windows Desktop Widget Mode: pure wooden shelf only, zero decor editing */
-body.is-widget-mode {
-  padding: 6px 8px 12px !important;
-}
-
-body.is-widget-mode #mainNavPanel,
-body.is-widget-mode .mobile-top-bar,
-body.is-widget-mode #mobileSidebarBackdrop,
-body.is-widget-mode #continueReadingBar,
-body.is-widget-mode #plantTrayDrawer,
-body.is-widget-mode .empty-shelf-slot,
-body.is-widget-mode footer {
-  display: none !important;
-}
-
-body.is-widget-mode .placed-plant {
-  pointer-events: none !important;
-  cursor: default !important;
-}
-
-body.is-widget-mode .shelf-weighted-decor {
-  cursor: default !important;
-}
-
-body.is-widget-mode .placed-plant .plant-action-bar,
-body.is-widget-mode .shelf-weighted-decor .plant-action-bar {
-  display: none !important;
-}
-
 .plant-growth-badge {
   font-size: 10px;
   font-weight: 800;
