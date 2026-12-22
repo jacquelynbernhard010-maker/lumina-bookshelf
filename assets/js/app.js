@@ -664,8 +664,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        // Wire Reading Lists Modal Controls
+        // Wire Reading Lists Modal Controls + Header "See all" Continue Reading link
         initReadingListsModal();
+        const btnOpenContinueList = document.getElementById('btnOpenContinueList');
+        if (btnOpenContinueList) {
+            btnOpenContinueList.addEventListener('click', () => {
+                setMobileSidebarOpen(false);
+                openReadingListsModal('continue');
+            });
+        }
 
         // Wood Finish Switcher
         updateWoodThemeButtonUI();
@@ -1801,6 +1808,36 @@ document.addEventListener('DOMContentLoaded', async () => {
         focusSearchMatch(0);
     }
 
+    function renderHeaderContinueStrip() {
+        const strip = document.getElementById('headerContinueStrip');
+        const chipsEl = document.getElementById('headerContinueChips');
+        if (!strip || !chipsEl) return;
+
+        const inProgress = (state.books || [])
+            .filter(b => ((b.reading_progress || 0) > 0 && (b.reading_progress || 0) < 100) || b.last_opened_at)
+            .sort((a, b) => new Date(b.last_opened_at || 0) - new Date(a.last_opened_at || 0))
+            .slice(0, 3);
+
+        if (inProgress.length === 0) {
+            strip.classList.add('hidden');
+            return;
+        }
+
+        chipsEl.innerHTML = '';
+        inProgress.forEach(b => {
+            const pct = Math.max(0, Math.min(100, Math.round(b.reading_progress || 0)));
+            const chip = document.createElement('a');
+            chip.href = `reader.html?id=${encodeURIComponent(b.id)}`;
+            chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-[#2c221e] bg-[#fdfaf3] hover:bg-[#faedcd] text-xs font-bold text-[#2c221e] shadow-[2px_2px_0px_#2c221e] transition-colors max-w-[210px] no-underline';
+            chip.innerHTML = `
+                <span class="truncate">${escapeHtml(cleanTitle(b.title))}</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-[#e2f0cb] border border-[#2c221e] text-[#2d4222] flex-shrink-0">${pct}%</span>
+            `;
+            chipsEl.appendChild(chip);
+        });
+        strip.classList.remove('hidden');
+    }
+
     async function fetchBooks() {
         // Always keep the full library on the main wooden bookcase so decor & books never vanish
         const allBooks = await window.storageEngine.getBooks('all');
@@ -1813,10 +1850,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             emptyState.classList.remove('hidden');
             const cr = document.getElementById('continueReadingBar');
             if (cr) cr.classList.add('hidden');
+            const hs = document.getElementById('headerContinueStrip');
+            if (hs) hs.classList.add('hidden');
             return;
         }
         emptyState.classList.add('hidden');
 
+        renderHeaderContinueStrip();
         renderContinueReadingBanner();
         renderShelves();
         if (state.searchQuery) {
