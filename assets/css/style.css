@@ -891,33 +891,9 @@ body {
   display: block;
 }
 
-/* Ribbon bookmark dangling down (reflects reading progress) */
+/* Ribbon bookmark dangling down (removed for cleaner shelf UI) */
 .dangle-ribbon {
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 11px;
-  background: var(--terracotta);
-  border: 1.5px solid var(--ink);
-  border-top: none;
-  border-radius: 0 0 3px 3px;
-  z-index: 5;
-  transition: height 0.2s ease, background-color 0.2s ease;
-}
-
-.dangle-ribbon.in-progress {
-  height: 16px;
-  bottom: -14px;
-}
-
-.dangle-ribbon.is-completed {
-  width: 8px;
-  height: 18px;
-  bottom: -16px;
-  background: linear-gradient(180deg, #f9d46b 0%, #e5a93b 100%) !important;
-  box-shadow: 0 1px 0 var(--ink);
+  display: none !important;
 }
 
 /* Cozy Bookend / Shelf Trinket */
