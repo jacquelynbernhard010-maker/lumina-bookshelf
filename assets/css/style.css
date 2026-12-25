@@ -1788,6 +1788,37 @@ body.cozy-decor-open #btnMobilePullTab {
   pointer-events: none !important;
 }
 
+/* Give Marlowe's cat speech bubble clearance below the sticky top bar */
+body.android-bookshelf-first .bookcase-stage {
+  margin-top: 42px;
+}
+
+/* Never show growing-plant stage text pill that can clip off narrow screens */
+.plant-growth-badge {
+  display: none !important;
+}
+
+/* Mobile: Open Cozy Shelf Decor as a half-height bottom sheet so the shelf stays visible */
+@media (max-width: 767px) {
+  body.cozy-decor-open {
+    padding-bottom: 48vh !important;
+  }
+
+  #plantTrayDrawer {
+    position: fixed !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    margin-bottom: 0 !important;
+    max-height: 46vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0 !important;
+    border-bottom: none !important;
+    box-shadow: 0 -6px 24px rgba(44, 34, 30, 0.25) !important;
+  }
+}
+
 .android-app-bar {
   position: sticky;
   top: 0;

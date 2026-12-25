@@ -2099,10 +2099,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 frontWidth: 112,
                 leaningExtra: 18,
                 wallPadding: 34, // 2*11px bookcase walls + 2*6px bay padding
-                minWidthBase: 44,
-                widthRange: 11,  // 44px to 54px spine width on phones
-                minHeightBase: 178,
-                heightRange: 26, // 178px to 203px spine height on phones (bay is 256px)
+                minWidthBase: 38,
+                widthRange: 9,   // 38px to 46px spine width on phones (fits 6+ books cleanly)
+                minHeightBase: 164,
+                heightRange: 24, // 164px to 187px spine height on phones
                 maxTopSpineBaseH: 222,
                 stackLayerPitch: 29,
                 topSpineMinW: 38,
@@ -2495,8 +2495,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const remainingSpace = bayInnerWidth - shelfData.usedWidth;
 
-            // Cozy Illustrated Bookend holding up the row of books when there is open room left on the shelf (hidden if weighted decor sits at the end as the stopper)
-            if ((shelfData.stacks.length > 0 || shelfData.upright.length > 0) && !lastItemWasWeighted && remainingSpace >= 52) {
+            // Cozy Illustrated Bookend holding up the row of books on tablet/desktop (omitted on narrow mobile so books have max room)
+            if (vm.mode !== 'mobile' && (shelfData.stacks.length > 0 || shelfData.upright.length > 0) && !lastItemWasWeighted && remainingSpace >= 52) {
                 const skin = AUTO_BOOKENDS[sIdx % AUTO_BOOKENDS.length];
                 const bookend = document.createElement('div');
                 bookend.className = 'shelf-bookend is-illustrated';
@@ -3731,12 +3731,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const draw = () => {
                 const st = computeStage();
-                const days = Math.floor(getElapsedDays());
-                wrap.title = `${plantData.name} — Stage ${st + 1}/${totalFrames} (Day ${days}) • Grows in real-world days (double-click to preview)`;
+                wrap.title = plantData.name;
                 if (badgeEl) {
-                    badgeEl.textContent = st >= totalFrames - 1
-                        ? `Stage ${totalFrames}/${totalFrames} • Fully grown`
-                        : `Stage ${st + 1}/${totalFrames} • Day ${days} (grows daily)`;
+                    badgeEl.remove();
                 }
                 canvas.style.marginBottom = (isLegacySheet && st >= 3) ? '-10px' : '0px';
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
