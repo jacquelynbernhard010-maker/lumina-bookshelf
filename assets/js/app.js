@@ -3529,13 +3529,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                         spotLabel = bestSpot.label;
                     }
 
-                    const totalMobileDecor = (state.placedPlants ? state.placedPlants.length : 0) + (state.weightedDecor ? state.weightedDecor.length : 0);
-                    if (isMobileViewport() && totalMobileDecor >= 3) {
-                        if (window.SoundFx) window.SoundFx.play('bonk');
-                        showToast('Mobile shelf supports up to 3 decors — remove one to add another!', 'info');
-                        return;
-                    }
-
                     state.placedPlants.push(buildPlacedDecorRecord(targetX, targetY));
                     savePlacedPlants();
                     renderPlacedPlants(bookcaseEl);
@@ -3627,27 +3620,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                                     const inHorizontal = upEv.clientX >= bcRect.left - 30 && upEv.clientX <= bcRect.right + 30;
                                     const inVertical = upEv.clientY >= bcRect.top - 110 && upEv.clientY <= bcRect.bottom + 30;
                                     if (inHorizontal && inVertical) {
-                                        const totalMobileDecor = (state.placedPlants ? state.placedPlants.length : 0) + (state.weightedDecor ? state.weightedDecor.length : 0);
-                                        if (isMobileViewport() && totalMobileDecor >= 3) {
-                                            if (window.SoundFx) window.SoundFx.play('bonk');
-                                            showToast('Mobile shelf supports up to 3 decors — remove one to add another!', 'info');
-                                        } else {
-                                            const isHanging = isHangingDecorItem(decorItem);
-                                            const ratio = decorItem.aspectRatio || (isHanging ? 0.58 : 1);
-                                            const dispW = defaultSize * ratio;
-                                            const rawX = upEv.clientX - bcRect.left - ((dispW / 2) * scale);
-                                            const maxXPct = isMobileViewport() ? 82 : 92;
-                                            const xPercent = Math.max(0, Math.min(maxXPct, (rawX / bcRect.width) * 100));
-                                            const rawYPx = isHanging
-                                                ? Math.round((upEv.clientY - bcRect.top - (12 * scale)) / scale)
-                                                : Math.round((upEv.clientY - bcRect.top - (defaultSize * 0.5 * scale)) / scale);
+                                        const isHanging = isHangingDecorItem(decorItem);
+                                        const ratio = decorItem.aspectRatio || (isHanging ? 0.58 : 1);
+                                        const dispW = defaultSize * ratio;
+                                        const rawX = upEv.clientX - bcRect.left - ((dispW / 2) * scale);
+                                        const maxXPct = isMobileViewport() ? 82 : 92;
+                                        const xPercent = Math.max(0, Math.min(maxXPct, (rawX / bcRect.width) * 100));
+                                        const rawYPx = isHanging
+                                            ? Math.round((upEv.clientY - bcRect.top - (12 * scale)) / scale)
+                                            : Math.round((upEv.clientY - bcRect.top - (defaultSize * 0.5 * scale)) / scale);
 
-                                            state.placedPlants.push(buildPlacedDecorRecord(xPercent, rawYPx, defaultSize));
-                                            savePlacedPlants();
-                                            renderPlacedPlants(bookcaseEl);
-                                            const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
-                                            if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
-                                        }
+                                        state.placedPlants.push(buildPlacedDecorRecord(xPercent, rawYPx, defaultSize));
+                                        savePlacedPlants();
+                                        renderPlacedPlants(bookcaseEl);
+                                        const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
+                                        if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
                                     }
                                 }
                                 setTimeout(() => { mouseJustDragged = false; }, 100);
