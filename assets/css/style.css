@@ -1023,6 +1023,19 @@ body {
   width: 0;
 }
 
+/* Keep the top-shelf cat speech bubble inside the left viewport edge */
+.cozy-cat-container .hover-tooltip {
+  left: 0;
+  transform: translate(0, 0);
+  max-width: min(230px, calc(100vw - 48px));
+  text-align: left;
+}
+
+.cozy-cat-container .hover-tooltip::after {
+  left: 38px;
+  transform: none;
+}
+
 .bookcase-bay .hover-tooltip {
   display: none !important;
 }
