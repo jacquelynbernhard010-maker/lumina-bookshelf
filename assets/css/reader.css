@@ -621,7 +621,14 @@ body.is-fullscreen .page-corner-ribbon {
   visibility: hidden !important;
 }
 
-/* Android Reader Tap-to-Show Top Bar & Bottom Scrubber */
+/* Android Reader Tap-to-Show Top Bar & Bottom Scrubber (Phones < 640px; Tablets >= 640px use Webapp UI) */
+@media (min-width: 640px) {
+  .android-reader-topbar,
+  .android-reader-scrubber {
+    display: none !important;
+  }
+}
+
 .android-reader-topbar {
   position: fixed;
   top: 0;

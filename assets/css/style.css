@@ -1763,23 +1763,34 @@ body.decor-locked .placed-plant.is-active {
 }
 
 /* ========================================================
-   ANDROID BOOKSHELF-FIRST UI (Slim Top Bar, Drawer & FAB)
+   ANDROID BOOKSHELF-FIRST UI (Phones < 640px only; Tablets >= 640px use exact Webapp UI)
    ======================================================== */
-body.android-bookshelf-first #mainNavPanel,
-body.android-bookshelf-first .mobile-top-bar,
-body.android-bookshelf-first #mobileSidebarBackdrop,
-body.android-bookshelf-first #continueReadingBar {
-  display: none !important;
+@media (min-width: 640px) {
+  #androidAppBar,
+  #androidDrawer,
+  #androidDrawerBackdrop,
+  #androidSearchStrip {
+    display: none !important;
+  }
+}
+
+@media (max-width: 639px) {
+  body.android-bookshelf-first #mainNavPanel,
+  body.android-bookshelf-first .mobile-top-bar,
+  body.android-bookshelf-first #mobileSidebarBackdrop,
+  body.android-bookshelf-first #continueReadingBar {
+    display: none !important;
+  }
+
+  /* Give Marlowe's cat speech bubble clearance below the sticky top bar */
+  body.android-bookshelf-first .bookcase-stage {
+    margin-top: 42px;
+  }
 }
 
 body.cozy-decor-open #btnMobilePullTab {
   opacity: 0 !important;
   pointer-events: none !important;
-}
-
-/* Give Marlowe's cat speech bubble clearance below the sticky top bar */
-body.android-bookshelf-first .bookcase-stage {
-  margin-top: 42px;
 }
 
 /* Never show growing-plant stage text pill that can clip off narrow screens */
