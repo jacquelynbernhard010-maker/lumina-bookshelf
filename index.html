@@ -551,20 +551,29 @@
             </div>
 
             <!-- Drawer Bottom Actions -->
-            <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5] space-y-2.5">
+            <div class="pt-3 border-t-2 border-dashed border-[#e0d6c5] space-y-2">
+                <div id="modalShellBadge" class="hidden text-[11px] font-bold text-[#6b584d] bg-[#faedcd] border border-[#2c221e] rounded-lg px-2.5 py-1.5 text-center">
+                    Shell Book · File offloaded to save space
+                </div>
+                <input type="file" id="reattachFileInput" accept=".epub,.pdf,.mobi,.azw,.azw3,application/pdf,application/epub+zip,application/x-mobipocket-ebook" class="hidden">
                 <div class="flex items-center gap-2">
                     <button id="btnPutBack" class="hand-btn hand-btn-sm bg-[#faedcd] flex-1 justify-center">
                         Put Back
                     </button>
                     <button id="btnOpenReader" class="hand-btn hand-btn-sm hand-btn-terracotta text-white flex-[2] flex items-center justify-center gap-1.5">
-                        <span>Open &amp; Read</span>
+                        <span id="openReaderBtnText">Open &amp; Read</span>
                         <img src="assets/images/ui/arrow_wood_right.png" alt="" class="w-3.5 h-2 pixel-art-img">
                     </button>
                 </div>
-                <button id="btnDeleteBook" class="w-full text-xs font-bold text-[#a84242] hover:underline flex items-center justify-center gap-1 py-1">
-                    <img src="assets/images/icons/trash.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
-                    <span>Remove from shelf</span>
-                </button>
+                <div class="flex items-center justify-center gap-4 pt-0.5">
+                    <button id="btnOffloadBook" class="text-xs font-bold text-[#6b584d] hover:text-[#2c221e] hover:underline py-1" title="Delete the heavy book file to save space while keeping this book on your shelf">
+                        Offload file (keep on shelf)
+                    </button>
+                    <button id="btnDeleteBook" class="text-xs font-bold text-[#a84242] hover:underline flex items-center justify-center gap-1 py-1">
+                        <img src="assets/images/icons/trash.png" alt="" class="w-3.5 h-3.5 pixel-art-img">
+                        <span>Remove from shelf</span>
+                    </button>
+                </div>
             </div>
         </aside>
     </div>
@@ -580,13 +589,18 @@
             <p class="text-sm text-[#7d695c] mb-3">Drop an .epub, .pdf, or .mobi file (covers &amp; titles auto-extracted!)</p>
 
             <form id="uploadForm">
-                <input type="file" id="bookFileInput" accept=".epub,.pdf,.mobi,.azw,.azw3,application/pdf,application/epub+zip,application/x-mobipocket-ebook" required hidden>
+                <input type="file" id="bookFileInput" accept=".epub,.pdf,.mobi,.azw,.azw3,application/pdf,application/epub+zip,application/x-mobipocket-ebook" hidden>
                 
                 <div id="dropZone" class="border-2 border-dashed border-[#2c221e] rounded-xl p-5 text-center bg-[#fdfaf3] mb-3 cursor-pointer hover:bg-[#f8f2e2] transition-colors">
                     <img src="assets/images/icons/book_stack.png" alt="" class="w-10 h-8 pixel-art-img mx-auto mb-2 select-none">
                     <p class="font-bold text-base">Drop a book file here</p>
                     <p class="text-xs text-[#8c786c]">or click to pick a single .epub, .pdf, or .mobi</p>
                 </div>
+
+                <label class="flex items-center gap-2 px-3 py-2 mb-3 rounded-lg bg-[#faedcd]/60 border border-[#d8cbbe] cursor-pointer text-xs font-bold text-[#2c221e] select-none">
+                    <input type="checkbox" id="shellBookCheckbox" class="w-4 h-4 accent-[#e07a5f]">
+                    <span>Add as Shell Book (no file — keep shelf spot only)</span>
+                </label>
 
                 <!-- Unified Multi-File / Folder Import Row -->
                 <div id="addBooksBatchRow" class="grid grid-cols-2 gap-2 mb-4">

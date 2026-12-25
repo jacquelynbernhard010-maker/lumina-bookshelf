@@ -248,17 +248,19 @@ class StorageEngine {
         return this.getLocalBook(id);
     }
 
-    async saveBook({ file, title, author, description, shelf_id, cover_url, spine_color, spine_style, is_favorite }) {
-        const fileExt = file.name.split('.').pop().toLowerCase();
+    async saveBook({ file, title, author, description, shelf_id, cover_url, spine_color, spine_style, is_favorite, is_shell }) {
+        const hasFile = Boolean(file && file.name);
+        const fileExt = hasFile ? file.name.split('.').pop().toLowerCase() : 'shell';
 
         const localRecord = {
-            title: title || file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " "),
+            title: title || (hasFile ? file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ") : 'Untitled Book'),
             author: author || 'Unknown Author',
             description: description || '',
-            file_blob: file,
-            file_name: file.name,
-            file_size: file.size,
+            file_blob: hasFile ? file : null,
+            file_name: hasFile ? file.name : '',
+            file_size: hasFile ? (file.size || 0) : 0,
             file_type: fileExt,
+            is_shell: Boolean(is_shell || !hasFile),
             cover_url: cover_url || '',
             shelf_id: 1,
             is_favorite: Boolean(is_favorite),
@@ -274,6 +276,11 @@ class StorageEngine {
         const id = await this.saveLocalBook(localRecord);
         localRecord.id = id;
         return localRecord;
+    }
+
+    async offloadBookFile(id) {
+        id = isNaN(id) ? id : parseInt(id, 10);
+        await this.updateLocalBook(id, { file_blob: null, file_size: 0, is_shell: true });
     }
 
     async updateProgress(id, progress, lastCfi = '') {
