@@ -241,35 +241,13 @@
         </button>
     </div>
 
-    <!-- Tap-to-Show Bottom Scrubber & Quick Controls (Android Reader UI) -->
+    <!-- Tap-to-Show Bottom Scrubber (Android Reader UI) -->
     <div id="androidReaderScrubber" class="android-reader-scrubber">
-        <div class="flex items-center gap-2.5 mb-2">
+        <div class="flex items-center gap-2.5">
             <button type="button" id="btnScrubPrev" class="android-scrub-arrow" title="Previous Page">‹</button>
-            <input type="range" id="readerScrubSlider" min="0" max="100" value="0" class="flex-1 accent-[#83552d] cursor-pointer">
+            <input type="range" id="readerScrubSlider" min="0" max="100" value="0" class="flex-1 accent-[#e07a5f] cursor-pointer">
             <span id="readerScrubPct" class="text-xs font-extrabold w-9 text-right">0%</span>
             <button type="button" id="btnScrubNext" class="android-scrub-arrow" title="Next Page">›</button>
-        </div>
-        <div class="grid grid-cols-5 gap-1 pt-1.5 border-t border-dashed border-[var(--border-chrome)]">
-            <button type="button" id="btnScrubMode" class="android-scrub-tool" title="Cycle Page Mode">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-                <span>Mode</span>
-            </button>
-            <button type="button" id="btnScrubTheme" class="android-scrub-tool" title="Cycle Reading Theme">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
-                <span>Theme</span>
-            </button>
-            <button type="button" id="btnScrubFont" class="android-scrub-tool" title="Font &amp; Spacing">
-                <span class="text-sm font-extrabold leading-none">Aa</span>
-                <span>Font</span>
-            </button>
-            <button type="button" id="btnScrubChapters" class="android-scrub-tool" title="Chapters &amp; Marks">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
-                <span>Chapters</span>
-            </button>
-            <button type="button" id="btnScrubMore" class="android-scrub-tool" title="Search &amp; Menu">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-                <span>More</span>
-            </button>
         </div>
     </div>
 
