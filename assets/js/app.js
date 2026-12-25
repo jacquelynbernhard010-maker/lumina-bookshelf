@@ -3541,13 +3541,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     renderPlacedPlants(bookcaseEl);
                     const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
                     if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
-                    if (typeof decorItem.growingRow === 'number') {
-                        showToast(`Planted ${decorItem.name}! It will grow slowly over real-world days.`, 'success');
-                    } else if (isWeightedType) {
-                        showToast(`Placed ${decorItem.name} on edge — click "Shelf" on it anytime to tuck between books!`, 'success');
-                    } else {
-                        showToast(`Placed ${decorItem.name} on ${spotLabel}!`, 'success');
-                    }
                 };
 
                 let touchMoved = false;
@@ -3654,11 +3647,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                                             renderPlacedPlants(bookcaseEl);
                                             const isCat = decorItem.category === 'cats' || (decorItem.name && decorItem.name.toLowerCase().includes('cat'));
                                             if (window.SoundFx) window.SoundFx.play(isCat ? 'meow' : 'pop');
-                                            if (decorItem.weighted) {
-                                                showToast(`Placed ${decorItem.name} on edge — click "Shelf" on it anytime to tuck between books!`, 'success');
-                                            } else {
-                                                showToast(`Placed ${decorItem.name} on the shelf!`, 'success');
-                                            }
                                         }
                                     }
                                 }
