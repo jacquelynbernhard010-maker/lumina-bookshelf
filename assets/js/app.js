@@ -771,23 +771,62 @@ document.addEventListener('DOMContentLoaded', async () => {
         const setAndroidDrawerOpen = (open) => {
             if (androidDrawer) androidDrawer.classList.toggle('open', open);
             if (androidDrawerBackdrop) androidDrawerBackdrop.classList.toggle('open', open);
+            if (open) renderDrawerContinuePills();
+        };
+
+        const renderDrawerContinuePills = () => {
+            const box = document.getElementById('drawerContinuePills');
+            if (!box) return;
+            const recents = (state.books || [])
+                .filter(b => b.progress && (b.progress.percentage > 0 || b.progress.lastRead))
+                .sort((a, b) => (b.progress.lastRead || 0) - (a.progress.lastRead || 0))
+                .slice(0, 3);
+            if (recents.length === 0) {
+                box.innerHTML = '<span class="text-xs text-[#6b584d] italic">No books started yet</span>';
+                return;
+            }
+            box.innerHTML = recents.map(b => {
+                const pct = Math.round(b.progress.percentage || 0);
+                return `<a href="reader.html?id=${encodeURIComponent(b.id)}" class="android-drawer-continue-pill">
+                    <span class="truncate">${escapeHtml(b.title)}</span>
+                    <span class="android-drawer-continue-pct">${pct}%</span>
+                </a>`;
+            }).join('');
         };
 
         const syncAndroidMenuLabels = () => {
-            const woodNames = { oak: 'Honey Oak', walnut: 'Dark Walnut', sage: 'Sage Forest', sakura: 'Sakura Cherry' };
+            const woodNames = { oak: 'Honey Oak', walnut: 'Deep Walnut', sage: 'Sage Forest', sakura: 'Sakura Cherry' };
+            const wName = woodNames[state.woodTheme] || 'Honey Oak';
             const mw = document.getElementById('moreWoodVal');
-            if (mw) mw.textContent = woodNames[state.woodTheme] || 'Honey Oak';
+            const dw = document.getElementById('drawerWoodLabel');
+            if (mw) mw.textContent = wName;
+            if (dw) dw.textContent = 'Wood: ' + wName;
             const soundOn = !window.SoundFx || window.SoundFx.enabled;
             const ms = document.getElementById('moreSoundVal');
             const ds = document.getElementById('drawerSoundLabel');
             if (ms) ms.textContent = soundOn ? 'On' : 'Muted';
-            if (ds) ds.textContent = soundOn ? 'Sound' : 'Muted';
+            if (ds) ds.textContent = soundOn ? 'Sound: On' : 'Sound: Muted';
             const ml = document.getElementById('moreLockVal');
             const dl = document.getElementById('drawerLockLabel');
-            if (ml) ml.textContent = state.decorLocked ? 'Unlock Decor' : 'Lock Decor';
-            if (dl) dl.textContent = state.decorLocked ? 'Locked' : 'Lock';
+            const lockTxt = state.decorLocked ? 'Unlock Decor' : 'Lock Decor';
+            if (ml) ml.textContent = lockTxt;
+            if (dl) dl.textContent = lockTxt;
         };
         syncAndroidMenuLabels();
+
+        const btnCloseAndroidDrawer = document.getElementById('btnCloseAndroidDrawer');
+        if (btnCloseAndroidDrawer) btnCloseAndroidDrawer.addEventListener('click', () => setAndroidDrawerOpen(false));
+        const drawerSeeAllContinue = document.getElementById('drawerSeeAllContinue');
+        if (drawerSeeAllContinue) drawerSeeAllContinue.addEventListener('click', () => { setAndroidDrawerOpen(false); openReadingListsModal('continue'); });
+        const drawerSearchInput = document.getElementById('drawerSearchInput');
+        if (drawerSearchInput) {
+            drawerSearchInput.addEventListener('input', (e) => {
+                const q = e.target.value;
+                if (searchInput) searchInput.value = q;
+                state.searchQuery = q;
+                locateBooksOnShelf(q);
+            });
+        }
 
         if (btnAndroidMenu) btnAndroidMenu.addEventListener('click', () => setAndroidDrawerOpen(true));
         if (androidDrawerBackdrop) androidDrawerBackdrop.addEventListener('click', () => setAndroidDrawerOpen(false));

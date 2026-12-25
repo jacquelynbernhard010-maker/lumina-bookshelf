@@ -76,51 +76,73 @@
     <div id="androidDrawerBackdrop" class="android-drawer-backdrop"></div>
     <aside id="androidDrawer" class="android-drawer">
         <div class="android-drawer-banner">
-            <img src="assets/images/decorations/bella_preview.png" alt="" class="w-12 h-12 pixel-art-img drop-shadow">
-            <div>
-                <h2 class="text-xl font-bold text-[#2c221e] leading-tight">The Cozy Nook</h2>
-                <p class="text-xs text-[#8a412d] font-bold">Your pocket wooden library ~</p>
+            <div class="min-w-0 flex-1">
+                <h2 class="text-2xl font-bold text-[#2c221e] leading-tight">The Cozy Nook</h2>
+                <p class="text-xs text-[#6b584d] font-bold leading-snug mt-0.5">your quiet little corner of hand-picked digital books ~</p>
             </div>
+            <button type="button" id="btnCloseAndroidDrawer" class="w-9 h-9 rounded-full bg-[#faedcd] border-2 border-[#2c221e] shadow-[2px_2px_0px_#2c221e] flex items-center justify-center text-sm font-extrabold text-[#2c221e] shrink-0" title="Close Menu">✕</button>
         </div>
 
-        <div class="android-drawer-list">
-            <button type="button" class="android-drawer-row is-active" data-drawer-act="shelf">
-                <span>My Shelf</span>
-                <span class="text-xs opacity-60">›</span>
+        <div class="p-3.5 space-y-2.5 flex-1 overflow-y-auto overflow-x-hidden">
+            <!-- Primary Actions -->
+            <button type="button" class="android-panel-btn w-full bg-[#e07a5f] text-[#fffdf7] justify-center" data-drawer-act="add">
+                <img src="assets/images/icons/book_open.png" alt="" class="w-4 h-4 pixel-art-img">
+                <span>Add Books</span>
             </button>
-            <button type="button" class="android-drawer-row" data-drawer-act="continue">
-                <span>Continue Reading</span>
-            </button>
-            <button type="button" class="android-drawer-row" data-drawer-act="add">
-                <span>Add Books (EPUB / PDF)</span>
-            </button>
-            <button type="button" class="android-drawer-row" data-drawer-act="favorites">
-                <span>Favorites</span>
-            </button>
-            <button type="button" class="android-drawer-row" data-drawer-act="want">
-                <span>Want to Read</span>
-            </button>
-            <button type="button" class="android-drawer-row" data-drawer-act="custom">
-                <span>My Lists &amp; Playlists</span>
-            </button>
-            <button type="button" class="android-drawer-row" data-drawer-act="decor">
-                <span>Cozy Shelf Decor</span>
-            </button>
-        </div>
 
-        <div class="android-drawer-footer">
-            <button type="button" id="btnDrawerWood" class="android-drawer-foot-btn">
-                <span class="text-[11px] font-bold">Wood</span>
-            </button>
-            <button type="button" id="btnDrawerSound" class="android-drawer-foot-btn">
-                <span class="text-[11px] font-bold" id="drawerSoundLabel">Sound</span>
-            </button>
-            <button type="button" id="btnDrawerLock" class="android-drawer-foot-btn">
-                <span class="text-[11px] font-bold" id="drawerLockLabel">Lock</span>
-            </button>
-            <button type="button" id="btnDrawerAbout" class="android-drawer-foot-btn">
-                <span class="text-[11px] font-bold">About</span>
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnDrawerWood" class="android-panel-btn bg-[#f2cc8f] text-[#2c221e] justify-center text-center leading-tight py-2.5">
+                    <span id="drawerWoodLabel">Wood: Honey Oak</span>
+                </button>
+                <button type="button" class="android-panel-btn bg-[#81b29a] text-[#2c221e] justify-center text-center leading-tight py-2.5" data-drawer-act="decor">
+                    <img src="assets/images/decorations/bella_preview.png" alt="" class="w-5 h-5 pixel-art-img shrink-0">
+                    <span>Cozy Decor</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnDrawerSound" class="android-panel-btn bg-[#faedcd] text-[#2c221e] justify-center">
+                    <span id="drawerSoundLabel">Sound: On</span>
+                </button>
+                <button type="button" id="btnDrawerLock" class="android-panel-btn bg-[#faedcd] text-[#2c221e] justify-center">
+                    <span id="drawerLockLabel">Lock Decor</span>
+                </button>
+            </div>
+
+            <div class="border-t-2 border-dashed border-[#d8ccb8] my-1"></div>
+
+            <!-- Inline Drawer Search -->
+            <div class="bg-[#fffdf9] border-2 border-[#2c221e] rounded-xl px-3 py-2 shadow-[2px_2px_0px_#2c221e]">
+                <input type="text" id="drawerSearchInput" placeholder="Find a book on shelf..." autocomplete="off" class="w-full text-sm bg-transparent outline-none font-bold text-[#2c221e]">
+            </div>
+
+            <!-- Reading Lists -->
+            <div class="space-y-2">
+                <button type="button" class="android-panel-btn w-full bg-[#fffdf7] text-[#2c221e]" data-drawer-act="want">
+                    <span>Want to Read</span>
+                </button>
+                <button type="button" class="android-panel-btn w-full bg-[#fffdf7] text-[#2c221e]" data-drawer-act="favorites">
+                    <span>Favorites</span>
+                </button>
+                <button type="button" class="android-panel-btn w-full bg-[#f4a261] text-[#2c221e]" data-drawer-act="custom">
+                    <span>My Lists</span>
+                </button>
+            </div>
+
+            <div class="border-t-2 border-dashed border-[#d8ccb8] my-1"></div>
+
+            <!-- Continue Reading Pills -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold tracking-wider text-[#e07a5f] uppercase">Continue Reading:</span>
+                    <button type="button" id="drawerSeeAllContinue" class="text-xs font-bold underline text-[#6b584d] hover:text-[#2c221e]">See all</button>
+                </div>
+                <div id="drawerContinuePills" class="flex flex-col gap-1.5"></div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+                <button type="button" id="btnDrawerAbout" class="text-xs font-bold underline text-[#6b584d] hover:text-[#2c221e]">Credits &amp; About</button>
+            </div>
         </div>
     </aside>
 
