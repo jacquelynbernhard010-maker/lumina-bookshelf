@@ -21,6 +21,17 @@
 </head>
 <body class="android-bookshelf-first pb-20">
 
+    <!-- Tablet-Only Notice (Shown if opened on a narrow phone < 640px) -->
+    <div id="phoneNotSupportedOverlay" class="hidden fixed inset-0 z-[9999] bg-[#faf4e8] p-6 items-center justify-center text-center">
+        <div class="max-w-sm w-full bg-[#fffdf9] border-[2.5px] border-[#2c221e] rounded-2xl p-6 shadow-[5px_5px_0px_#2c221e] space-y-3">
+            <img src="assets/images/decorations/bella_preview.png" alt="" class="w-16 h-16 pixel-art-img mx-auto">
+            <h1 class="text-2xl font-bold text-[#2c221e]">Tablet Only</h1>
+            <p class="text-sm font-semibold text-[#6b584d] leading-relaxed">
+                Lumina Bookshelf is designed for <b>Android tablets</b> and <b>desktop screens</b>. It does not work on phones.
+            </p>
+        </div>
+    </div>
+
     <!-- Slim Bookshelf-First App Top Bar -->
     <nav id="androidAppBar" class="android-app-bar">
         <div class="flex items-center gap-2 min-w-0">
