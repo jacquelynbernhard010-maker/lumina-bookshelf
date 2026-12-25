@@ -3304,6 +3304,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 setMobileSidebarOpen(false);
                 const isOpening = trayDrawer.classList.contains('hidden');
                 trayDrawer.classList.toggle('hidden');
+                document.body.classList.toggle('cozy-decor-open', isOpening);
                 if (window.SoundFx) window.SoundFx.play(isOpening ? 'toggle' : 'cancel');
                 refreshMarkers();
             });
@@ -3312,6 +3313,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             btnCloseTray.addEventListener('click', () => {
                 if (window.SoundFx) window.SoundFx.play('cancel');
                 trayDrawer.classList.add('hidden');
+                document.body.classList.remove('cozy-decor-open');
                 targetedSpotId = null;
                 refreshMarkers();
             });

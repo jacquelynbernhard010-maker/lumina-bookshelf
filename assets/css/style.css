@@ -1783,6 +1783,11 @@ body.android-bookshelf-first #continueReadingBar {
   display: none !important;
 }
 
+body.cozy-decor-open #btnMobilePullTab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .android-app-bar {
   position: sticky;
   top: 0;
