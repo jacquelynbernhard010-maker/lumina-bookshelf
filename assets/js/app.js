@@ -751,10 +751,104 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
-        // Cozy Houseplants Greenhouse Drawer & Catalog (stored for future reimplementation)
+        // Cozy Houseplants Greenhouse Drawer & Catalog
         if (ENABLE_COZY_PLANTS) {
             initPlantGreenhouseTray();
         }
+
+        // Android Bookshelf-First Top Bar, Slide-Out Drawer & Overflow Menu
+        const androidDrawer = document.getElementById('androidDrawer');
+        const androidDrawerBackdrop = document.getElementById('androidDrawerBackdrop');
+        const btnAndroidMenu = document.getElementById('btnAndroidMenu');
+        const btnAndroidListsBtn = document.getElementById('btnAndroidListsBtn');
+        const btnAndroidSearch = document.getElementById('btnAndroidSearch');
+        const androidSearchStrip = document.getElementById('androidSearchStrip');
+        const btnAndroidDecor = document.getElementById('btnAndroidDecor');
+        const btnAndroidAdd = document.getElementById('btnAndroidAdd');
+        const btnAndroidMore = document.getElementById('btnAndroidMore');
+        const androidMoreMenu = document.getElementById('androidMoreMenu');
+
+        const setAndroidDrawerOpen = (open) => {
+            if (androidDrawer) androidDrawer.classList.toggle('open', open);
+            if (androidDrawerBackdrop) androidDrawerBackdrop.classList.toggle('open', open);
+        };
+
+        const syncAndroidMenuLabels = () => {
+            const woodNames = { oak: 'Honey Oak', walnut: 'Dark Walnut', sage: 'Sage Forest', sakura: 'Sakura Cherry' };
+            const mw = document.getElementById('moreWoodVal');
+            if (mw) mw.textContent = woodNames[state.woodTheme] || 'Honey Oak';
+            const soundOn = !window.SoundFx || window.SoundFx.isEnabled();
+            const ms = document.getElementById('moreSoundVal');
+            const ds = document.getElementById('drawerSoundLabel');
+            if (ms) ms.textContent = soundOn ? 'On' : 'Muted';
+            if (ds) ds.textContent = soundOn ? 'Sound' : 'Muted';
+            const ml = document.getElementById('moreLockVal');
+            const dl = document.getElementById('drawerLockLabel');
+            if (ml) ml.textContent = state.decorLocked ? 'Unlock Decor' : 'Lock Decor';
+            if (dl) dl.textContent = state.decorLocked ? 'Locked' : 'Lock';
+        };
+        syncAndroidMenuLabels();
+
+        if (btnAndroidMenu) btnAndroidMenu.addEventListener('click', () => setAndroidDrawerOpen(true));
+        if (androidDrawerBackdrop) androidDrawerBackdrop.addEventListener('click', () => setAndroidDrawerOpen(false));
+        if (btnAndroidListsBtn) btnAndroidListsBtn.addEventListener('click', () => openReadingListsModal('continue'));
+        if (btnAndroidAdd) btnAndroidAdd.addEventListener('click', () => { if (btnOpenUpload) btnOpenUpload.click(); });
+        if (btnAndroidDecor) btnAndroidDecor.addEventListener('click', () => { if (btnPlant) btnPlant.click(); });
+
+        if (btnAndroidSearch && androidSearchStrip) {
+            btnAndroidSearch.addEventListener('click', () => {
+                const opening = androidSearchStrip.classList.contains('hidden');
+                androidSearchStrip.classList.toggle('hidden');
+                if (opening && searchInput) searchInput.focus();
+                else if (!opening) {
+                    if (searchInput) searchInput.value = '';
+                    state.searchQuery = '';
+                    locateBooksOnShelf('');
+                }
+            });
+        }
+
+        if (btnAndroidMore && androidMoreMenu) {
+            btnAndroidMore.addEventListener('click', (e) => {
+                e.stopPropagation();
+                syncAndroidMenuLabels();
+                androidMoreMenu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#androidMoreMenu') && !e.target.closest('#btnAndroidMore')) {
+                    androidMoreMenu.classList.add('hidden');
+                }
+            });
+        }
+
+        const wireClick = (id, fn) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('click', () => { fn(); syncAndroidMenuLabels(); });
+        };
+        wireClick('btnMoreWood', () => { if (btnWoodTheme) btnWoodTheme.click(); if (androidMoreMenu) androidMoreMenu.classList.add('hidden'); });
+        wireClick('btnMoreSound', () => { if (btnToggleSound) btnToggleSound.click(); if (androidMoreMenu) androidMoreMenu.classList.add('hidden'); });
+        wireClick('btnMoreLockDecor', () => { const b = document.getElementById('btnLockDecor'); if (b) b.click(); if (androidMoreMenu) androidMoreMenu.classList.add('hidden'); });
+        wireClick('btnMoreAbout', () => { const b = document.getElementById('btnOpenCredits'); if (b) b.click(); if (androidMoreMenu) androidMoreMenu.classList.add('hidden'); });
+        wireClick('btnDrawerWood', () => { if (btnWoodTheme) btnWoodTheme.click(); });
+        wireClick('btnDrawerSound', () => { if (btnToggleSound) btnToggleSound.click(); });
+        wireClick('btnDrawerLock', () => { const b = document.getElementById('btnLockDecor'); if (b) b.click(); });
+        wireClick('btnDrawerAbout', () => { setAndroidDrawerOpen(false); const b = document.getElementById('btnOpenCredits'); if (b) b.click(); });
+
+        document.querySelectorAll('#androidDrawer [data-drawer-act]').forEach(row => {
+            row.addEventListener('click', () => {
+                const act = row.dataset.drawerAct;
+                setAndroidDrawerOpen(false);
+                if (act === 'shelf') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (act === 'add') {
+                    if (btnOpenUpload) btnOpenUpload.click();
+                } else if (act === 'decor') {
+                    if (btnPlant) btnPlant.click();
+                } else {
+                    openReadingListsModal(act);
+                }
+            });
+        });
 
         // Modals
         btnOpenUpload.addEventListener('click', () => {
@@ -1828,9 +1922,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             .sort((a, b) => (b.reading_progress || 0) - (a.reading_progress || 0));
 
         const target = withOpened[0] || inProgress[0];
+        const fab = document.getElementById('continueReadingFab');
+        const fabPct = document.getElementById('continueFabPct');
         if (!target) {
             bar.classList.add('hidden');
+            if (fab) fab.classList.add('hidden');
             return;
+        }
+        const fabVal = Math.max(0, Math.min(100, Math.round(target.reading_progress || 0)));
+        if (fab) {
+            fab.href = `reader.html?id=${encodeURIComponent(target.id)}`;
+            fab.title = `Resume: ${cleanTitle(target.title)} (${fabVal}%)`;
+            fab.classList.remove('hidden');
+            if (fabPct) {
+                fabPct.textContent = `${fabVal}%`;
+                fabPct.classList.toggle('hidden', fabVal <= 0);
+            }
         }
 
         const thumb = document.getElementById('continueCoverThumb');

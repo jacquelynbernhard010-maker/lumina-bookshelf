@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gaegu:wght@400;700&family=Patrick+Hand&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=4.9">
+    <link rel="stylesheet" href="assets/css/style.css?v=5.0">
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#faedcd">
@@ -19,10 +19,119 @@
     <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icons/icon-192.png">
     <link rel="apple-touch-icon" href="assets/images/icons/apple-touch-icon.png">
 </head>
-<body class="p-3 sm:p-4 md:p-8">
+<body class="android-bookshelf-first pb-20">
+
+    <!-- Slim Bookshelf-First App Top Bar -->
+    <nav id="androidAppBar" class="android-app-bar">
+        <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="btnAndroidMenu" class="android-bar-icon-btn" title="Open Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <button type="button" id="btnAndroidListsBtn" class="android-bar-title-btn" title="Open Reading Lists">
+                <span class="truncate">All Books</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+        </div>
+
+        <div class="android-bar-pill-group">
+            <button type="button" id="btnAndroidSearch" class="android-bar-icon-btn" title="Find a book on shelf">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button type="button" id="btnAndroidDecor" class="android-bar-icon-btn" title="Cozy Shelf Decor">
+                <img src="assets/images/decorations/bella_preview.png" alt="Decor" class="w-5 h-5 pixel-art-img">
+            </button>
+            <button type="button" id="btnAndroidAdd" class="android-bar-icon-btn" title="Add Books">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button type="button" id="btnAndroidMore" class="android-bar-icon-btn" title="More Options">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Overflow Quick Menu (⋮) -->
+    <div id="androidMoreMenu" class="android-more-menu hidden">
+        <button type="button" id="btnMoreWood" class="android-more-item">Wood: <span id="moreWoodVal">Honey Oak</span></button>
+        <button type="button" id="btnMoreSound" class="android-more-item">Sound: <span id="moreSoundVal">On</span></button>
+        <button type="button" id="btnMoreLockDecor" class="android-more-item"><span id="moreLockVal">Lock Decor</span></button>
+        <button type="button" id="btnMoreAbout" class="android-more-item">About &amp; Credits</button>
+    </div>
+
+    <!-- Expandable Inline Search Strip -->
+    <div id="androidSearchStrip" class="hidden max-w-4xl mx-auto px-3 pt-2">
+        <div class="bg-[#fffdf9] border-2 border-[#2c221e] rounded-xl px-3 py-2 shadow-[3px_3px_0px_#2c221e] flex items-center gap-2 flex-wrap">
+            <div class="relative flex-1 min-w-[180px] flex items-center">
+                <input type="text" id="searchInput" placeholder="Find a book on shelf..." autocomplete="off" class="w-full pr-7 text-sm bg-transparent outline-none font-bold text-[#2c221e]">
+                <button type="button" id="btnClearSearch" class="hidden absolute right-1 text-sm font-bold text-[#6b584d] hover:text-[#2c221e] px-1" title="Clear search">×</button>
+            </div>
+            <div id="searchMatchNav" class="hidden items-center gap-1 bg-[#faedcd] border-2 border-[#2c221e] rounded-full px-2.5 py-0.5 text-xs font-bold text-[#2c221e]">
+                <span id="searchMatchCount">0/0</span>
+                <button type="button" id="btnPrevMatch" class="px-1 hover:text-[#e07a5f]" title="Previous match">‹</button>
+                <button type="button" id="btnNextMatch" class="px-1 hover:text-[#e07a5f]" title="Next match">›</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-Out Cozy Navigation Drawer -->
+    <div id="androidDrawerBackdrop" class="android-drawer-backdrop"></div>
+    <aside id="androidDrawer" class="android-drawer">
+        <div class="android-drawer-banner">
+            <img src="assets/images/decorations/bella_preview.png" alt="" class="w-12 h-12 pixel-art-img drop-shadow">
+            <div>
+                <h2 class="text-xl font-bold text-[#fffdf7] leading-tight">The Cozy Nook</h2>
+                <p class="text-xs text-[#f2cc8f] font-semibold">Your pocket wooden library ~</p>
+            </div>
+        </div>
+
+        <div class="android-drawer-list">
+            <button type="button" class="android-drawer-row is-active" data-drawer-act="shelf">
+                <span>My Shelf</span>
+                <span class="text-xs opacity-60">›</span>
+            </button>
+            <button type="button" class="android-drawer-row" data-drawer-act="continue">
+                <span>Continue Reading</span>
+            </button>
+            <button type="button" class="android-drawer-row" data-drawer-act="add">
+                <span>Add Books (EPUB / PDF)</span>
+            </button>
+            <button type="button" class="android-drawer-row" data-drawer-act="favorites">
+                <span>Favorites</span>
+            </button>
+            <button type="button" class="android-drawer-row" data-drawer-act="want">
+                <span>Want to Read</span>
+            </button>
+            <button type="button" class="android-drawer-row" data-drawer-act="custom">
+                <span>My Lists &amp; Playlists</span>
+            </button>
+            <button type="button" class="android-drawer-row" data-drawer-act="decor">
+                <span>Cozy Shelf Decor</span>
+            </button>
+        </div>
+
+        <div class="android-drawer-footer">
+            <button type="button" id="btnDrawerWood" class="android-drawer-foot-btn">
+                <span class="text-[11px] font-bold">Wood</span>
+            </button>
+            <button type="button" id="btnDrawerSound" class="android-drawer-foot-btn">
+                <span class="text-[11px] font-bold" id="drawerSoundLabel">Sound</span>
+            </button>
+            <button type="button" id="btnDrawerLock" class="android-drawer-foot-btn">
+                <span class="text-[11px] font-bold" id="drawerLockLabel">Lock</span>
+            </button>
+            <button type="button" id="btnDrawerAbout" class="android-drawer-foot-btn">
+                <span class="text-[11px] font-bold">About</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Floating Bottom-Right Continue Reading FAB -->
+    <a id="continueReadingFab" href="#" class="android-continue-fab hidden no-underline" title="Resume Current Book">
+        <img src="assets/images/icons/book_open.png" alt="Read" class="w-6 h-6 pixel-art-img">
+        <span id="continueFabPct" class="android-fab-badge hidden">0%</span>
+    </a>
 
     <!-- Main Cozy Container -->
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-4xl mx-auto px-2 sm:px-4 pt-2">
 
         <!-- Compact Mobile Top Bar (Shown on phones/small tablets < 768px) -->
         <div class="mobile-top-bar md:hidden bg-[#fffdf9] border-2 border-[#2c221e] rounded-2xl px-4 py-2 mb-4 shadow-[3px_3px_0px_#2c221e] flex items-center justify-between gap-2">
@@ -91,18 +200,6 @@
             <!-- Search, List Shortcuts & Continue Reading Quick Strip -->
             <div class="cozy-nav-filters mt-5 md:mt-6 pt-4 border-t-2 border-dashed border-[#e6dcce] space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <div class="search-box-wrap relative flex items-center">
-                            <input type="text" id="searchInput" placeholder="Find a book on shelf..." autocomplete="off" class="pr-7">
-                            <button type="button" id="btnClearSearch" class="hidden absolute right-2 text-xs font-bold text-[#6b584d] hover:text-[#2c221e] px-1" title="Clear search">×</button>
-                        </div>
-                        <div id="searchMatchNav" class="hidden items-center gap-1 bg-[#faedcd] border-2 border-[#2c221e] rounded-full px-2.5 py-0.5 text-xs font-bold text-[#2c221e] shadow-[2px_2px_0px_#2c221e]">
-                            <span id="searchMatchCount">0/0</span>
-                            <button type="button" id="btnPrevMatch" class="px-1 hover:text-[#e07a5f]" title="Previous match">‹</button>
-                            <button type="button" id="btnNextMatch" class="px-1 hover:text-[#e07a5f]" title="Next match">›</button>
-                        </div>
-                    </div>
-
                     <div class="cozy-shelf-pills flex items-center gap-2 overflow-x-auto pb-1 w-full md:w-auto" id="shelfNavList">
                         <span id="totalBooksCount" class="hidden">0</span>
                         <button type="button" class="shelf-pill" data-list-action="want">
@@ -674,7 +771,7 @@
     <script src="assets/js/db.js?v=2.4"></script>
     <script src="assets/js/epub_extractor.js?v=2.4"></script>
     <script src="assets/js/sound.js?v=2.5"></script>
-    <script src="assets/js/app.js?v=6.2"></script>
+    <script src="assets/js/app.js?v=6.3"></script>
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {

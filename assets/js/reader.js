@@ -171,6 +171,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     bookTitle.innerText = book.title;
+    const androidReaderTitle = document.getElementById('androidReaderTitle');
+    if (androidReaderTitle) androidReaderTitle.innerText = book.title;
     bookAuthor.innerText = book.author || 'Unknown Author';
     document.title = `${book.title} - The Cozy Nook`;
     if (mobileCenterTitle) mobileCenterTitle.innerText = book.title;
@@ -1247,26 +1249,114 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let lastCenterTapAt = 0;
     function registerCenterDoubleTap() {
-        if (!document.body.classList.contains('is-fullscreen')) return;
-        const now = Date.now();
-        if (now - lastCenterTapAt <= 360) {
-            lastCenterTapAt = 0;
-            const willOpen = !tocSidebar.classList.contains('open');
-            setDrawerOpen(willOpen);
-            if (window.SoundFx) window.SoundFx.play(willOpen ? 'toggle' : 'cancel');
-        } else {
-            lastCenterTapAt = now;
+        // Single-tap center toggles the Android top bar + bottom scrubber bar cleanly
+        const opening = !document.body.classList.contains('android-chrome-open');
+        document.body.classList.toggle('android-chrome-open', opening);
+
+        if (document.body.classList.contains('is-fullscreen')) {
+            const now = Date.now();
+            if (now - lastCenterTapAt <= 360) {
+                lastCenterTapAt = 0;
+                const willOpen = !tocSidebar.classList.contains('open');
+                setDrawerOpen(willOpen);
+                if (window.SoundFx) window.SoundFx.play(willOpen ? 'toggle' : 'cancel');
+            } else {
+                lastCenterTapAt = now;
+            }
         }
     }
 
     const readerStageEl = document.getElementById('readerStage');
     if (readerStageEl) {
         readerStageEl.addEventListener('click', (e) => {
-            if (!document.body.classList.contains('is-fullscreen')) return;
-            if (e.target.closest('aside, button, a, input, .selection-popover, .reader-pull-tab')) return;
+            if (e.target.closest('aside, button, a, input, .selection-popover, .reader-pull-tab, .android-reader-topbar, .android-reader-scrubber')) return;
             const width = window.innerWidth;
             if (e.clientX >= width * 0.25 && e.clientX <= width * 0.75) {
                 registerCenterDoubleTap();
+            }
+        });
+    }
+
+    // Wire Android Reader Top Bar & Bottom Scrubber Controls
+    const btnAndroidReaderDrawer = document.getElementById('btnAndroidReaderDrawer');
+    const readerScrubSlider = document.getElementById('readerScrubSlider');
+    const readerScrubPct = document.getElementById('readerScrubPct');
+    const btnScrubPrev = document.getElementById('btnScrubPrev');
+    const btnScrubNext = document.getElementById('btnScrubNext');
+    const btnScrubMode = document.getElementById('btnScrubMode');
+    const btnScrubTheme = document.getElementById('btnScrubTheme');
+    const btnScrubFont = document.getElementById('btnScrubFont');
+    const btnScrubChapters = document.getElementById('btnScrubChapters');
+    const btnScrubMore = document.getElementById('btnScrubMore');
+
+    if (btnAndroidReaderDrawer) {
+        btnAndroidReaderDrawer.addEventListener('click', () => {
+            document.body.classList.remove('android-chrome-open');
+            setDrawerOpen(true);
+        });
+    }
+    if (btnScrubPrev) btnScrubPrev.addEventListener('click', () => { if (bookFormat === 'pdf') pdfPrevPage(); else if (rendition) rendition.prev(); });
+    if (btnScrubNext) btnScrubNext.addEventListener('click', () => { if (bookFormat === 'pdf') pdfNextPage(); else if (rendition) rendition.next(); });
+    if (btnScrubMode) {
+        btnScrubMode.addEventListener('click', () => {
+            const modes = ['single', 'scroll', 'spread'];
+            const nextMode = modes[(modes.indexOf(currentReadingMode) + 1) % modes.length];
+            const btn = document.querySelector(`.sidebar-mode-btn[data-mode="${nextMode}"]`);
+            if (btn) btn.click();
+        });
+    }
+    if (btnScrubTheme) {
+        btnScrubTheme.addEventListener('click', () => {
+            const themes = ['theme-light', 'theme-sepia', 'theme-dark', 'theme-black'];
+            const nextTheme = themes[(themes.indexOf(currentTheme) + 1) % themes.length];
+            const btn = document.querySelector(`.theme-choice[data-theme="${nextTheme}"]`);
+            if (btn) btn.click();
+        });
+    }
+    if (btnScrubFont) {
+        btnScrubFont.addEventListener('click', () => {
+            document.body.classList.remove('android-chrome-open');
+            setDrawerOpen(true);
+            const panel = document.querySelector('.sidebar-appearance-panel');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+    if (btnScrubChapters) {
+        btnScrubChapters.addEventListener('click', () => {
+            document.body.classList.remove('android-chrome-open');
+            setDrawerOpen(true);
+            if (tabChapters) tabChapters.click();
+        });
+    }
+    if (btnScrubMore) {
+        btnScrubMore.addEventListener('click', () => {
+            document.body.classList.remove('android-chrome-open');
+            setDrawerOpen(true);
+            const tabSearch = document.getElementById('tabSearch');
+            if (tabSearch) tabSearch.click();
+        });
+    }
+    if (readerScrubSlider) {
+        readerScrubSlider.addEventListener('input', (e) => {
+            if (readerScrubPct) readerScrubPct.innerText = `${e.target.value}%`;
+        });
+        readerScrubSlider.addEventListener('change', (e) => {
+            const pct = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
+            if (bookFormat === 'pdf' && pdfTotalPages > 0) {
+                pdfCurrentPage = Math.max(1, Math.min(pdfTotalPages, Math.round((pct / 100) * pdfTotalPages) || 1));
+                if (currentReadingMode === 'scroll') {
+                    const slot = epubViewer.querySelector(`.pdf-scroll-page-slot[data-page-num="${pdfCurrentPage}"]`);
+                    if (slot) slot.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    renderPdfPaginatedMode();
+                }
+                updatePdfProgress();
+            } else if (bookFormat === 'epub' && epubBook && epubBook.spine && rendition) {
+                const spineItems = epubBook.spine.spineItems || [];
+                if (spineItems.length > 0) {
+                    const idx = Math.min(spineItems.length - 1, Math.floor((pct / 100) * spineItems.length));
+                    rendition.display(spineItems[idx].href);
+                }
             }
         });
     }
@@ -1638,6 +1728,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     let saveTimer;
     let hasPlayedLevelUp = false;
     function saveReadingProgress(cfi, progress) {
+        const scrubSlider = document.getElementById('readerScrubSlider');
+        const scrubPct = document.getElementById('readerScrubPct');
+        if (scrubSlider) scrubSlider.value = Math.round(progress || 0);
+        if (scrubPct) scrubPct.innerText = `${Math.round(progress || 0)}%`;
         if (progress >= 100 && !hasPlayedLevelUp && (!book.reading_progress || book.reading_progress < 100)) {
             hasPlayedLevelUp = true;
             if (window.SoundFx) window.SoundFx.play('levelUp');

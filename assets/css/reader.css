@@ -621,6 +621,101 @@ body.is-fullscreen .page-corner-ribbon {
   visibility: hidden !important;
 }
 
+/* Android Reader Tap-to-Show Top Bar & Bottom Scrubber */
+.android-reader-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #9c6b3f 0%, #83552d 100%);
+  border-bottom: 2px solid #2c221e;
+  color: #fffdf7;
+  z-index: 54;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-105%);
+  transition: transform 0.22s ease;
+}
+
+body.android-chrome-open .android-reader-topbar {
+  transform: translateY(0);
+}
+
+.android-reader-bar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fffdf7;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.android-reader-bar-btn:hover {
+  background: rgba(255, 253, 247, 0.16);
+}
+
+.android-reader-scrubber {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 54;
+  background: var(--bg-chrome);
+  color: var(--text-reader);
+  border-top: 2px solid var(--border-chrome);
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.18);
+  transform: translateY(105%);
+  transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+body.android-chrome-open .android-reader-scrubber {
+  transform: translateY(0);
+}
+
+.android-scrub-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-chrome);
+  background: var(--surface-btn);
+  color: var(--text-on-btn);
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.android-scrub-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-reader);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.android-scrub-tool:hover {
+  background: var(--surface-btn-active);
+  color: var(--text-on-btn-active);
+}
+
 .toc-header {
   position: sticky;
   top: 0;
