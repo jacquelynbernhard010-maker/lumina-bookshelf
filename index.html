@@ -205,6 +205,10 @@
                         <img id="soundIconImg" src="assets/images/cat_room/decorations/toy_bell.png" alt="" class="w-4 h-4 pixel-art-img">
                         <span id="soundLabel">Sound: On</span>
                     </button>
+
+                    <button id="btnOpenBackup" class="hand-btn px-3.5 py-2 text-sm font-bold flex items-center justify-center gap-1.5 bg-[#faedcd] flex-1 md:flex-initial" title="Backup or restore your books, shell books &amp; shelf decor (.zip)">
+                        <span>Backup</span>
+                    </button>
                 </div>
             </div>
 
@@ -784,6 +788,31 @@
 
             <!-- Mini Shelves Content -->
             <div id="readingListsBody" class="flex-1 overflow-y-auto cozy-scroll space-y-4 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ================= BACKUP & RESTORE MODAL ================= -->
+    <div id="backupModal" class="modal-backdrop">
+        <div class="bounce-in bg-[#fffefb] wobbly-border max-w-md w-full p-5 md:p-6 shadow-[8px_8px_0px_#2c221e] relative">
+            <button id="btnCloseBackupModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#faedcd] border-2 border-[#2c221e] flex items-center justify-center font-bold hover:scale-105 active:scale-95 transition-transform" title="Close">
+                <img src="assets/images/icons/close.png" alt="Close" class="w-3 h-3 pixel-art-img">
+            </button>
+
+            <h3 class="text-2xl font-bold mb-1">Backup &amp; Restore</h3>
+            <p class="text-xs text-[#7d695c] mb-4">Save all your books, shell books, reading progress, wood theme, and shelf decor into a single <code>.zip</code> file.</p>
+
+            <div class="space-y-3">
+                <button type="button" id="btnExportBackup" class="hand-btn hand-btn-terracotta w-full py-2.5 text-sm font-bold flex items-center justify-center gap-2">
+                    <span>Download Full Backup (.zip)</span>
+                </button>
+
+                <label for="backupRestoreInput" class="hand-btn bg-[#e2f0cb] hover:bg-[#d4e7b8] w-full py-2.5 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer select-none">
+                    <span>Restore from Backup (.zip)</span>
+                </label>
+                <input type="file" id="backupRestoreInput" accept=".zip,application/zip" class="hidden">
+
+                <p id="backupStatusText" class="text-xs text-center text-[#6b584d] font-semibold hidden"></p>
+            </div>
         </div>
     </div>
 

@@ -751,6 +751,164 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
+        // Backup & Restore (.zip)
+        const backupModal = document.getElementById('backupModal');
+        const btnOpenBackup = document.getElementById('btnOpenBackup');
+        const btnCloseBackupModal = document.getElementById('btnCloseBackupModal');
+        const btnExportBackup = document.getElementById('btnExportBackup');
+        const backupRestoreInput = document.getElementById('backupRestoreInput');
+        const backupStatusText = document.getElementById('backupStatusText');
+        const BACKUP_LS_KEYS = [
+            'cozy_shelf_plants',
+            'cozy_shelf_plants_mobile',
+            'cozy_weighted_decor',
+            'cozy_weighted_decor_mobile',
+            'cozy_wood_theme',
+            'cozy_cat_pose',
+            'cozy_decor_locked',
+            'cozy_reading_lists'
+        ];
+
+        if (btnOpenBackup && backupModal) {
+            btnOpenBackup.addEventListener('click', () => {
+                if (window.SoundFx) window.SoundFx.play('click');
+                if (backupStatusText) backupStatusText.classList.add('hidden');
+                backupModal.classList.add('active');
+            });
+        }
+        if (btnCloseBackupModal && backupModal) {
+            btnCloseBackupModal.addEventListener('click', () => {
+                if (window.SoundFx) window.SoundFx.play('cancel');
+                backupModal.classList.remove('active');
+            });
+        }
+        if (backupModal) {
+            backupModal.addEventListener('click', (e) => {
+                if (e.target === backupModal) backupModal.classList.remove('active');
+            });
+        }
+        if (btnExportBackup) {
+            btnExportBackup.addEventListener('click', async () => {
+                if (typeof JSZip === 'undefined') {
+                    showToast('ZIP library not ready yet — please try again.', 'error');
+                    return;
+                }
+                try {
+                    btnExportBackup.disabled = true;
+                    if (backupStatusText) {
+                        backupStatusText.textContent = 'Packing books & decor into ZIP...';
+                        backupStatusText.classList.remove('hidden');
+                    }
+                    const zip = new JSZip();
+                    const allBooks = await window.storageEngine.getBooks('all');
+                    const exportedBooks = [];
+                    for (let i = 0; i < allBooks.length; i++) {
+                        const b = allBooks[i];
+                        const copy = { ...b };
+                        delete copy.file_blob;
+                        if (b.file_blob && !b.is_shell) {
+                            const safeName = (b.file_name || `book_${i}.${b.file_type || 'epub'}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+                            const zipPath = `files/${i}_${safeName}`;
+                            zip.file(zipPath, b.file_blob, { compression: 'STORE' });
+                            copy.zipFilePath = zipPath;
+                        }
+                        exportedBooks.push(copy);
+                    }
+                    const lsSnapshot = {};
+                    BACKUP_LS_KEYS.forEach(k => {
+                        const v = localStorage.getItem(k);
+                        if (v !== null) lsSnapshot[k] = v;
+                    });
+                    zip.file('lumina_backup.json', JSON.stringify({
+                        version: 1,
+                        exportedAt: new Date().toISOString(),
+                        books: exportedBooks,
+                        localStorage: lsSnapshot
+                    }));
+                    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `lumina-bookshelf-backup-${new Date().toISOString().slice(0, 10)}.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    if (window.SoundFx) window.SoundFx.play('confirm');
+                    if (backupStatusText) backupStatusText.textContent = `Backup downloaded (${allBooks.length} books + decor)!`;
+                    showToast('Full backup (.zip) downloaded!', 'success');
+                } catch (err) {
+                    console.error('Backup export failed:', err);
+                    showToast('Backup failed: ' + err.message, 'error');
+                } finally {
+                    btnExportBackup.disabled = false;
+                }
+            });
+        }
+        if (backupRestoreInput) {
+            backupRestoreInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (typeof JSZip === 'undefined') {
+                    showToast('ZIP library not ready yet — please try again.', 'error');
+                    return;
+                }
+                if (!confirm('Restore from this backup?\n\nThis will replace your current shelf with the books, shell books, and decor saved in the ZIP.')) {
+                    backupRestoreInput.value = '';
+                    return;
+                }
+                try {
+                    if (backupStatusText) {
+                        backupStatusText.textContent = 'Restoring books & shelf decor...';
+                        backupStatusText.classList.remove('hidden');
+                    }
+                    const zip = await JSZip.loadAsync(file);
+                    const manifestFile = zip.file('lumina_backup.json');
+                    if (!manifestFile) throw new Error('Invalid backup ZIP (missing lumina_backup.json)');
+                    const data = JSON.parse(await manifestFile.async('string'));
+
+                    // Restore localStorage decor, wood, cat, and custom lists
+                    BACKUP_LS_KEYS.forEach(k => localStorage.removeItem(k));
+                    if (data.localStorage) {
+                        Object.entries(data.localStorage).forEach(([k, v]) => {
+                            if (typeof v === 'string') localStorage.setItem(k, v);
+                        });
+                    }
+
+                    // Clear existing books and restore every book / shell book
+                    const existing = await window.storageEngine.getBooks('all');
+                    for (const oldB of existing) {
+                        await window.storageEngine.deleteBook(oldB.id);
+                    }
+                    for (const b of (data.books || [])) {
+                        const record = { ...b };
+                        delete record.id;
+                        const zp = record.zipFilePath;
+                        delete record.zipFilePath;
+                        if (zp && zip.file(zp)) {
+                            const ab = await zip.file(zp).async('blob');
+                            record.file_blob = ab;
+                            record.is_shell = false;
+                        } else {
+                            record.file_blob = null;
+                            record.is_shell = true;
+                        }
+                        await window.storageEngine.saveLocalBook(record);
+                    }
+
+                    if (window.SoundFx) window.SoundFx.play('confirm');
+                    showToast('Backup restored! Reloading your shelf...', 'success');
+                    setTimeout(() => window.location.reload(), 600);
+                } catch (err) {
+                    console.error('Backup restore failed:', err);
+                    showToast('Restore failed: ' + err.message, 'error');
+                    if (backupStatusText) backupStatusText.textContent = 'Restore failed: ' + err.message;
+                } finally {
+                    backupRestoreInput.value = '';
+                }
+            });
+        }
+
         // Cozy Houseplants Greenhouse Drawer & Catalog
         if (ENABLE_COZY_PLANTS) {
             initPlantGreenhouseTray();
