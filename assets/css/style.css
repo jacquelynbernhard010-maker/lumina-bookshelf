@@ -1798,27 +1798,6 @@ body.android-bookshelf-first .bookcase-stage {
   display: none !important;
 }
 
-/* Mobile: Open Cozy Shelf Decor as a half-height bottom sheet so the shelf stays visible */
-@media (max-width: 767px) {
-  body.cozy-decor-open {
-    padding-bottom: 48vh !important;
-  }
-
-  #plantTrayDrawer {
-    position: fixed !important;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 95;
-    margin-bottom: 0 !important;
-    max-height: 46vh;
-    overflow-y: auto;
-    border-radius: 20px 20px 0 0 !important;
-    border-bottom: none !important;
-    box-shadow: 0 -6px 24px rgba(44, 34, 30, 0.25) !important;
-  }
-}
-
 .android-app-bar {
   position: sticky;
   top: 0;
@@ -2093,20 +2072,7 @@ body.android-bookshelf-first .bookcase-stage {
 
 /* Floating Bottom-Right Continue Reading FAB */
 .android-continue-fab {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 85;
-  width: 56px;
-  height: 56px;
-  border-radius: 999px;
-  background: #c58c47;
-  border: 2.5px solid #2c221e;
-  box-shadow: 3px 4px 0px #2c221e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease;
+  display: none !important;
 }
 
 .android-continue-fab:hover,

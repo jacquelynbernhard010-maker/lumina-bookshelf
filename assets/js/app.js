@@ -4212,24 +4212,24 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `font-size: ${fontSize}; -webkit-line-clamp: ${lineClamp}; letter-spacing: ${letterSpacing};`;
         }
 
-        let fontSize = isMobileSpine ? '8.8px' : '10.2px';
+        let fontSize = isMobileSpine ? '7.8px' : '10.2px';
         let lineClamp = isCompact ? 3 : 4;
-        let letterSpacing = isMobileSpine ? '0.015em' : '0.025em';
+        let letterSpacing = isMobileSpine ? '0.01em' : '0.025em';
 
         if (len <= 11) {
-            fontSize = isMobileSpine ? '9.1px' : (spineWidth >= 60 ? '10.8px' : '10.2px');
+            fontSize = isMobileSpine ? '8.0px' : (spineWidth >= 60 ? '10.8px' : '10.2px');
             lineClamp = 3;
-            letterSpacing = isMobileSpine ? '0.02em' : '0.03em';
+            letterSpacing = isMobileSpine ? '0.015em' : '0.03em';
         } else if (len <= 20) {
-            fontSize = isMobileSpine ? '8.3px' : '9.4px';
+            fontSize = isMobileSpine ? '7.3px' : '9.4px';
             lineClamp = isCompact ? 3 : 4;
-            letterSpacing = isMobileSpine ? '0.01em' : '0.02em';
+            letterSpacing = isMobileSpine ? '0.005em' : '0.02em';
         } else if (len <= 32) {
-            fontSize = isMobileSpine ? '7.6px' : '8.5px';
+            fontSize = isMobileSpine ? '6.7px' : '8.5px';
             lineClamp = isCompact ? 4 : 5;
-            letterSpacing = '0.005em';
+            letterSpacing = '0em';
         } else {
-            fontSize = isMobileSpine ? '7.1px' : '7.8px';
+            fontSize = isMobileSpine ? '6.2px' : '7.8px';
             lineClamp = isCompact ? 4 : 5;
             letterSpacing = '0em';
         }
