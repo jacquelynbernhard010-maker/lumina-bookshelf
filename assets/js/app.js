@@ -883,12 +883,60 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (window.SoundFx) window.SoundFx.play('cancel');
             readModal.classList.remove('active');
         });
+        const isShellBook = (b) => Boolean(b && (b.is_shell || !b.file_blob));
+        const reattachFileInput = document.getElementById('reattachFileInput');
+        const btnOffloadBook = document.getElementById('btnOffloadBook');
+
         btnOpenReader.addEventListener('click', () => {
-            if (window.SoundFx) window.SoundFx.play('confirm');
-            if (state.selectedBook) {
-                window.location.href = `reader.html?id=${state.selectedBook.id}`;
+            if (!state.selectedBook) return;
+            if (isShellBook(state.selectedBook)) {
+                if (window.SoundFx) window.SoundFx.play('click');
+                if (reattachFileInput) reattachFileInput.click();
+                return;
             }
+            if (window.SoundFx) window.SoundFx.play('confirm');
+            window.location.href = `reader.html?id=${state.selectedBook.id}`;
         });
+
+        if (reattachFileInput) {
+            reattachFileInput.addEventListener('change', async (e) => {
+                if (!state.selectedBook || !e.target.files.length) return;
+                const file = e.target.files[0];
+                const fileExt = file.name.split('.').pop().toLowerCase();
+                await window.storageEngine.updateBook(state.selectedBook.id, {
+                    file_blob: file,
+                    file_name: file.name,
+                    file_size: file.size || 0,
+                    file_type: fileExt,
+                    is_shell: false
+                });
+                state.selectedBook.file_blob = file;
+                state.selectedBook.file_name = file.name;
+                state.selectedBook.file_type = fileExt;
+                state.selectedBook.is_shell = false;
+                reattachFileInput.value = '';
+                openBookModal(state.selectedBook, null);
+                if (window.SoundFx) window.SoundFx.play('confirm');
+                showToast('File re-attached — ready to read!', 'success');
+                await fetchBooks();
+            });
+        }
+
+        if (btnOffloadBook) {
+            btnOffloadBook.addEventListener('click', async () => {
+                if (!state.selectedBook || isShellBook(state.selectedBook)) return;
+                if (confirm(`Offload "${state.selectedBook.title}" file to free device space?\n\nYour book, cover, reading progress, and shelf spot will stay on your shelf.`)) {
+                    await window.storageEngine.offloadBookFile(state.selectedBook.id);
+                    state.selectedBook.file_blob = null;
+                    state.selectedBook.file_size = 0;
+                    state.selectedBook.is_shell = true;
+                    openBookModal(state.selectedBook, null);
+                    if (window.SoundFx) window.SoundFx.play('toggle');
+                    showToast('File offloaded — kept as Shell Book on shelf!', 'info');
+                    await fetchBooks();
+                }
+            });
+        }
 
         // 4 Shelf Style switcher buttons inside Read Modal
         document.querySelectorAll('.btn-spine-style').forEach(btn => {
@@ -1227,15 +1275,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function handleUploadSubmit(e) {
         e.preventDefault();
         const file = bookFileInput.files[0];
-        if (!file) {
-            showToast('Please pick a book file first!', 'error');
+        const shellCheckbox = document.getElementById('shellBookCheckbox');
+        const typedTitle = bookTitleInput.value.trim();
+        const isShell = Boolean((shellCheckbox && shellCheckbox.checked) || (!file && typedTitle));
+        if (!file && !isShell) {
+            showToast('Pick a book file or enter a title for a Shell Book!', 'error');
+            return;
+        }
+        if (isShell && !file && !typedTitle) {
+            showToast('Please enter a Title for the Shell Book!', 'error');
             return;
         }
 
-        const title = cleanTitle(bookTitleInput.value.trim() || file.name);
+        const title = cleanTitle(typedTitle || (file ? file.name : 'Untitled Book'));
         const author = bookAuthorInput.value.trim() || 'Unknown Author';
         const existingBooks = await window.storageEngine.getBooks('all');
-        if (isDuplicateBook(existingBooks, title, author, file.name)) {
+        if (isDuplicateBook(existingBooks, title, author, file ? file.name : '')) {
             const keepBoth = confirm(`"${title}" is already on your shelf.\n\nPress OK to add another copy, or Cancel to skip.`);
             if (!keepBoth) {
                 showToast(`Skipped duplicate "${title}"`, 'info');
@@ -1249,7 +1304,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             await window.storageEngine.saveBook({
-                file,
+                file: isShell ? null : file,
+                is_shell: isShell,
                 title,
                 author,
                 shelf_id,
@@ -4738,7 +4794,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (modalEmoji) modalEmoji.innerText = '';
-        modalFileType.innerText = book.file_type || 'epub';
+        const shellMode = Boolean(book.is_shell || !book.file_blob);
+        modalFileType.innerText = shellMode ? 'SHELL' : (book.file_type || 'epub');
+        const shellBadge = document.getElementById('modalShellBadge');
+        const openTxt = document.getElementById('openReaderBtnText');
+        const offloadBtn = document.getElementById('btnOffloadBook');
+        if (shellBadge) shellBadge.classList.toggle('hidden', !shellMode);
+        if (openTxt) openTxt.innerText = shellMode ? 'Re-attach File' : 'Open & Read';
+        if (offloadBtn) offloadBtn.classList.toggle('hidden', shellMode);
         modalBookTitle.innerText = displayTitle;
         modalBookAuthor.innerText = displayAuthor;
 
