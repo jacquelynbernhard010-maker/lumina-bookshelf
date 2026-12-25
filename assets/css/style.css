@@ -1787,12 +1787,12 @@ body.android-bookshelf-first #continueReadingBar {
   position: sticky;
   top: 0;
   z-index: 90;
-  height: 54px;
-  padding: 0 12px;
-  background: linear-gradient(180deg, #9c6b3f 0%, #83552d 100%);
+  min-height: 56px;
+  padding: max(26px, env(safe-area-inset-top)) 12px 10px;
+  background: #fdf8ee;
   border-bottom: 2.5px solid #2c221e;
-  box-shadow: 0 3px 0px rgba(44, 34, 30, 0.25);
-  color: #fffdf7;
+  box-shadow: 0 3px 0px #2c221e;
+  color: #2c221e;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1802,57 +1802,71 @@ body.android-bookshelf-first #continueReadingBar {
 .android-bar-title-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 1.05rem;
+  gap: 5px;
+  font-size: 0.95rem;
   font-weight: 800;
-  color: #fffdf7;
-  background: transparent;
-  border: none;
+  color: #2c221e;
+  background: #faedcd;
+  border: 2px solid #2c221e;
+  box-shadow: 2px 2px 0px #2c221e;
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 8px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  transition: transform 0.12s ease, background 0.12s ease;
 }
 
-.android-bar-title-btn:hover {
-  background: rgba(255, 253, 247, 0.14);
+.android-bar-title-btn:hover,
+.android-bar-title-btn:active {
+  background: #f2cc8f;
+  transform: translate(1px, 1px);
 }
 
 .android-bar-pill-group {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(44, 34, 30, 0.26);
-  border: 1.5px solid rgba(255, 253, 247, 0.22);
-  border-radius: 999px;
-  padding: 3px 6px;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  padding: 0;
 }
 
 .android-bar-icon-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fffdf7;
-  background: transparent;
-  border: none;
+  color: #2c221e;
+  background: #fffdf7;
+  border: 2px solid #2c221e;
+  box-shadow: 2px 2px 0px #2c221e;
   cursor: pointer;
-  transition: background 0.14s ease, transform 0.12s ease;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+#btnAndroidDecor.android-bar-icon-btn {
+  background: #81b29a;
+  color: #2c221e;
+}
+
+#btnAndroidAdd.android-bar-icon-btn {
+  background: #e07a5f;
+  color: #fffdf7;
 }
 
 .android-bar-icon-btn:hover,
 .android-bar-icon-btn:active {
-  background: rgba(255, 253, 247, 0.18);
-  transform: scale(1.06);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #2c221e;
 }
 
 .android-more-menu {
   position: fixed;
-  top: 58px;
+  top: calc(max(26px, env(safe-area-inset-top)) + 52px);
   right: 12px;
   z-index: 110;
-  width: 190px;
+  width: 196px;
   background: #fffdf7;
   border: 2.5px solid #2c221e;
   border-radius: 14px;
@@ -1923,8 +1937,8 @@ body.android-bookshelf-first #continueReadingBar {
 }
 
 .android-drawer-banner {
-  background: linear-gradient(135deg, #3c3445 0%, #52465a 100%);
-  padding: 24px 16px 18px;
+  background: linear-gradient(135deg, #faedcd 0%, #f2cc8f 100%);
+  padding: max(28px, env(safe-area-inset-top)) 16px 18px;
   border-bottom: 2.5px solid #2c221e;
   display: flex;
   align-items: center;

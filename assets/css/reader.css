@@ -627,15 +627,16 @@ body.is-fullscreen .page-corner-ribbon {
   top: 0;
   left: 0;
   right: 0;
-  height: 50px;
-  padding: 0 10px;
-  background: linear-gradient(180deg, #9c6b3f 0%, #83552d 100%);
-  border-bottom: 2px solid #2c221e;
-  color: #fffdf7;
+  min-height: 52px;
+  padding: max(26px, env(safe-area-inset-top)) 12px 8px;
+  background: #fdf8ee;
+  border-bottom: 2.5px solid #2c221e;
+  box-shadow: 0 3px 0px #2c221e;
+  color: #2c221e;
   z-index: 54;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   transform: translateY(-105%);
   transition: transform 0.22s ease;
 }
@@ -647,18 +648,19 @@ body.android-chrome-open .android-reader-topbar {
 .android-reader-bar-btn {
   width: 34px;
   height: 34px;
-  border-radius: 999px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fffdf7;
-  background: transparent;
-  border: none;
+  color: #2c221e;
+  background: #fffdf7;
+  border: 2px solid #2c221e;
+  box-shadow: 2px 2px 0px #2c221e;
   cursor: pointer;
 }
 
 .android-reader-bar-btn:hover {
-  background: rgba(255, 253, 247, 0.16);
+  background: #faedcd;
 }
 
 .android-reader-scrubber {
