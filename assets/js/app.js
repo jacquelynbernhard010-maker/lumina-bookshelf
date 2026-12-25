@@ -4207,21 +4207,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isMobileSpine = spineWidth < 52;
 
         if (isVertical) {
-            let fontSize = isCompact ? '9.5px' : '10.5px';
+            let fontSize = isMobileSpine ? '7.4px' : (isCompact ? '9.5px' : '10.5px');
             let lineClamp = 2;
-            let letterSpacing = '0.03em';
+            let letterSpacing = isMobileSpine ? '0.01em' : '0.03em';
             if (len <= 14) {
-                fontSize = isCompact ? '9.5px' : '10.8px';
+                fontSize = isMobileSpine ? '7.6px' : (isCompact ? '9.5px' : '10.8px');
                 lineClamp = 2;
-                letterSpacing = '0.03em';
+                letterSpacing = isMobileSpine ? '0.015em' : '0.03em';
             } else if (len <= 24) {
-                fontSize = isCompact ? '8.8px' : '9.8px';
+                fontSize = isMobileSpine ? '7.0px' : (isCompact ? '8.8px' : '9.8px');
                 lineClamp = 2;
-                letterSpacing = '0.02em';
+                letterSpacing = isMobileSpine ? '0.005em' : '0.02em';
             } else {
-                fontSize = isCompact ? '8px' : '8.8px';
+                fontSize = isMobileSpine ? '6.4px' : (isCompact ? '8px' : '8.8px');
                 lineClamp = 2;
-                letterSpacing = '0.01em';
+                letterSpacing = '0em';
             }
             return `font-size: ${fontSize}; -webkit-line-clamp: ${lineClamp}; letter-spacing: ${letterSpacing};`;
         }

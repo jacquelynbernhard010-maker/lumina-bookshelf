@@ -2657,6 +2657,14 @@ body.android-bookshelf-first .bookcase-stage {
     font-size: 7.5px;
   }
 
+  .illustrated-spine-label {
+    gap: 2px;
+  }
+
+  .illustrated-spine-label .spine-author-text {
+    font-size: 6.5px;
+  }
+
   .brass-arch {
     width: 28px;
     height: 50px;
